@@ -109,4 +109,21 @@ All 10 standalone files under `fur/lib/` use Dave Hoskins' "Hash without Sine" (
 | [09 polar bear coat](fur/lib/09_polar_bear_coat.glsl) | Layered volumetric coat + Yan et al. (2015) medullated scattering approximation | Polar bear (*Ursus maritimus*) coat (Koon 1998; Cui et al. 2018) |
 | [10 porcupine quills & fur](fur/lib/10_porcupine_quills_fur.glsl) | Exact depth-sorted analytic tapered quill shafts + volumetric wool/guard-hair bed | North American porcupine (*Erethizon dorsatum*; Woods 1973; Cho et al. 2012) |
 
+## Fibre studies
+
+All 10 standalone files under `fibres/lib/` use Dave Hoskins' "Hash without Sine" ([Shadertoy 4djSRW](https://www.shadertoy.com/view/4djSRW)) for hashing. They implement Marschner et al. (2003) R/TT/TRT single-fibre lobes (with Chiang et al. 2016 roughness conventions) or Kajiya–Kay (1989) anisotropic highlights, plus ACES filmic tone mapping (Narkowicz fit). Two techniques come from Yuri Artiukh's [Cocoon](https://akella.github.io/codevember-2026/20/) ([notes](https://akella.github.io/codevember-2026/20/notes.html)): fibres never drawn thinner than a pixel, with opacity scaled instead, and outside and inside light kept separate until composited. Cocoon is a technique and look reference only; no code, data or trained weights were taken. Approximations, QA and limitations are in [fibres/README.md](fibres/README.md).
+
+| Study | Method or model it implements | Look or physical reference |
+|---|---|---|
+| [01 milkweed seed](fibres/lib/01_milkweed_seed.glsl) | Tapered Bézier filaments in phyllotaxis; R/TT/TRT with boosted TT for the hollow lumen | Milkweed (*Asclepias syriaca*) coma; Yan et al. 2015 (medullated fibre scattering); Cummins et al. 2018 (pappus flight) |
+| [02 spider web dew](fibres/lib/02_spider_web_dew.glsl) | Catenary capture spiral; ray–ellipsoid droplets with Snell/Fresnel and an analytic caustic lobe | Orb-weaver web; Zheng et al. 2010; Vollrath & Porter 2006; Hecht, *Optics* |
+| [03 silk membrane](fibres/lib/03_silk_membrane.glsl) | Crossed strand fields with Beer–Lambert optical depth and a Henyey–Greenstein forward lobe | Henyey & Greenstein 1941; Aliaga et al. 2017; Khungurn et al. 2015 |
+| [04 torn paper edge](fibres/lib/04_torn_paper_edge.glsl) | Two-ply torn bevel SDF; thickness-driven warm transmission; rooted cellulose fibrils | Kubelka & Munk 1931; Donner & Jensen 2005; Niskanen, *Paper Physics* |
+| [05 glass-fibre bundle](fibres/lib/05_glass_fibre_bundle.glsl) | Cubic-Bézier fibres; analytic TIR end light, curvature-scaled bend leakage, NA-shaped exit | Snyder & Love, *Optical Waveguide Theory* 1983; Hecht, *Optics* |
+| [06 copper wire wool](fibres/lib/06_copper_wire_wool.glsl) | Rotated curled wire shells; conductor Fresnel with anisotropic GGX | Johnson & Christy 1972 (Cu optical constants); Gulbrandsen 2014; Walter et al. 2007 |
+| [07 carbon-fibre tow](fibres/lib/07_carbon_fibre_tow.glsl) | Twisted, splayed sub-bundle ribbon SDF; longitudinal Gaussian sheen | Kajiya & Kay 1989; Aliaga et al. 2017; Palik, *Handbook of Optical Constants* (graphite) |
+| [08 dry grass awns](fibres/lib/08_dry_grass_awns.glsl) | Geniculate awn curves rooted in spikelet lemmas; waxy cuticle R + TT | Elbaum et al. 2007 (wheat awns) |
+| [09 hemp rope end](fibres/lib/09_hemp_rope_end.glsl) | 3-level strand/yarn/fibre helices with C2 twist relaxation | Costello, *Theory of Wire Rope* 1997; Hearle, Grosberg & Backer 1969; Sadeghi et al. 2013 |
+| [10 hyphal mat](fibres/lib/10_hyphal_mat.glsl) | Smooth-min capsule network in strata; brightfield Beer–Lambert transmission | Fricker et al. 2017 (mycelial networks); Bartnicki-Garcia 2002 (hyphal tip); Inigo Quilez, ["Smooth minimum"](https://iquilezles.org/articles/smin/) |
+
 Corrections are welcome: open an issue naming the file and the source.
