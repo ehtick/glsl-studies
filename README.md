@@ -166,3 +166,28 @@ Standalone fragment shaders; no texture or mesh inputs. Set `uResolution` to the
     <td></td>
   </tr>
 </table>
+
+## Procedural terrain studies
+
+Ten standalone WebGL2 fragment shaders.
+
+<table>
+  <tr>
+    <td><a href="terrain/lib/01_glacial_trough.glsl"><img src="previews/terrain/01_glacial_trough.jpg" alt="Glaciated alpine trough" width="300"><br>Glaciated alpine valley</a></td>
+    <td><a href="terrain/lib/02_dune_sea.glsl"><img src="previews/terrain/02_dune_sea.jpg" alt="Transverse dunes" width="300"><br>Wind-shaped dune sea</a></td>
+    <td><a href="terrain/lib/03_bedded_canyon.glsl"><img src="previews/terrain/03_bedded_canyon.jpg" alt="Incised sandstone beds" width="300"><br>Layered sandstone canyon</a></td>
+  </tr>
+  <tr>
+    <td><a href="terrain/lib/04_clay_badlands.glsl"><img src="previews/terrain/04_clay_badlands.jpg" alt="Clay rills and divides" width="300"><br>Clay badlands</a></td>
+    <td><a href="terrain/lib/05_basalt_headland.glsl"><img src="previews/terrain/05_basalt_headland.jpg" alt="Jointed basalt shore" width="300"><br>Volcanic basalt coast</a></td>
+    <td><a href="terrain/lib/06_tower_karst.glsl"><img src="previews/terrain/06_tower_karst.jpg" alt="Isolated limestone towers" width="300"><br>Tropical tower karst</a></td>
+  </tr>
+  <tr>
+    <td><a href="terrain/lib/07_braided_outwash.glsl"><img src="previews/terrain/07_braided_outwash.jpg" alt="Shallow braided outwash channels" width="300"><br>Braided glacial outwash</a></td>
+    <td><a href="terrain/lib/08_tidal_marsh.glsl"><img src="previews/terrain/08_tidal_marsh.jpg" alt="Tidal creek network" width="300"><br>Tidal salt marsh</a></td>
+    <td><a href="terrain/lib/09_granite_tarn.glsl"><img src="previews/terrain/09_granite_tarn.jpg" alt="Granite slabs enclosing a tarn" width="300"><br>Deglaciated granite slab and tarn</a></td>
+  </tr>
+  <tr>
+    <td><a href="terrain/lib/10_polygon_tundra.glsl"><img src="previews/terrain/10_polygon_tundra.jpg" alt="Polygon rims and thaw ponds" width="300"><br>Periglacial tundra</a></td>
+  </tr>
+</table>
