@@ -81,3 +81,7 @@
     <td></td>
   </tr>
 </table>
+
+## Credits
+
+Sources, methods and look references for every study are listed in [credit.md](credit.md).

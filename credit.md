@@ -1,0 +1,95 @@
+# Credits
+
+Whose work each shader in this repository stands on.
+
+## What this file can and cannot say
+
+- **Checked against** `main` at `534f909` (the merged optimisation pass). Every file under `materials/lib/` and `sculpt/lib/` was searched for citations, for functions that follow a published snippet, and for named models.
+- **Provenance in this repository.** All shader files first appear in commit [`9371b5e`](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8) ("Add procedural GLSL material and sculpt studies"), were refreshed in [`df8a1c6`](https://github.com/gokayfem/glsl-studies/commit/df8a1c6a63e86f4f7a6b215e9f787c6503d19104) and optimised in [`b0dd0b4`](https://github.com/gokayfem/glsl-studies/commit/b0dd0b474acf0d2da860b21696abb55196cf2259). The history and the files record no upstream shader that any study was ported from.
+- **Authorship before that first commit is not verified here.** This audit found no third-party shader source for any study. It cannot prove there is none: the files were searched by citation, function name and recognisable structure, not compared line by line against outside shader collections.
+- **Three kinds of credit are kept apart:** *code adapted* (a function that follows a published snippet closely), *method* (a published model implemented in the file's own code), and *look reference* (a tool, artwork or natural subject that is imitated; no code or data taken).
+- **Licences are not stated here.** Check each linked source for its terms before redistributing.
+
+## Code adapted from published snippets
+
+| Function | File | Source |
+|---|---|---|
+| `hash11`, `hash12`, `hash13`, `hash22`, `hash32`, `hash33` | `*/lib/00_common.glsl` | Dave Hoskins, "Hash without Sine", [Shadertoy 4djSRW](https://www.shadertoy.com/view/4djSRW): same constants and structure |
+| `voronoi2`, `voronoi3` (exact border distance) | `*/lib/00_common.glsl` | Inigo Quilez, ["Voronoi edges"](https://iquilezles.org/articles/voronoilines/) |
+| `citrusVoronoi` | [`materials/lib/05_citrus.glsl`](materials/lib/05_citrus.glsl) | same |
+| `noised` (value noise with analytic gradient) | `*/lib/00_common.glsl` | Inigo Quilez, ["Value noise derivatives"](https://iquilezles.org/articles/morenoise/) |
+| `smin`, `smax` | `*/lib/00_common.glsl` | Inigo Quilez, ["Smooth minimum"](https://iquilezles.org/articles/smin/), quadratic form |
+| `ropeCoil_smin`, `polish_smin`, `mudCrack_smin`, `mudCrack_smax`, `trimFacet_smax` | [`materials/lib/17_coiling.glsl`](materials/lib/17_coiling.glsl), [`sculpt/lib/02_polish.glsl`](sculpt/lib/02_polish.glsl), [`04_mudcrack.glsl`](sculpt/lib/04_mudcrack.glsl), [`14_trimfacet.glsl`](sculpt/lib/14_trimfacet.glsl) | same |
+| `sdBox`, `sdCylinder` | `*/lib/00_common.glsl` | Inigo Quilez, ["Distance functions"](https://iquilezles.org/articles/distfunctions/) |
+| `waxRunoffRoundCone` (exact round cone) | [`materials/lib/14_wax.glsl`](materials/lib/14_wax.glsl) | same; credited to "iq" in the file |
+| `kelpEllipsoid` (ellipsoid bound), the 2D uneven capsule | [`materials/lib/12_kelp.glsl`](materials/lib/12_kelp.glsl) | Inigo Quilez, ["Ellipsoid SDF"](https://iquilezles.org/articles/ellipsoids/), ["2D distance functions"](https://iquilezles.org/articles/distfunctions2d/); credited to "iq" in the file |
+| CIE 1931 colour-matching fit | [`materials/lib/06_thinfilm.glsl`](materials/lib/06_thinfilm.glsl), [`10_opal.glsl`](materials/lib/10_opal.glsl) | Chris Wyman, Peter-Pike Sloan, Peter Shirley, "Simple Analytic Approximations to the CIE XYZ Color Matching Functions", JCGT 2(2), 2013; cited in the files |
+
+The optimisation pass changed how `voronoi2` and `voronoi3` search their cells (inner shell first, pruned outer shell). The construction they compute is still the one credited above.
+
+## Methods shared by several studies
+
+| Method | Credit | File |
+|---|---|---|
+| `bias`, `gain` | Christophe Schlick, "Fast Alternatives to Perlin's Bias and Gain Functions", Graphics Gems IV, 1994 | `*/lib/00_common.glsl` |
+| Value noise and fractal sum (`vnoise`, `fbm`) | Ken Perlin, 1985 and 2002 | `*/lib/00_common.glsl` |
+| Cellular patterns | Georgy Voronoi, 1908; Steven Worley, "A Cellular Texture Basis Function", 1996 | several |
+| Fibres as camera-facing ribbons over a supporting surface, never thinner than a pixel, lit at the curve's own points | Yuri Artiukh (akella), [Cocoon](https://akella.github.io/codevember-2026/20/), codevember 2026 day 20 ([notes](https://akella.github.io/codevember-2026/20/notes.html), [source](https://github.com/akella/codevember-2026/tree/main/20-cocoon)). Technique and look reference; cited in the files; no code, data or trained weights taken | `*/lib/00_fibre.glsl`, and the fibre parts of 01 feather, 02 brocade, 10 weave, 20 wrinkle |
+| Single-fibre scattering lobes R, TT, TRT | Marschner, Jensen, Cammarano, Worley, Hanrahan, "Light Scattering from Human Hair Fibers", 2003 | `*/lib/00_fibre.glsl` |
+| Pigment absorption from a target colour | Chiang, Bitterli, Tappan, Burley, "A Practical and Controllable Hair and Fur Model for Production Path Tracing", 2016 | `*/lib/00_fibre.glsl` |
+| Curve interpolation | Edwin Catmull and Raphael Rom, 1974 | `*/lib/00_fibre.glsl`, `materials/lib/08_ferrofluid.glsl` |
+
+## Material studies
+
+"Shared layer" means `00_common.glsl` and, where the file uses it, `00_fibre.glsl`.
+
+| Study | Method or model it implements | Look reference |
+|---|---|---|
+| [01 feather](materials/lib/01_feather.glsl) | Kajiya and Kay, "Rendering Fur with Three Dimensional Textures", 1989 (sheen); fibre layer after Cocoon (shared layer) | Cocoon and [Feather](https://akella.github.io/codevember-2026/12/real.html) by Yuri Artiukh; a jay covert |
+| [02 brocade](materials/lib/02_brocade.glsl) | Schlick's Fresnel approximation, 1994 (gilt thread); fibre layer after Cocoon (shared layer) | Antique silk brocade |
+| [04 jelly](materials/lib/04_jelly.glsl) | Beer–Lambert absorption; Fresnel reflectance; Henyey and Greenstein phase function, 1941 | A moulded jelly |
+| [05 citrus](materials/lib/05_citrus.glsl) | Voronoi packing of juice sacs (see adapted code) | A cut grapefruit |
+| [06 thinfilm](materials/lib/06_thinfilm.glsl) | Airy thin-film reflectance; Snell's law; Plateau's laws and the Young–Laplace relation for the bubble cluster; Wyman et al. colour fit | Soap bubbles |
+| [07 endgrain](materials/lib/07_endgrain.glsl) | Kajiya–Kay lobe for the ray-cell sheen | Walnut end grain |
+| [08 ferrofluid](materials/lib/08_ferrofluid.glsl) | The normal-field instability of Cowley and Rosensweig, 1967, as a pattern law, not a simulation; Catmull–Rom tables | A ferrofluid dish |
+| [09 frost](materials/lib/09_frost.glsl) | Fresnel reflectance; nothing else found | Six-fold frost crystals |
+| [10 opal](materials/lib/10_opal.glsl) | Bragg's law, first order; Snell and Fresnel; Wyman et al. colour fit; Voronoi domains | Precious opal |
+| [11 honeycomb](materials/lib/11_honeycomb.glsl) | none found | Kraft-paper honeycomb |
+| [12 kelp](materials/lib/12_kelp.glsl) | see adapted code | Bladderwrack |
+| [13 coral](materials/lib/13_coral.glsl) | Golden-ratio spacing of corallites | Staghorn coral |
+| [14 wax](materials/lib/14_wax.glsl) | see adapted code | A dipped candle |
+| [15 leather](materials/lib/15_leather.glsl) | Voronoi grain; Kajiya–Kay style sheen | Saddle leather |
+| [16 rosette](materials/lib/16_rosette.glsl) | Golden-angle phyllotaxis (Helmut Vogel, 1979) | Echeveria |
+| [17 coiling](materials/lib/17_coiling.glsl) | Beer–Lambert absorption; see adapted code | Liquid rope coiling of syrup or honey |
+| [18 dew](materials/lib/18_dew.glsl) | Young's contact angle; Young–Laplace drop profile, approximated; Fresnel | Droplets on a lotus leaf |
+| [19 damascus](materials/lib/19_damascus.glsl) | none found | Twist Damascus steel |
+| [20 gills](materials/lib/20_gills.glsl) | none found | An oyster mushroom cap |
+
+## Sculpt studies
+
+Several imitate a sculpting or procedural tool. The tool is a look reference only.
+
+| Study | Method or model it implements | Look reference |
+|---|---|---|
+| [01 terrace](sculpt/lib/01_terrace.glsl) | none found | Houdini HeightField Terrace (SideFX); rice paddies |
+| [02 polish](sculpt/lib/02_polish.glsl) | see adapted code | ZBrush hPolish and Flatten (Maxon); lapping |
+| [03 crater](sculpt/lib/03_crater.glsl) | none found | Impact craters |
+| [04 mudcrack](sculpt/lib/04_mudcrack.glsl) | Voronoi generations; see adapted code | Drying mud |
+| [05 hammered](sculpt/lib/05_hammered.glsl) | none found | Planished sheet metal |
+| [06 scales](sculpt/lib/06_scales.glsl) | none found | Reptile and fish scales |
+| [07 knurl](sculpt/lib/07_knurl.glsl) | none found | Rolled knurling |
+| [08 panels](sculpt/lib/08_panels.glsl) | none found | Hard-surface hull plating |
+| [09 strata](sculpt/lib/09_strata.glsl) | none found | Sedimentary bedding |
+| [10 weave](sculpt/lib/10_weave.glsl) | fibre layer after Cocoon (shared layer) | Raw denim |
+| [11 claystrips](sculpt/lib/11_claystrips.glsl) | none found | ZBrush Clay Buildup (Maxon) |
+| [12 facetnoise](sculpt/lib/12_facetnoise.glsl) | none found | Crumpled foil and paper |
+| [13 chiseledge](sculpt/lib/13_chiseledge.glsl) | Hertzian cone fracture (Heinrich Hertz, 1881) as the shape of a spall | Tooled stone |
+| [14 trimfacet](sculpt/lib/14_trimfacet.glsl) | Fibonacci sphere of cut directions; see adapted code | ZBrush Trim Dynamic (Maxon) |
+| [15 fracture](sculpt/lib/15_fracture.glsl) | Voronoi cells | Houdini Voronoi Fracture (SideFX) |
+| [16 damgroove](sculpt/lib/16_damgroove.glsl) | none found | ZBrush Dam Standard (Maxon) |
+| [17 weldbead](sculpt/lib/17_weldbead.glsl) | none found | A fillet weld |
+| [18 peellayer](sculpt/lib/18_peellayer.glsl) | none found | Paint failing over rust |
+| [19 gyroidinfill](sculpt/lib/19_gyroidinfill.glsl) | The gyroid of Alan Schoen, 1970, in its usual trigonometric level-set approximation | FDM slicer output |
+| [20 wrinkle](sculpt/lib/20_wrinkle.glsl) | fibre layer after Cocoon (shared layer) | Gathered satin |
+
+Corrections are welcome: open an issue naming the file and the source.
