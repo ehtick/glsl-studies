@@ -111,7 +111,7 @@
 
 ## Fibre rendering and relighting studies
 
-Ten fibre architectures with analytic fibre shading, matched-camera relighting presets, and an interactive orbit and relighting viewer (`fibres/viewer.html`). Approximations, references, QA record and limitations are in [fibres/README.md](fibres/README.md). For matched-camera lighting comparisons, see [fibres/review/relighting_comparison.png](fibres/review/relighting_comparison.png).
+Ten fibre architectures with analytic fibre shading and matched-camera relighting presets, each one standalone GLSL ES 3.00 fragment shader. Uniforms, reference cameras, approximations, references, QA record and limitations are in [fibres/README.md](fibres/README.md). For matched-camera lighting comparisons, see [fibres/review/relighting_comparison.png](fibres/review/relighting_comparison.png).
 
 <table>
   <tr>

@@ -4,32 +4,30 @@ Ten standalone GLSL ES 3.00 fragment shaders. Each one models a different fibre 
 
 Ambition reference: Yuri Artiukh, [Cocoon](https://akella.github.io/codevember-2026/20/) ([notes](https://akella.github.io/codevember-2026/20/notes.html)). Cocoon's silk is convincing for three reasons. First, individual fibres of several kinds lie over a supporting shell. Second, every fibre is drawn at least one pixel wide, and a thinner one fades in proportion instead of vanishing. Third, light from outside and light from inside are kept separate until the final mix. Cocoon learns its transport with neural PRT. These studies keep the same structural ideas but replace the learned transport with analytic fibre lobes, Beer–Lambert transmission and SDF shadows.
 
-## Run
+## Using the shaders
 
-```sh
-python3 -m http.server 8000          # from the repo root
-open http://127.0.0.1:8000/fibres/viewer.html?study=05_glass_fibre_bundle
-```
+The repository contains only the GLSL. Each file is a complete `#version 300 es` fragment shader with its own `main()`. To run one, draw a full-screen triangle in any WebGL2 or OpenGL ES 3.0 host and set the uniforms below. Set `uLightMask = 7`, because a mask of 0 switches every light off. Unset `uLightPreset`, `uExposure` and `uCamFov` fall back to the hero preset, exposure 1 and the study's default FOV.
 
-Viewer controls:
+Reference cameras used for `previews/fibres/*.jpg` and the review sheets (4:3 aspect):
 
-- **Drag:** orbit.
-- **Shift+drag:** move the light (switches to the Custom preset).
-- **Wheel:** zoom.
-- **H:** hide or show the HUD.
-- **HUD:** study, presets (Hero, Front/Key, Grazing, Backlit, Custom), azimuth and elevation, internal or end light, exposure, per-light toggles, camera framings (Hero, Macro, Grazing, Opposite, Top, Orbit), debug view and seed.
+| Study | `uCamPos` | `uCamTarget` | `uCamFov` | `uInternalLight` (hero / backlit sheet) |
+|---|---|---|---|---|
+| 01 milkweed seed | (0.00, 0.18, 2.55) | (0, 0.12, 0) | 35 | 0.65 / 1.45 |
+| 02 spider web dew | (0.15, 0.10, 2.35) | (0, 0, 0) | 36 | 0.40 / 1.10 |
+| 03 silk membrane | (0.25, 0.32, 2.45) | (0, 0, 0) | 36 | 0.85 / 1.50 |
+| 04 torn paper edge | (0.10, 0.42, 2.25) | (0, 0, 0) | 34 | 0.50 / 1.35 |
+| 05 glass-fibre bundle | (0.20, 0.22, 2.45) | (0.05, 0, 0) | 35 | 1.15 / 1.80 |
+| 06 copper wire wool | (0.15, 0.25, 2.30) | (0, 0, 0) | 35 | 0.35 / 1.00 |
+| 07 carbon-fibre tow | (0.30, 1.05, 3.45) | (0.08, 0, 0) | 35 | 0.30 / 0.90 |
+| 08 dry grass awns | (0.15, 0.25, 2.55) | (0, 0.10, 0) | 35 | 0.45 / 1.15 |
+| 09 hemp rope end | (0.22, 0.28, 2.40) | (0.05, 0, 0) | 35 | 0.35 / 1.00 |
+| 10 hyphal mat | (0.00, 1.05, 2.45) | (0, −0.08, 0) | 36 | 0.90 / 1.60 |
 
-Headless QA (local Chrome with ANGLE Metal, plus `glslangValidator` and Python Pillow/numpy):
-
-```sh
-node fibres/harness/qa_study.mjs all qa       # compile + hero/preview/relight/macro/orbit/debug, sheets
-node fibres/harness/qa_study.mjs 03_silk_membrane qa
-node fibres/harness/orbit_check.mjs           # 24-frame orbit strips + temporal stability numbers
-```
+The Front/Key and Grazing comparison panels use `uInternalLight = 0`, so they show external light only.
 
 ## Shared shader contract
 
-Every study declares the same uniforms, so `viewer.html` and the harness can drive any file:
+Every study declares the same uniforms, so one host can drive any file:
 
 | Uniform | Meaning |
 |---|---|
@@ -84,21 +82,17 @@ Defects found and fixed in this pass:
 |---|---|---|---|
 | 03 | #15 clipping / exposure | Sheet overfilled the frame; backlit view blown out; strays floated as dashes off the edge | Shrank the mask. The HG lobe was scaled ×2.8, so it is now energy-bounded. Strays are now chords between bisected boundary points plus four corner anchor threads |
 | 06 | #17 / appearance | The smooth occluder core read as a glossy blob | The core is shaded as a near-black cavity (≈ zero direct or single-bounce light at 3–4 layers deep) |
-| 07 | #15 | Tow and split ends clipped at both edges of the frame | Reframed the camera in the harness and viewer. Cylinder strays scaled to the same radiance range as the ribbon body |
+| 07 | #15 | Tow and split ends clipped at both edges of the frame | Reframed the reference camera (table above). Cylinder strays scaled to the same radiance range as the ribbon body |
 | 09 | #16 normal crease | A vertical crease across every yarn at the unravel point | Confirmed by moving `X_UNRAVEL`, which moved the crease with it. Cause: the twist-rate drop had an unbounded second derivative. Replaced with the closed-form integral of a smoothstep rate (C2) |
 | 09 | geometry | Hooks at the tail ends and flat slicing | Added one closest-point refinement along the yarn curve and reduced the tail kink |
 | 10 | #9 / #15 | A flat "propeller" blade with an exposed tube section | `max(d, length(p.xz) - 1)` sliced the hyphae. Replaced with topological node pruning, so every boundary hypha now ends in a capsule cap |
 | 10 | relighting | Transmitted mode washed out (hyphae brighter than the field) | Brightfield model: field × Beer × aperture loss, so walls absorb and rims read dark |
 | 01 | #2 / #1 | The achene base pinched to a needle | Widened the width floor and capped the wing |
 
-Checks run:
+Checks run (the render and QA tooling used for these checks is not part of the repository; the resulting images and numbers are):
 
 - All 10 shaders pass `glslangValidator -S frag` and compile and link in Chrome WebGL2 (ANGLE Metal). Clip fraction is 0% on every hero.
-- Viewer, verified in a real Chromium tab:
-  - Loads with no error box.
-  - Preset clicks change the rendered pixels: hero 26129, backlit 30030, grazing 9829 (summed RGB on a probe row).
-  - Study switching works, and the custom azimuth slider switches to Custom.
-  - A frame takes about 144 ms at 1365×768.
+- The shared uniforms were exercised interactively in a WebGL2 host: lighting presets change the rendered pixels (hero 26129, backlit 30030, grazing 9829, summed RGB on a probe row), and a frame takes about 144 ms at 1365×768.
 - Non-finite values (#20): the hemp orbit had 71 pure-black pixels across 24 frames. A probe build with `isnan`/`isinf` flags showed no NaN or Inf in either shading branch at those pixels; they are crevice pixels that are dark under AO and shadow. The other studies had 0 or 1 such pixels.
 
 ## Known limitations
@@ -108,4 +102,4 @@ Checks run:
 - **Cut ends.** The frayed yarn ends in 09 terminate as rounded caps of tapered tubes. Some read as flat chisel ends rather than broomed fibres.
 - **No inter-fibre shadows between curve fibres.** Curve fibres are shadowed only by the solid parts (seed, paper, rope, tow body), not by each other. Crown or root occlusion is analytic.
 - **Droplet optics (02)** use one refracted lookup, not a two-interface trace. Glass TIR (05) is analytic transport, not traced.
-- **Performance.** Hero renders take about 0.1–0.4 s per frame at 2 Mpx on an M-series GPU. The viewer renders at 1× DPR so it stays interactive.
+- **Performance.** Hero renders take about 0.1–0.4 s per frame at 2 Mpx on an M-series GPU. Interactive hosts should render at 1× device pixel ratio.

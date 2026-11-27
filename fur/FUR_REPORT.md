@@ -34,7 +34,7 @@ Each study is a single self-contained `.glsl` fragment shader with explicit entr
 
 ## 2. Visual Comparison & QA Verification
 
-All 10 shaders were compiled with `glslangValidator -S frag` (strict GLSL ES 3.00) and rendered via headless Chrome WebGL2 (ANGLE Metal) using `fur/harness/qa_study.mjs` and `fur/harness/compare_all.mjs`.
+All 10 shaders were compiled with `glslangValidator -S frag` (strict GLSL ES 3.00) and rendered via headless Chrome WebGL2 (ANGLE Metal). The render and QA tooling is not part of the repository; the resulting sheets below are.
 
 ### Comparative Contact Sheets
 - **Hero lineup (10 studies)**: `fur/review/compare_heroes.png`
