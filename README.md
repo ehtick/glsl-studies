@@ -1,6 +1,6 @@
 # GLSL Studies
 
-49 procedural 3D studies for GLSL ES 3.00 and WebGL2 (20 sculpt, 19 material, 10 animal fur). Select a study name to open its shader source.
+59 procedural 3D studies for GLSL ES 3.00 and WebGL2 (20 sculpt, 19 material, 10 animal fur, 10 fibre relighting). Select a study name to open its shader source.
 
 ## Sculpt studies
 
@@ -104,6 +104,33 @@
   </tr>
   <tr>
     <td><img src="previews/fur/10_porcupine_quills_fur.jpg" alt="North American porcupine render" width="300"><br><a href="fur/lib/10_porcupine_quills_fur.glsl">North American porcupine</a></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+## Fibre rendering and relighting studies
+
+Ten fibre architectures with analytic fibre shading, matched-camera relighting presets, and an interactive orbit and relighting viewer (`fibres/viewer.html`). Approximations, references, QA record and limitations are in [fibres/README.md](fibres/README.md). For matched-camera lighting comparisons, see [fibres/review/relighting_comparison.png](fibres/review/relighting_comparison.png).
+
+<table>
+  <tr>
+    <td><img src="previews/fibres/01_milkweed_seed.jpg" alt="Milkweed seed tuft render" width="300"><br><a href="fibres/lib/01_milkweed_seed.glsl">Milkweed seed tuft</a></td>
+    <td><img src="previews/fibres/02_spider_web_dew.jpg" alt="Dew on spider web render" width="300"><br><a href="fibres/lib/02_spider_web_dew.glsl">Dew on spider web</a></td>
+    <td><img src="previews/fibres/03_silk_membrane.jpg" alt="Translucent silk membrane render" width="300"><br><a href="fibres/lib/03_silk_membrane.glsl">Translucent silk membrane</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/fibres/04_torn_paper_edge.jpg" alt="Torn paper edge render" width="300"><br><a href="fibres/lib/04_torn_paper_edge.glsl">Torn paper edge</a></td>
+    <td><img src="previews/fibres/05_glass_fibre_bundle.jpg" alt="Bent glass-fibre bundle render" width="300"><br><a href="fibres/lib/05_glass_fibre_bundle.glsl">Bent glass-fibre bundle</a></td>
+    <td><img src="previews/fibres/06_copper_wire_wool.jpg" alt="Copper wire wool render" width="300"><br><a href="fibres/lib/06_copper_wire_wool.glsl">Copper wire wool</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/fibres/07_carbon_fibre_tow.jpg" alt="Splayed carbon-fibre tow render" width="300"><br><a href="fibres/lib/07_carbon_fibre_tow.glsl">Splayed carbon-fibre tow</a></td>
+    <td><img src="previews/fibres/08_dry_grass_awns.jpg" alt="Dry grass awns render" width="300"><br><a href="fibres/lib/08_dry_grass_awns.glsl">Dry grass awns</a></td>
+    <td><img src="previews/fibres/09_hemp_rope_end.jpg" alt="Frayed hemp rope end render" width="300"><br><a href="fibres/lib/09_hemp_rope_end.glsl">Frayed hemp rope end</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/fibres/10_hyphal_mat.jpg" alt="Hyphal mat render" width="300"><br><a href="fibres/lib/10_hyphal_mat.glsl">Hyphal mat</a></td>
     <td></td>
     <td></td>
   </tr>
