@@ -126,4 +126,21 @@ All 10 standalone files under `fibres/lib/` use Dave Hoskins' "Hash without Sine
 | [09 hemp rope end](fibres/lib/09_hemp_rope_end.glsl) | 3-level strand/yarn/fibre helices with C2 twist relaxation | Costello, *Theory of Wire Rope* 1997; Hearle, Grosberg & Backer 1969; Sadeghi et al. 2013 |
 | [10 hyphal mat](fibres/lib/10_hyphal_mat.glsl) | Smooth-min capsule network in strata; brightfield Beer–Lambert transmission | Fricker et al. 2017 (mycelial networks); Bartnicki-Garcia 2002 (hyphal tip); Inigo Quilez, ["Smooth minimum"](https://iquilezles.org/articles/smin/) |
 
+## Leaf studies
+
+The ten previews are renders of the linked shaders, not photographs. The shaders use Dave Hoskins’ [Hash without Sine](https://www.shadertoy.com/view/4djSRW) for procedural variation and Krzysztof Narkowicz’s [ACES filmic fit](https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/) for display. Shared lighting methods include GGX highlights, Schlick’s Fresnel approximation and Beer–Lambert attenuation through an estimated blade thickness.
+
+| Study | Botanical reference | Structure represented |
+|---|---|---|
+| [Ginkgo](leaves/lib/01_ginkgo.glsl) | *Ginkgo biloba* | Split fan with repeatedly forked veins |
+| [Japanese maple](leaves/lib/02_japanese_maple.glsl) | *Acer palmatum* | Seven serrated lobes radiating from a basal hub |
+| [English oak](leaves/lib/03_english_oak.glsl) | *Quercus robur* | Rounded lobes supplied by lateral veins |
+| [Monstera](leaves/lib/04_monstera.glsl) | *Monstera deliciosa* | Enclosed windows and open marginal splits |
+| [Lotus](leaves/lib/05_lotus.glsl) | *Nelumbo nucifera* | Waxy shield with radial ribs and a central stalk |
+| [Southern magnolia](leaves/lib/06_southern_magnolia.glsl) | *Magnolia grandiflora* | Glossy upper blade and rusty matte underside |
+| [Fern frond](leaves/lib/07_fern_frond.glsl) | *Polystichum* and *Dryopteris* frond forms | Staggered pinnae along a tapering rachis |
+| [Olive](leaves/lib/08_olive.glsl) | *Olea europaea* | Rolled margins and a pale underside |
+| [Pine fascicle](leaves/lib/09_pine_fascicle.glsl) | Five-needle pines (*Pinus*) | Five tapered needles emerging from one sheath |
+| [Grass blade](leaves/lib/10_grass_blade.glsl) | Grass family (Poaceae) | Folded keel, parallel veins and a split tip |
+
 Corrections are welcome: open an issue naming the file and the source.

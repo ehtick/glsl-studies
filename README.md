@@ -1,6 +1,33 @@
 # GLSL Studies
 
-59 procedural 3D studies for GLSL ES 3.00 and WebGL2 (20 sculpt, 19 material, 10 animal fur, 10 fibre relighting). Select a study name to open its shader source.
+69 procedural 3D studies for GLSL ES 3.00 and WebGL2 (20 sculpt, 19 material, 10 animal fur, 10 fibre relighting, 10 botanical). Select a study name to open its shader source.
+
+## Leaf studies
+
+Standalone fragment shaders; no texture or mesh inputs. Set `uResolution` to the drawing-buffer size. The default camera and light reproduce the hero; `uLightPreset` 1–3 selects backlight, raking light or underside lighting. Move `uCamPos` below the blade to see its underside.
+
+<table>
+  <tr>
+    <td><a href="leaves/lib/01_ginkgo.glsl"><img src="previews/leaves/01_ginkgo.jpg" alt="Ginkgo render" width="300"><br>Ginkgo</a></td>
+    <td><a href="leaves/lib/02_japanese_maple.glsl"><img src="previews/leaves/02_japanese_maple.jpg" alt="Japanese maple render" width="300"><br>Japanese maple</a></td>
+    <td><a href="leaves/lib/03_english_oak.glsl"><img src="previews/leaves/03_english_oak.jpg" alt="English oak render" width="300"><br>English oak</a></td>
+  </tr>
+  <tr>
+    <td><a href="leaves/lib/04_monstera.glsl"><img src="previews/leaves/04_monstera.jpg" alt="Mature Monstera render" width="300"><br>Mature Monstera</a></td>
+    <td><a href="leaves/lib/05_lotus.glsl"><img src="previews/leaves/05_lotus.jpg" alt="Lotus render" width="300"><br>Lotus</a></td>
+    <td><a href="leaves/lib/06_southern_magnolia.glsl"><img src="previews/leaves/06_southern_magnolia.jpg" alt="Southern magnolia render" width="300"><br>Southern magnolia</a></td>
+  </tr>
+  <tr>
+    <td><a href="leaves/lib/07_fern_frond.glsl"><img src="previews/leaves/07_fern_frond.jpg" alt="Fern frond render" width="300"><br>Fern frond</a></td>
+    <td><a href="leaves/lib/08_olive.glsl"><img src="previews/leaves/08_olive.jpg" alt="Olive render" width="300"><br>Olive</a></td>
+    <td><a href="leaves/lib/09_pine_fascicle.glsl"><img src="previews/leaves/09_pine_fascicle.jpg" alt="Pine needle fascicle render" width="300"><br>Pine needle fascicle</a></td>
+  </tr>
+  <tr>
+    <td><a href="leaves/lib/10_grass_blade.glsl"><img src="previews/leaves/10_grass_blade.jpg" alt="Grass blade render" width="300"><br>Grass blade</a></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
 ## Sculpt studies
 
