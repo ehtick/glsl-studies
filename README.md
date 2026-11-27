@@ -1,0 +1,83 @@
+# GLSL Studies
+
+39 procedural 3D studies for GLSL ES 3.00 and WebGL2. Select a study name to open its shader source.
+
+## Sculpt studies
+
+<table>
+  <tr>
+    <td><img src="previews/sculpt/01_terrace.jpg" alt="Terraced terrain render" width="300"><br><a href="sculpt/lib/01_terrace.glsl">Terraced terrain</a></td>
+    <td><img src="previews/sculpt/02_polish.jpg" alt="Polished terrazzo render" width="300"><br><a href="sculpt/lib/02_polish.glsl">Polished terrazzo</a></td>
+    <td><img src="previews/sculpt/03_crater.jpg" alt="Impact crater render" width="300"><br><a href="sculpt/lib/03_crater.glsl">Impact crater</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/sculpt/04_mudcrack.jpg" alt="Mud cracks render" width="300"><br><a href="sculpt/lib/04_mudcrack.glsl">Mud cracks</a></td>
+    <td><img src="previews/sculpt/05_hammered.jpg" alt="Hammered copper render" width="300"><br><a href="sculpt/lib/05_hammered.glsl">Hammered copper</a></td>
+    <td><img src="previews/sculpt/06_scales.jpg" alt="Overlapping scales render" width="300"><br><a href="sculpt/lib/06_scales.glsl">Overlapping scales</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/sculpt/07_knurl.jpg" alt="Diamond knurling render" width="300"><br><a href="sculpt/lib/07_knurl.glsl">Diamond knurling</a></td>
+    <td><img src="previews/sculpt/08_panels.jpg" alt="Panel seams render" width="300"><br><a href="sculpt/lib/08_panels.glsl">Panel seams</a></td>
+    <td><img src="previews/sculpt/09_strata.jpg" alt="Layered stone render" width="300"><br><a href="sculpt/lib/09_strata.glsl">Layered stone</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/sculpt/10_weave.jpg" alt="Woven denim render" width="300"><br><a href="sculpt/lib/10_weave.glsl">Woven denim</a></td>
+    <td><img src="previews/sculpt/11_claystrips.jpg" alt="Clay strips render" width="300"><br><a href="sculpt/lib/11_claystrips.glsl">Clay strips</a></td>
+    <td><img src="previews/sculpt/12_facetnoise.jpg" alt="Faceted gold render" width="300"><br><a href="sculpt/lib/12_facetnoise.glsl">Faceted gold</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/sculpt/13_chiseledge.jpg" alt="Chiseled edges render" width="300"><br><a href="sculpt/lib/13_chiseledge.glsl">Chiseled edges</a></td>
+    <td><img src="previews/sculpt/14_trimfacet.jpg" alt="Trimmed facets render" width="300"><br><a href="sculpt/lib/14_trimfacet.glsl">Trimmed facets</a></td>
+    <td><img src="previews/sculpt/15_fracture.jpg" alt="Fracture render" width="300"><br><a href="sculpt/lib/15_fracture.glsl">Fracture</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/sculpt/16_damgroove.jpg" alt="Engraved grooves render" width="300"><br><a href="sculpt/lib/16_damgroove.glsl">Engraved grooves</a></td>
+    <td><img src="previews/sculpt/17_weldbead.jpg" alt="Weld bead render" width="300"><br><a href="sculpt/lib/17_weldbead.glsl">Weld bead</a></td>
+    <td><img src="previews/sculpt/18_peellayer.jpg" alt="Peeling paint render" width="300"><br><a href="sculpt/lib/18_peellayer.glsl">Peeling paint</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/sculpt/19_gyroidinfill.jpg" alt="Gyroid infill render" width="300"><br><a href="sculpt/lib/19_gyroidinfill.glsl">Gyroid infill</a></td>
+    <td><img src="previews/sculpt/20_wrinkle.jpg" alt="Gathered satin render" width="300"><br><a href="sculpt/lib/20_wrinkle.glsl">Gathered satin</a></td>
+    <td></td>
+  </tr>
+</table>
+
+## Material studies
+
+<table>
+  <tr>
+    <td><img src="previews/materials/01_feather.jpg" alt="Jay feather render" width="300"><br><a href="materials/lib/01_feather.glsl">Jay feather</a></td>
+    <td><img src="previews/materials/02_brocade.jpg" alt="Silk brocade render" width="300"><br><a href="materials/lib/02_brocade.glsl">Silk brocade</a></td>
+    <td><img src="previews/materials/04_jelly.jpg" alt="Gelatin mould render" width="300"><br><a href="materials/lib/04_jelly.glsl">Gelatin mould</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/materials/05_citrus.jpg" alt="Ruby grapefruit render" width="300"><br><a href="materials/lib/05_citrus.glsl">Ruby grapefruit</a></td>
+    <td><img src="previews/materials/06_thinfilm.jpg" alt="Soap film render" width="300"><br><a href="materials/lib/06_thinfilm.glsl">Soap film</a></td>
+    <td><img src="previews/materials/07_endgrain.jpg" alt="Wood end grain render" width="300"><br><a href="materials/lib/07_endgrain.glsl">Wood end grain</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/materials/08_ferrofluid.jpg" alt="Ferrofluid render" width="300"><br><a href="materials/lib/08_ferrofluid.glsl">Ferrofluid</a></td>
+    <td><img src="previews/materials/09_frost.jpg" alt="Frost dendrite render" width="300"><br><a href="materials/lib/09_frost.glsl">Frost dendrite</a></td>
+    <td><img src="previews/materials/10_opal.jpg" alt="Opal render" width="300"><br><a href="materials/lib/10_opal.glsl">Opal</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/materials/11_honeycomb.jpg" alt="Paper honeycomb render" width="300"><br><a href="materials/lib/11_honeycomb.glsl">Paper honeycomb</a></td>
+    <td><img src="previews/materials/12_kelp.jpg" alt="Kelp ribbon render" width="300"><br><a href="materials/lib/12_kelp.glsl">Kelp ribbon</a></td>
+    <td><img src="previews/materials/13_coral.jpg" alt="Staghorn coral render" width="300"><br><a href="materials/lib/13_coral.glsl">Staghorn coral</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/materials/14_wax.jpg" alt="Candle wax render" width="300"><br><a href="materials/lib/14_wax.glsl">Candle wax</a></td>
+    <td><img src="previews/materials/15_leather.jpg" alt="Tooled leather render" width="300"><br><a href="materials/lib/15_leather.glsl">Tooled leather</a></td>
+    <td><img src="previews/materials/16_rosette.jpg" alt="Succulent rosette render" width="300"><br><a href="materials/lib/16_rosette.glsl">Succulent rosette</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/materials/17_coiling.jpg" alt="Amber syrup coil render" width="300"><br><a href="materials/lib/17_coiling.glsl">Amber syrup coil</a></td>
+    <td><img src="previews/materials/18_dew.jpg" alt="Dew on lotus render" width="300"><br><a href="materials/lib/18_dew.glsl">Dew on lotus</a></td>
+    <td><img src="previews/materials/19_damascus.jpg" alt="Damascus steel render" width="300"><br><a href="materials/lib/19_damascus.glsl">Damascus steel</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/materials/20_gills.jpg" alt="Mushroom gills render" width="300"><br><a href="materials/lib/20_gills.glsl">Mushroom gills</a></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
