@@ -12,11 +12,14 @@
 // normal, and is dim otherwise. Each domain has its own plane orientation, so at
 // one view/light most domains are dark and a few flash; tilting the stone switches
 // domains on and off and shifts their hue to the blue (cos θ falls). Small spheres
-// can only reach blue/green, large ones red through blue. Domains are 3-D grains
-// inside the colour bar; through the polished dome (refracting at n = 1.45) the
-// eye sees several of them at different depths with parallax; inside a domain
-// stacking faults appear as parallel striations (lamellae) and the orientation
-// wanders slightly (mosaic spread), so colour rolls across a patch. Between
+// can only reach blue/green, large ones red through blue. An fcc domain has four
+// {111} plane families (one near the bedding, three at 70.5° to it), so a grain
+// can flash from more than one direction — oblique families light near the
+// girdle. Domains are 3-D grains inside the colour bar; through the polished dome
+// (refracting at n = 1.45) the eye sees several of them at different depths with
+// parallax; inside a domain twin / stacking-fault lamellae appear as parallel
+// striations, the orientation wanders slightly (mosaic spread) and the sphere
+// size drifts, so brightness and colour roll across a patch. Between
 // domains there are thin disordered seams (potch, no colour). The *host* is
 // independent of the fire: black or white potch below the bar, a clear (crystal)
 // or hazy (jelly) silica body with Rayleigh-like opalescence (blue scatter,
@@ -28,8 +31,8 @@
 //            ╲     ╱
 //     ────────╲───╱──────── polished dome (Fresnel in/out, roughness from polish)
 //     colour   ●───●  z0     K sample layers along vi at depths z_k = (k+½)·depth/K:
-//      bar     ●   ●  z1     3-D Voronoi domain lookup (warped, anisotropic), two
-//     (depth)  ●───●  z2     nearest cells blended across a soft border, potch seam,
+//      bar     ●   ●  z1     3-D power-diagram domain lookup (warped, anisotropic),
+//     (depth)  ●───●  z2     two nearest cells cross-faded (slab average), potch seam,
 //     ─────────────────      per-cell plane normal g and spacing d → Bragg response;
 //     host: potch backing (1 − clarity) or clear body to the exit (`path`),
 //           absorption `tint` + opalescent scatter along the whole view path.
@@ -60,41 +63,60 @@
 //   fire       play-of-colour intensity (0 = host only)          1.          [0, 3]
 //   scale      multiplier on `size` (patterns set it)            1.          (0, 4]
 //   stretch    domain anisotropy, object axes                    (1,1,1)     each [.2, 5]
-//   jitter     Voronoi jitter of domain centres                  .9          [0, 1]
-//   warp       organic domain-warp amplitude, domain units       .3          [0, 1]
-//   spacing    lattice-plane spacing d min/max, nm               (150, 238)  [120, 320]
-//              (λ at normal incidence = 2·ior·d: 435–690 nm by default;
-//               (138,170) → blue/green only, (200,240) → orange/red dominated)
-//   hueBias    skew of d within spacing (−1 blue … +1 red)       0.          [−1, 1]
-//   width      angular half-width of a Bragg flash, radians      .085        [.01, .5]
+//   jitter     Voronoi jitter of domain centres                  1.          [0, 1]
+//   sizeVar    unequal domain sizes (power-diagram weights)      .6          [0, 1]
+//   warp       low-frequency bend of the (straight) facets, dom.u. .12         [0, 1]
+//   spacing    lattice-plane spacing d min/max, nm               (150, 215)  [120, 320]
+//              (λ at normal incidence = 2·ior·d: 435–624 nm; with hueBias −.25 and the
+//               usual cos θ ≈ .9 most domains are blue–green, red is rare;
+//               (138,170) → blue/violet only, (200,245) → orange/red dominated)
+//   hueBias    skew of d within spacing (−1 blue … +1 red)       −.25        [−1, 1]
+//   gradient   sphere-size drift across a domain (colour roll)   .06         [0, .2]
+//   width      angular half-width of a Bragg flash, radians      .13         [0, .5] (0 → 1e-3)
+//              (domain mosaicity + the finite key light; ≈ 7°)
 //   spread     random tilt of plane normals about `axis` (tan)   .42         [0, 1.5]
 //   drift      slowly varying tilt shared by neighbours (tan)    .22         [0, 1]
-//   mosaic     orientation wander inside a domain (tan)          .05         [0, .3]
-//   lamellae   striation contrast inside a domain                .5          [0, 1]
-//   lamFreq    striations per domain diameter                    4.          [0, 12]
-//   coverage   fraction of domains that are ordered (diffract)   .82         [0, 1]
-//   seam       potch seam half-width at domain borders, dom.u.   .05         [0, .3]
-//   soft       cross-fade width across a domain border, dom.u.   .06         [.005, .3]
-//   depth      colour-bar thickness below the surface, world     .2          [0, 1]
+//   mosaic     slow orientation bend inside a domain (tan)       .1          [0, .3]
+//              (×2.5 in broad-flash domains: their lit part rolls across)
+//   lamellae   contrast of straight twin/stacking-fault lines    .3          [0, 1]
+//   lamFreq    striations per domain diameter (±30 % per domain) 9.          [0, 12]
+//   coverage   fraction of domains that are ordered (diffract)   .85         [0, 1]
+//   seam       potch seam half-width at domain borders, dom.u.   .035        [0, .3]
+//   soft       border fade of the TOP sample, dom.u. (deeper     .015        [.002, .3]
+//              samples add their slab sweep: blur grows with depth only)
+//   depth      colour-bar thickness below the surface, world     .1          [0, 1]
 //   layers     depth samples in the bar                          5           [1, 8]
 //   axis       preferred plane normal (bedding), object space    (0,1,0)     non-zero
 //   band       relative reflection bandwidth Δλ/λ                .07         [0, .2]
-//   peak       peak Bragg reflectance of a whole domain          .6          [0, .95]
+//   peak       peak Bragg reflectance of a whole domain          .75         [0, .95]
+//   families   weight of the three oblique {111} families        1.          [0, 1]
+//              (0 = only the planes near `axis` diffract)
+//   shimmer    off-Bragg diffuse scatter of a domain's band      .3          [0, 1]
+//              (low-level colour everywhere, so the body is never dead black)
+//   broad      fraction of space owned by broad-flash domains    .22         [0, 1]
+//   broadScale size of broad-flash domains / size                2.8         [1, 6]
 //   seed       pattern seed                                      0.
 //  host ─────────────────────────────────────────────────────────────────────────
 //   body       potch / backing colour, sRGB                      (.035,.035,.04)
 //   clarity    0 = opaque potch at the bar bottom, 1 = clear     0.          [0, 1]
 //              body to the exit (`path`)
 //   tint       sRGB transmittance of the silica per world unit   (.93,.93,.94) each (0, 1]
-//   scatter    opalescent scatter coefficient at 550 nm, 1/world .25         [0, 30]
+//   scatter    opalescent scatter coefficient at 550 nm, 1/world .04         [0, 30]
 //              (spectral ∝ λ⁻⁴: bluish haze in reflection, orange in transmission)
 //   polish     surface polish → roughness mix(.42, .045, polish) .95         [0, 1]
 //   matrix     ironstone (boulder) coverage of the surface       0.          [0, 1]
 //   matrixCol  ironstone colour, sRGB                            (.34,.2,.11)
-//   ior        refractive index of the stone                     1.45        [1.01, 1.8]
+//   ior        refractive index of the stone (also the Bragg n)  1.45        [1.01, 1.8]
+//  Host presets (opalSpecHost): BLACK (default above), WHITE (body .6, scatter 1.6),
+//  CRYSTAL (clarity 1, scatter .04), BOULDER (dark brown backing, matrix .35),
+//  JELLY (clarity 1, scatter .35, grey tint). Pattern presets (opalSpecPattern):
+//  CELLULAR (default above), HARLEQUIN (equal, angular, crisp), RIBBON (grains
+//  3.2× along x, strong lamellae), PINFIRE (0.3× size, sparse), BROAD (2.6× size,
+//  curved sheets: mosaic .2, drift .5).
 //  caller lighting / geometry ───────────────────────────────────────────────────
 //   sun        key-light radiance (multiply your shadow in)      (1.9,1.75,1.55) ≥ 0
-//   sky        ambient/overhead radiance                         (.2,.22,.26) ≥ 0
+//   sky        overhead radiance mirrored by the domains + host  (.2,.22,.26) ≥ 0
+//              ambient (weight eo.y³ of the exterior mirror direction)
 //   path       in-stone path length along the refracted view to  1e3         ≥ 0
 //              the exit surface (thin edges stop the layers)
 //
@@ -107,8 +129,9 @@
 //   color     fire + body, emit-ready (add transmit·background yourself)
 //   id        domain id 0..1 of the brightest layer (top layer if none is lit)
 //   plane     lattice-plane normal g of that domain (unit, object frame)
-//   lambda    its sun Bragg wavelength, nm (sky-mirror wavelength when unlit by sun)
-//   bragg     max over layers of the proximity-to-Bragg mask exp(−(∠(h,g)/width)²)
+//   lambda    its Bragg wavelength, nm (sun or sky mirror, whichever dominates)
+//   bragg     max over layers of the sun proximity-to-Bragg mask exp(−(∠(h,g)/width)²)
+//             (max over the four families, cross-faded like the colour)
 //   depth     depth of the brightest layer below the surface, world units
 //   rough     surface roughness for Mat (polish, matrix)
 //   matrix    ironstone mask 0..1 (albedo = matrixCol · matrix in the caller's Mat)
@@ -116,35 +139,48 @@
 //
 // Numerical bounds. This is a material function: it adds nothing to the distance
 // field (recommended STEP_SCALE: whatever the caller's geometry needs; the demo's
-// ellipsoid cabochon runs at .8). Voronoi: 3×3×3 search, valid for jitter ≤ 1;
-// the border distance is the exact distance to the bisector plane of the two
-// nearest centres (continuous, ≥ 0); both cells are always evaluated so the
-// cross-fade is continuous (no id flicker). Denominators: |v·n| ≥ .02 (silhouettes
-// are nudged), in-stone cosines ≥ .05, (1−e^{−σL})/σ uses its limit L for σ < 1e-4,
-// width ≥ 1e-3, size ≥ 1e-4, stretch ≥ .05; every smoothstep with a control edge
-// is guarded (seam = 0, coverage = 0 give exact 0/1). Per-layer reflectance
-// r = 1 − (1 − peak)^(Δz / (.6·size)) so the total does not grow with `layers`.
-// Cost: layers × (27 cells + 2 domain evaluations + 3–8 value noises).
+// ellipsoid cabochon runs at .8, lip99 .8). Domains: power diagram on a jittered
+// lattice, 3×3×3 search (valid for jitter ≤ 1 with weights ≤ .45); the border
+// distance is the exact distance to the radical plane of the two nearest centres
+// (continuous, ≥ 0); both cells are always evaluated and cross-faded, so ids never
+// flicker. Each depth sample k stands for a slab Δz: its border fade is
+// soft + sweep·(.5 + 6·k/K) where sweep is the lateral travel of the refracted ray
+// through the slab — the top sample is crisp, deeper ones are blurred by depth only,
+// and oblique borders never stack into stair-steps; deeper samples are also weighted
+// (1 − .75·k/K), renormalised. Broad flashes: a second, 2.8× coarser lattice with its
+// own seed; a coarse cell owns its space when its id < broad, the ownership is
+// cross-faded across coarse borders like the colour (continuous). The lattice frame
+// of a domain is built from its mean normal (the basis
+// switch at |g.y| = .9 can never fall inside one domain). Denominators: |v·n| ≥ .02
+// (silhouettes are nudged), in-stone cosines ≥ .05, (1−e^{−σL})/σ uses its limit L
+// for σ < 1e-4, width ≥ 1e-3, size ≥ 1e-4, stretch ≥ .05; every smoothstep with a
+// control edge is guarded (seam = 0, coverage = 0 give exact 1/0). Per-layer
+// reflectance r = 1 − (1 − peak)^(Δz / (.6·size)) so the total does not grow with
+// `layers`. Cost: layers × 2 lattices × (27 cells + 2 domains × (≤ 4 families × 2
+// bands)) + noises; the 1200×900 hero (2× SS) draws in ≈ .25 s.
 //
 // Changes from the draft. Draft: a 3×3×3 smooth-weighted blend of random plane
 // normals tilted around the *surface* normal, colour from a 3-Gaussian "Bragg-
 // inspired" ramp, evaluated once on the surface → flat saturated Voronoi decals on
 // an opaque milky body, every patch lit, no depth, no light dependence. Now: the
-// physics above (refracted view and light, mirror condition with angular width,
-// first-order Bragg λ from d and the incidence angle, CIE band → sRGB), domains in
-// 3-D sampled at several depths along the refracted ray, lamellae, mosaic, seams,
-// drift, disordered domains, host model independent of the fire. API: the 4-arg
-// call keeps working (default light = normalize(−.55,.8,.4), default spec), the
-// result keeps fire/potch/seam (fire is now emit-ready radiance; seam is the
-// border distance, the draft returned F1) and appends the fields listed above.
+// physics above (refracted view and light, mirror condition with angular width on
+// four {111} families, first-order Bragg λ from d and the incidence angle, CIE band
+// → sRGB), domains in 3-D sampled at several depths along the refracted ray,
+// lamellae, mosaic, colour roll, seams, drift, disordered domains, a host model
+// independent of the fire. API: the 4-arg call keeps working (default light =
+// normalize(−.55,.8,.4), default spec), the result keeps fire/potch/seam (fire is
+// now emit-ready radiance; seam is the border distance, the draft returned F1;
+// potch is the top layer's no-fire mask, the draft returned value noise) and
+// appends the fields listed above.
 //
 // Known limitations. The light is refracted at the view hit point (not at its
-// own entry point on the dome); no internal reflections, no caustics or
-// coloured shadows (the caller's shadow is opaque); the band removed by a lit
-// domain is not subtracted from the transmitted light (no complementary colour in
-// transmission); only the first Bragg order and only the key light + an
-// analytic overhead sky (the caller's env map is not mirrored by the domains);
-// planar-slab light paths inside the dome.
+// own entry point on the dome); no internal reflections or caustics; the band
+// removed by a lit domain only dims the deeper layers and the transmitted light as
+// grey (no complementary colour in transmission); only the first Bragg order; only
+// the key light + an analytic overhead sky (the caller's env map is not mirrored by
+// the domains); planar-slab light paths inside the dome; deeper samples copy the
+// same 3-D grain with a lateral offset, which can read as a faint "side face" of a
+// bright domain.
 
 const int OPAL_LAYER_MAX = 8;
 const int OPAL_HOST_BLACK = 0, OPAL_HOST_WHITE = 1, OPAL_HOST_CRYSTAL = 2, OPAL_HOST_BOULDER = 3, OPAL_HOST_JELLY = 4;
@@ -161,18 +197,19 @@ struct OpalDomain {
 struct OpalSpec {
     float fire, scale; vec3 stretch; float jitter, sizeVar, warp; vec2 spacing; float hueBias;
     float width, spread, drift, mosaic, lamellae, lamFreq, coverage, seam, soft, depth;
-    int layers; vec3 axis; float band, peak, families, gradient, seed;
+    int layers; vec3 axis; float band, peak, families, gradient, shimmer, broad, broadScale, seed;
     vec3 body; float clarity; vec3 tint; float scatter, polish, matrix; vec3 matrixCol; float ior;
     vec3 sun, sky; float path;
 };
 
 OpalSpec opalSpec() {
     OpalSpec s;
-    s.fire = 1.; s.scale = 1.; s.stretch = vec3(1); s.jitter = 1.; s.sizeVar = .6; s.warp = .5;
-    s.spacing = vec2(150., 238.); s.hueBias = 0.;
-    s.width = .13; s.spread = .42; s.drift = .22; s.mosaic = .12;
-    s.lamellae = .5; s.lamFreq = 6.; s.coverage = .82; s.seam = .05; s.soft = .06; s.depth = .1;
-    s.layers = 5; s.axis = vec3(0, 1, 0); s.band = .07; s.peak = .75; s.families = 1.; s.gradient = .06; s.seed = 0.;
+    s.fire = 1.; s.scale = 1.; s.stretch = vec3(1); s.jitter = 1.; s.sizeVar = .6; s.warp = .12;
+    s.spacing = vec2(150., 215.); s.hueBias = -.25;
+    s.width = .13; s.spread = .42; s.drift = .22; s.mosaic = .1;
+    s.lamellae = .3; s.lamFreq = 9.; s.coverage = .85; s.seam = .035; s.soft = .015; s.depth = .1;
+    s.layers = 5; s.axis = vec3(0, 1, 0); s.band = .07; s.peak = .75; s.families = 1.; s.gradient = .06;
+    s.shimmer = .3; s.broad = .22; s.broadScale = 2.8; s.seed = 0.;
     s.body = vec3(.035, .035, .04); s.clarity = 0.; s.tint = vec3(.93, .93, .94); s.scatter = .04;
     s.polish = .95; s.matrix = 0.; s.matrixCol = vec3(.34, .2, .11); s.ior = 1.45;
     s.sun = vec3(1.9, 1.75, 1.55); s.sky = vec3(.2, .22, .26); s.path = 1e3;
@@ -184,9 +221,9 @@ OpalSpec opalSpecHost(OpalSpec s, int host) {
     if (host == OPAL_HOST_WHITE) {          // milky white potch, opalescent haze over the bar
         s.body = vec3(.6, .6, .59); s.clarity = 0.; s.tint = vec3(.92, .91, .89); s.scatter = 1.6; s.matrix = 0.;
     } else if (host == OPAL_HOST_CRYSTAL) { // clear silica, faint blue haze
-        s.body = vec3(.5); s.clarity = 1.; s.tint = vec3(.96, .96, .965); s.scatter = .12; s.matrix = 0.;
+        s.body = vec3(.5); s.clarity = 1.; s.tint = vec3(.96, .96, .965); s.scatter = .04; s.matrix = 0.;
     } else if (host == OPAL_HOST_BOULDER) { // thin bar on brown ironstone, matrix showing through
-        s.body = vec3(.26, .15, .08); s.clarity = 0.; s.tint = vec3(.9, .86, .8); s.scatter = .3; s.matrix = .35;
+        s.body = vec3(.16, .095, .055); s.clarity = 0.; s.tint = vec3(.9, .87, .82); s.scatter = .05; s.matrix = .35;
     } else if (host == OPAL_HOST_JELLY) {   // translucent, hazy, bluish-grey
         s.body = vec3(.5); s.clarity = 1.; s.tint = vec3(.84, .86, .88); s.scatter = .35; s.matrix = 0.;
     } else {                                // black: dark potch right below the bar
@@ -199,19 +236,19 @@ OpalSpec opalSpecHost(OpalSpec s, int host) {
 OpalSpec opalSpecPattern(OpalSpec s, int pattern) {
     if (pattern == OPAL_PAT_HARLEQUIN) {    // angular, equal mosaic, crisp borders
         s.scale = 1.1; s.stretch = vec3(1); s.jitter = .45; s.sizeVar = .1; s.warp = .04; s.spread = .5; s.drift = .1;
-        s.mosaic = .02; s.lamellae = .25; s.seam = .035; s.soft = .03; s.coverage = .92;
+        s.mosaic = .02; s.lamellae = .25; s.seam = .035; s.soft = .015; s.coverage = .92; s.broad = 0.;
     } else if (pattern == OPAL_PAT_RIBBON) { // columnar / straw: grains elongated along x
         s.scale = .8; s.stretch = vec3(3.2, .7, .55); s.jitter = .9; s.sizeVar = .5; s.warp = .25; s.spread = .22; s.drift = .4;
-        s.mosaic = .12; s.lamellae = .6; s.seam = .04; s.soft = .06; s.coverage = .9;
+        s.mosaic = .12; s.lamellae = .6; s.seam = .04; s.soft = .03; s.coverage = .9; s.broad = 0.;
     } else if (pattern == OPAL_PAT_PINFIRE) { // tiny sparse points
         s.scale = .3; s.stretch = vec3(1); s.jitter = 1.; s.sizeVar = .3; s.warp = .2; s.spread = .8; s.drift = .05;
-        s.mosaic = .03; s.lamellae = 0.; s.seam = .12; s.soft = .06; s.coverage = .4;
+        s.mosaic = .03; s.lamellae = 0.; s.seam = .12; s.soft = .04; s.coverage = .4; s.broad = 0.;
     } else if (pattern == OPAL_PAT_BROAD) {  // broad flash: large curved sheets, the lit part rolls across
         s.scale = 2.6; s.stretch = vec3(1.3, .6, 1.3); s.jitter = .9; s.sizeVar = .8; s.warp = .45; s.spread = .3; s.drift = .5;
-        s.mosaic = .2; s.lamellae = .45; s.seam = .03; s.soft = .08; s.coverage = .95;
+        s.mosaic = .2; s.lamellae = .45; s.seam = .03; s.soft = .03; s.coverage = .95; s.broad = 0.;
     } else {                                 // cellular / floral (default)
-        s.scale = 1.; s.stretch = vec3(1); s.jitter = 1.; s.sizeVar = .6; s.warp = .5; s.spread = .42; s.drift = .22;
-        s.mosaic = .12; s.lamellae = .5; s.seam = .05; s.soft = .06; s.coverage = .82;
+        s.scale = 1.; s.stretch = vec3(1); s.jitter = 1.; s.sizeVar = .6; s.warp = .12; s.spread = .42; s.drift = .22;
+        s.mosaic = .1; s.lamellae = .3; s.seam = .035; s.soft = .015; s.coverage = .85; s.broad = .22; s.broadScale = 2.8;
     }
     return s;
 }
@@ -307,9 +344,8 @@ vec3 opalResponse(vec3 g, float dnm, vec3 xl, vec3 cid, vec3 n, vec3 l, vec3 v, 
     float ior = max(s.ior, 1.0001);
     // lattice frame from the domain's mean normal (constant per domain, so the basis switch never lands inside one)
     vec3 fu = normalize(abs(g.y) < .9 ? cross(g, vec3(0, 1, 0)) : cross(g, vec3(1, 0, 0)));
-    if (s.mosaic > 0.) {                                         // orientation wander: two scales (bend + fine grain)
-        vec3 w = vec3(vnoise(xl * 1.9 + cid), vnoise(xl * 1.9 + cid + 13.1), vnoise(xl * 1.9 + cid + 27.3)) - .5;
-        w += .45 * (vec3(vnoise(xl * 7.3 + cid), vnoise(xl * 7.3 + cid + 5.9), vnoise(xl * 7.3 + cid + 9.4)) - .5);
+    if (s.mosaic > 0.) {                                         // slow orientation bend across the domain
+        vec3 w = vec3(vnoise(xl * 1.3 + cid), vnoise(xl * 1.3 + cid + 13.1), vnoise(xl * 1.3 + cid + 27.3)) - .5;
         g = normalize(g + 2. * s.mosaic * w);
         fu = normalize(fu - g * dot(fu, g));
     }
@@ -317,13 +353,14 @@ vec3 opalResponse(vec3 g, float dnm, vec3 xl, vec3 cid, vec3 n, vec3 l, vec3 v, 
     float roll = TAU * hash13(cid + 41.7 + s.seed);
     float lm = 1.;
     if (s.lamellae > 0. && s.lamFreq > 0.) {
-        // stacking faults / twin lamellae on one of the steep {111} planes: parallel striations across the domain
+        // twin / stacking-fault lamellae on one steep {111} plane: straight, parallel, one direction
+        // per domain (no noise in the phase)
         vec3 gl = g * (1. / 3.) + .942809 * (cos(roll) * fu + sin(roll) * fw);
-        float u = dot(xl, gl) * s.lamFreq + .25 * vnoise(xl * 2.3 + cid * 3.1);
-        float st = .5 + .5 * sin(TAU * u);
         float sp = hash13(cid + 77.1);                              // fault density varies per domain
-        lm = mix(1., .2 + .8 * smoothstep(.1, .6 + .3 * sp, st), clamp(s.lamellae, 0., 1.));
-        dnm *= 1. + .015 * s.lamellae * sin(PI * u + 1.3);       // slight hue banding across faults
+        float u = dot(xl, gl) * s.lamFreq * (.7 + .6 * sp) + sp * 7.;
+        float st = .5 + .5 * sin(TAU * u);
+        lm = mix(1., .5 + .5 * smoothstep(.05, .75, st), clamp(s.lamellae, 0., 1.));
+        dnm *= 1. + .012 * s.lamellae * sin(PI * u + 1.3);       // slight hue banding across faults
     }
     if (s.gradient > 0.) {                                       // sphere-size gradient across the domain: colour roll
         dnm *= 1. + 2. * s.gradient * (vnoise(xl * .9 + cid * 1.7 + 71.) - .5);
@@ -352,11 +389,39 @@ vec3 opalResponse(vec3 g, float dnm, vec3 xl, vec3 cid, vec3 n, vec3 l, vec3 v, 
         float lamK = 2. * ior * dnm * cv;
         if (mk > 1e-3) col += sunIn * mk * opalBandRGB(lamS, bw);
         if (skyW > 1e-3) col += s.sky * skyW * opalBandRGB(lamK, bw);
+        // off-Bragg shimmer: disorder scatters a little of the domain's band in every direction
+        if (i == 0 && s.shimmer > 0.) col += s.shimmer * (s.sky + .2 * sunIn) * opalBandRGB(lamK, 2. * bw);
         float wsun = mk * max(sunIn.g, 0.), wsky = skyW * s.sky.g;
         if (max(wsun, wsky) > bestW) { bestW = max(wsun, wsky); lam = wsun >= wsky ? lamS : lamK; }
         mask = max(mask, mk);
     }
     return lm * col;
+}
+
+// One domain lattice evaluated at lattice point xq: two nearest cells cross-faded over
+// `fade` (domain units) and potch seams widened by the same slab sweep.
+struct OpalHit { vec3 resp; float b, wA, seamM, o1, m1, lam1, id1, id2, mix2; vec3 g1; };
+OpalHit opalLattice(vec3 xq, float fade, float seedOff, OpalSpec s, vec3 ax, vec3 ta, vec3 tb,
+                    vec3 n, vec3 lin, vec3 vin, vec3 sunIn) {
+    OpalHit h;
+    OpalSpec t = s;
+    t.seed = s.seed + seedOff;
+    vec3 c1, c2, q1, q2;
+    opalNearest2(xq, clamp(s.jitter, 0., 1.), clamp(s.sizeVar, 0., 1.), t.seed, c1, c2, q1, q2, h.b);
+    vec3 g2; float d1, d2, o2, i2, lam2, m2;
+    opalCellParams(c1, t, ax, ta, tb, h.g1, d1, h.o1, h.id1);
+    opalCellParams(c2, t, ax, ta, tb, g2, d2, o2, i2);
+    vec3 R1 = vec3(0), R2 = vec3(0);
+    h.lam1 = 0.; h.m1 = 0.; m2 = 0.; h.id2 = i2;
+    if (h.o1 > 0.) R1 = h.o1 * opalResponse(h.g1, d1, xq - q1, c1, n, lin, vin, sunIn, t, h.lam1, h.m1);
+    h.wA = .5 + .5 * smoothstep(0., max(fade, .002), h.b);
+    if (o2 > 0. && h.wA < 1.) R2 = o2 * opalResponse(g2, d2, xq - q2, c2, n, lin, vin, sunIn, t, lam2, m2);
+    h.seamM = 1.;
+    float sw = max(fade - max(s.soft, .002), 0.);
+    if (s.seam > 0.) h.seamM = 1. - fallstep(0., s.seam + sw, h.b) * s.seam / (s.seam + sw);
+    h.resp = mix(R2, R1, h.wA) * h.seamM;
+    h.mix2 = mix(o2 * m2, h.o1 * h.m1, h.wA) * h.seamM;
+    return h;
 }
 
 // ------------------------------------------------------------------ main entry
@@ -396,7 +461,13 @@ OpalDomain opalDomains(vec3 p, vec3 normal, vec3 view, float size, vec3 light, O
     float zbar = max(s.depth, 0.);
     float dz = zbar / float(K);
     float rLayer = 1. - pow(1. - clamp(s.peak, 0., .95), dz / (.6 * sc));
-    float soft = max(s.soft, .005);
+    float soft = max(s.soft, .002);
+    // lateral travel of the refracted ray per unit depth, in domain units: how far a sample's slab
+    // sweeps across a (roughly vertical) domain border
+    float sweepZ = length(vi - n * dot(vi, n)) / cosV / sc;
+    float bfrac = clamp(s.broad, 0., 1.), bscale = max(s.broadScale, 1.);
+    OpalSpec sb = s;
+    sb.mosaic = s.mosaic * 2.5;                             // broad sheets bend more: the lit part rolls across
     vec3 fire = vec3(0);
     float Tacc = 1., best = -1.;
     for (int k = 0; k < OPAL_LAYER_MAX; k++) {
@@ -405,35 +476,35 @@ OpalDomain opalDomains(vec3 p, vec3 normal, vec3 view, float size, vec3 light, O
         if (t > path) break;
         vec3 x = p + vi * t;
         vec3 xq = x / dsc;
-        if (s.warp > 0.) {
-            vec3 w1 = vec3(vnoise(xq * .45 + s.seed), vnoise(xq * .45 + 31.4 + s.seed), vnoise(xq * .45 + 57.2 + s.seed)) - .5;
-            vec3 w2 = vec3(vnoise(xq * 2.1 + 7.7), vnoise(xq * 2.1 + 43.1), vnoise(xq * 2.1 + 88.9)) - .5;
-            xq += s.warp * (2. * w1 + .9 * w2);
+        if (s.warp > 0.)                                    // gentle, low-frequency bend of the facets only
+            xq += 2. * s.warp * (vec3(vnoise(xq * .35 + s.seed), vnoise(xq * .35 + 31.4 + s.seed), vnoise(xq * .35 + 57.2 + s.seed)) - .5);
+        // top sample is crisp (border fade = soft); deeper samples are blurred by the depth they stand
+        // for (slab sweep grows with depth) — parallax blur only by depth, no stair-steps between layers
+        float fdep = float(k) / float(K);
+        float fade = soft + sweepZ * dz * (.5 + 6. * fdep);
+        OpalHit h = opalLattice(xq, fade, 0., s, ax, ta, tb, n, lin, vin, sunIn);
+        float wc = 0.;
+        OpalHit hb;
+        if (bfrac > 0.) {                                   // broad flashes: a coarse lattice owns a fraction of space
+            hb = opalLattice(xq / bscale, fade / bscale, 19.7, sb, ax, ta, tb, n, lin, vin, sunIn);
+            wc = mix(step(hb.id2, bfrac), step(hb.id1, bfrac), hb.wA);
         }
-        vec3 c1, c2, q1, q2;
-        float b;
-        opalNearest2(xq, clamp(s.jitter, 0., 1.), clamp(s.sizeVar, 0., 1.), s.seed, c1, c2, q1, q2, b);
-        vec3 g1, g2; float d1, d2, o1, o2, i1, i2, lam1, lam2, m1, m2;
-        opalCellParams(c1, s, ax, ta, tb, g1, d1, o1, i1);
-        opalCellParams(c2, s, ax, ta, tb, g2, d2, o2, i2);
+        vec3 resp = h.resp;
+        float o1 = h.o1, m1 = h.m1, seamM = h.seamM, mk = h.mix2, lam1 = h.lam1, id1 = h.id1, b = h.b;
+        vec3 g1 = h.g1;
+        if (wc > 0.) {
+            resp = mix(resp, hb.resp, wc);
+            mk = mix(mk, hb.mix2, wc);
+            if (wc > .5) { o1 = hb.o1; m1 = hb.m1; seamM = hb.seamM; lam1 = hb.lam1; id1 = hb.id1; g1 = hb.g1; b = hb.b * bscale; }
+        }
         vec3 att = exp(-sigT * (t + z / cosL));
-        vec3 R1 = o1 > 0. ? o1 * opalResponse(g1, d1, xq - q1, c1, n, lin, vin, sunIn, s, lam1, m1) : vec3(0);
-        vec3 R2 = o2 > 0. ? o2 * opalResponse(g2, d2, xq - q2, c2, n, lin, vin, sunIn, s, lam2, m2) : vec3(0);
-        if (o1 <= 0.) { lam1 = 0.; m1 = 0.; }
-        // each sample stands for a slab of thickness dz: the ray sweeps `sweep` domain units across the
-        // border plane inside it, so the cross-fade (and the seam's mean darkening) is the slab average,
-        // not a step that would stack into stair-steps between layers
-        float sweep = dz / cosV * abs(dot(vi / dsc, normalize(q2 - q1)));
-        float wA = .5 + .5 * smoothstep(0., soft + .5 * sweep, b);
-        float seamM = 1.;
-        if (s.seam > 0.) seamM = 1. - fallstep(0., s.seam + .5 * sweep, b) * s.seam / (s.seam + .5 * sweep);
-        vec3 resp = mix(R2, R1, wA) * seamM * rLayer * att * Tacc;
+        resp *= rLayer * att * Tacc * (1. - .75 * fdep) / (1. - .375 * float(K - 1) / float(K));
         fire += resp;
         float score = dot(resp, vec3(.2126, .7152, .0722));
-        if (k == 0) { r.seam = b; r.potch = 1. - o1 * seamM; r.id = i1; r.plane = g1; r.lambda = lam1; }
-        if (score > best && score > 1e-5) { best = score; r.id = i1; r.plane = g1; r.lambda = lam1; r.depth = z; }
-        r.bragg = max(r.bragg, mix(o2 > 0. ? m2 * o2 : 0., m1 * o1, wA) * seamM);
-        Tacc *= 1. - .36 * rLayer * m1 * o1 * seamM;            // a lit domain removes its band (Y ≈ .36 of white)
+        if (k == 0) { r.seam = b; r.potch = 1. - o1 * seamM; r.id = id1; r.plane = g1; r.lambda = lam1; }
+        if (score > best && score > 1e-5) { best = score; r.id = id1; r.plane = g1; r.lambda = lam1; r.depth = z; }
+        r.bragg = max(r.bragg, mk);
+        Tacc *= 1. - .36 * rLayer * mk;                     // a lit domain removes its band (Y ≈ .36 of white)
     }
     fire *= max(s.fire, 0.);
 
@@ -462,7 +533,7 @@ OpalDomain opalDomains(vec3 p, vec3 normal, vec3 view, float size, vec3 light, O
     r.body = Tv0 * body * (1. - m);
     r.transmit = Tv0 * trans * (1. - m);
     r.color = r.fire + r.body;
-    r.rough = mix(mix(.42, .045, clamp(s.polish, 0., 1.)), .55, m);
+    r.rough = mix(mix(.42, .045, clamp(s.polish, 0., 1.)), .09, m);  // ironstone takes a slightly duller polish
     return r;
 }
 

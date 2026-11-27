@@ -32,7 +32,9 @@
 // exact, so the roofs are planar facets: two side faces + two tip faces per branch, a hip roof).
 // cap_i = the piece's root half-width → a full ridge on every branch, but the hub plate is
 // capped low (`hubPlate`) so its six ribs (the primary roofs running into the centre) and its
-// concentric rims (`rims` hexagonal crests) stand out. H is continuous everywhere: no steps.
+// concentric rims (`rims` hexagonal crests) stand out. Each arm ends in a small sectored hexagonal
+// plate (`tipPlate`) crossed by the arm rib. Finally H ← min(H, H·(1 − thinning·min(r, 1))): the
+// young outer growth is thinner than the hub. H is continuous everywhere: no steps.
 //
 // Coordinates and units. frostDendrite(p, radius, ...) takes p = plan position (world, the
 // crystal's own frame) and returns WORLD units for d, edge, height. Internally x = p / radius
@@ -50,35 +52,41 @@
 // secondaries are parallel lines, so the branch cell is c = (u − v/tan60 − branchStart)/dt; the
 // four cells floor(c)−1..floor(c)+2 are evaluated and the rest are bounded by their distance in c:
 // B = (min(c−fl+2, fl+3−c) − ext)·dt/1.1547 with ext = the largest c-extent of a branch with its
-// tertiaries (≤ 1.18 by construction, so B ≥ .7·dt). Roofs get the matching floor
+// tertiaries (≤ 1.27 by construction, so B ≥ .63·dt). Roofs get the matching floor
 // plateHeight − ridgeSlope·B, so H is continuous across cell switches too.
 // Connectivity: every secondary root sits on the arm axis, every tertiary root on its secondary's
 // axis, pieces are convex and are only clipped by half-planes that contain their root, and the
 // lengths are limited so nothing reaches a bisector → no detached crystals (diag view proves it).
 //
 // Spec (FrostDendriteSpec). Lengths are fractions of radius.               default  range
-//   armWidth       primary half-width at the hub                           .040   [.015, .08]
-//   taper          tip / root width ratio for every branch                 .60    [.2, 1]
-//   branchCount    secondaries per side of an arm (integer)               7.     [0, 8]
-//   branchStart    position of the first secondary root along the arm     .20    [.1, .5]
+//   armWidth       primary half-width at the hub                           .060   [.015, .08]
+//   taper          tip / root width ratio for every branch (pointed blades) .32   [.1, 1]
+//   branchCount    secondaries per side of an arm (integer)               6.     [0, 8]
+//   branchStart    position of the first secondary root along the arm     .27    [.1, .5]
 //   branchEnd      position of the last secondary root                    .86    [.5, .95]
-//   branchWidth    secondary half-width (≤ .3·dt enforced)                .019   [.006, .04]
-//   branchReach    longest secondary length                               .32    [0, .45]
+//   branchWidth    secondary half-width (≤ .38·dt enforced)               .045   [.006, .06]
+//   branchReach    longest secondary length                               .30    [0, .45]
 //   envelope       0 longest mid-arm, 1 lengths grow toward the tip        .25    [0, 1]
 //   competition    suppression of the near-hub secondaries                 .70    [0, 1]
-//   tertiary       tertiary length amount (0 = none)                       .80    [0, 1]
-//   tertiaryWidth  tertiary half-width (≤ .2·dt enforced)                  .0095  [.003, .02]
+//   tertiary       tertiary length amount (0 = none)                       .90    [0, 1]
+//   tertiaryWidth  tertiary half-width (≤ .2·dt enforced)                  .020   [.003, .025]
 //   variation      per-branch length/position variation, SAME in all arms  .35    [0, 1]
 //   asymmetry      arm-to-arm and side-to-side deviation (0 = exact D6)   .06    [0, 1]
-//   hubRadius      hub hexagon circumradius (corners on the arm axes)       .15    [.05, .35]
+//   hubRadius      hub hexagon circumradius (corners on the arm axes)       .24    [0, .35]
 //   hubPlate       hub plate roof cap (thin plate between ribs)            .010   [0, .05]
 //   rims           concentric hexagonal growth rims on the hub (integer)  2.     [0, 4]
-//   rimHeight      rim crest height above the hub plate                    .0035  [0, .01]
-//   edgeHeight     thickness at the very edge                              .0025  [0, .01]
-//   plateHeight    thickness where the roof facets start                   .0060  [≥ edgeHeight, .02]
-//   ridgeSlope     roof facet slope (rise / run)                           .38    [0, .8]
-//   bevelSlope     edge bevel slope, should exceed ridgeSlope              1.0    [ridgeSlope, 1.5]
+//   rimHeight      rim crest height above the hub plate                    .0050  [0, .01]
+//   edgeHeight     thickness at the very edge                              .0008  [0, .01]
+//   plateHeight    thickness where the roof facets start                   .0040  [≥ edgeHeight, .02]
+//   ridgeSlope     roof facet slope (rise / run; .2 ≈ 11°)                 .20    [0, .8]
+//   bevelSlope     edge bevel slope, should exceed ridgeSlope              .70    [ridgeSlope, 1.5]
+//                  bevel band width = (plateHeight − edgeHeight)/(bevelSlope − ridgeSlope) = .0064
+//   tipPlate       circumradius of the sectored hexagonal plate ending each arm (0 = point)
+//                                                                          .085   [0, .2]
+//   thinning       height falls by this fraction from the centre to r = radius .45 [0, 1]
 //   seed           pattern seed (same for all six arms)                    0.
+// Real dendrites are only ≈1 % of their diameter thick: with the defaults the arm crest is
+// .004 + .2·.06 = .016·radius at the hub (0.8 % of the diameter), thinning to ≈.009 at the tips.
 //   branches (argument) growth amount 0..1 scaling every secondary; 0 = hub + primary arms only.
 //
 // Result (FrostDendrite). Draft fields first (same meaning), then the additions.
@@ -95,7 +103,7 @@
 //   bevel    0..1 edge-bevel mask
 //   tangent  world-plan unit growth direction of the dominant branch (radial on the hub)
 //   armId    0..5;  branchId  secondary index along the arm (−1 for hub / primary)
-//   lip      Lipschitz bound of height (= max(ridgeSlope, bevelSlope))
+//   lip      Lipschitz bound of height (= max(ridgeSlope, bevelSlope) + thinning·hMax)
 //
 // Entry points
 //   FrostDendrite frostDendrite(vec2 p, float radius, float branches)                 draft call, defaults
@@ -107,8 +115,10 @@
 //   vec4  frostDendriteThrough(vec3 rd, vec3 n, float thickness, float ior)          view ray through the plate
 //
 // Numerical bounds. Plan pieces are max-of-half-plane convex polygons: exact inside, under-
-// estimating outside (1-Lipschitz). Height is Lipschitz max(ridgeSlope, bevelSlope) (min/max of
-// such functions, floors included), so the solid uses (y − H)/sqrt(1 + lip²): ≤ 1-Lipschitz.
+// estimating outside (1-Lipschitz). Before thinning, height is Lipschitz max(ridgeSlope,
+// bevelSlope) (min/max of such functions, floors included); the thinning factor g adds
+// H·|grad g| ≤ thinning·hMax (hMax = plateHeight + ridgeSlope·max(armWidth, .05) + rimHeight bounds
+// every positive H; negative H is left untouched). The solid uses (y − H)/sqrt(1 + lip²).
 // Recommended STEP_SCALE .8. Far field (r > extent + .1) returns r − extent (conservative).
 // Cost: hub + 2 arm cores + ≤ 3 half-arms × ≤ 4 secondaries × (1 + ≤ 6 tertiaries) bar pieces;
 // half-arms and tertiary groups are skipped exactly when their bounding region is farther than
@@ -120,8 +130,9 @@
 // that the scene extruded into a constant slab with vertical walls. Now: seam-safe half-arm
 // evaluation, 60° secondaries with a growth envelope / competition / per-branch variation
 // identical in all arms plus `asymmetry`, 60° tertiaries on both sides of long secondaries,
-// 120° faceted tips, a hexagonal hub with rims and ribs, and a continuous ridged-roof height with
-// bevelled edges. frostDendrite(p, radius, branches) keeps its signature and fields (d, axis,
+// pointed blades tapering to 120° faceted tips, sectored-plate arm tips, a hexagonal hub with rims
+// and ribs, and a continuous ridged-roof height with bevelled edges that thins toward the tips.
+// frostDendrite(p, radius, branches) keeps its signature and fields (d, axis,
 // value); `branches` still scales side-branch growth with the trunks kept at 0.
 //
 // Known limitations. One crystal plane only (no capped columns, no 3D dendrites); the base is
@@ -140,15 +151,17 @@ struct FrostDendriteSpec {
     float tertiary, tertiaryWidth, variation, asymmetry;
     float hubRadius, hubPlate, rims, rimHeight;
     float edgeHeight, plateHeight, ridgeSlope, bevelSlope;
+    float tipPlate, thinning;
     float seed;
 };
 
 FrostDendriteSpec frostDendriteSpec() {
-    return FrostDendriteSpec(.055, .60,
-                             7., .27, .86, .026, .30, .25, .70,
-                             .90, .012, .35, .06,
-                             .26, .010, 2., .0055,
-                             .0025, .0060, .24, 1.0,
+    return FrostDendriteSpec(.060, .32,
+                             6., .27, .86, .045, .30, .25, .70,
+                             .90, .020, .35, .06,
+                             .24, .010, 2., .0050,
+                             .0008, .0040, .20, .70,
+                             .085, .45,
                              0.);
 }
 
@@ -213,9 +226,18 @@ void frostDendrite_bound(inout FrostDendriteAcc A, float bnd, FrostDendriteSpec 
 // Primary arm core (symmetric about its axis). q in the arm frame.
 void frostDendrite_core(inout FrostDendriteAcc A, vec2 q, float armId, float ang, FrostDendriteSpec s) {
     float alen = 1. - .1 * sat(s.asymmetry) * frostDendrite_hash(armId, 9. + s.seed);
-    vec3 b = frostDendrite_bar(vec2(q.x, abs(q.y)), vec2(0), vec2(1, 0), alen, s.armWidth, s.armWidth * s.taper);
+    vec2 wdir = vec2(cos(ang), sin(ang));
+    // the core starts one half-width behind the centre so the six ribs meet in a peak, not a pit
+    vec3 b = frostDendrite_bar(vec2(q.x, abs(q.y)), vec2(-s.armWidth, 0.), vec2(1, 0), alen + s.armWidth, s.armWidth, s.armWidth * s.taper);
     A.prim = min(A.prim, b.x);
-    frostDendrite_put(A, b, s.armWidth, 1., vec2(cos(ang), sin(ang)), -1., s);
+    frostDendrite_put(A, b, s.armWidth, 1., wdir, -1., s);
+    // sectored-plate tip: a small hexagon whose outer corner is the arm tip; low roof, the arm
+    // crest runs through it as its rib (tipPlate = 0 leaves a plain faceted point)
+    if (s.tipPlate > 0.) {
+        float tr = min(s.tipPlate, .2);
+        float dt = frostDendrite_hex(q - vec2(alen - tr, 0.), tr * FROST_DENDRITE_S60);
+        frostDendrite_put(A, vec3(dt, 0., 1.), .25 * tr, 1., wdir, -1., s);
+    }
 }
 
 // One half-arm: the side branches of arm `armId` on side `side`, q folded so that half has q.y ≥ 0.
@@ -229,7 +251,7 @@ void frostDendrite_half(inout FrostDendriteAcc A, vec2 q, float armId, float sid
     float dt = span / max(N - 1., 1.);
     float var = sat(s.variation), asy = sat(s.asymmetry);
     float jit = .25 * var, ajit = .2 * asy;                         // position jitter, fraction of dt (peak-to-peak)
-    float bw = min(s.branchWidth, .3 * dt), tw = min(s.tertiaryWidth, .2 * dt);
+    float bw = min(s.branchWidth, .38 * dt), tw = min(s.tertiaryWidth, .2 * dt);
     float ext = .5 * (jit + ajit) + .48 + FROST_DENDRITE_CK * max(bw, tw) / dt;
     float c = (q.x - FROST_DENDRITE_IT60 * q.y - s.branchStart) / dt;
     float fl = floor(c);
@@ -297,7 +319,9 @@ FrostDendrite frostDendrite(vec2 p, float radius, float branches, FrostDendriteS
     float R = max(radius, 1e-4);
     vec2 x = p / R;
     float r = length(x);
-    float lip = max(s.ridgeSlope, s.bevelSlope);
+    float thin = sat(s.thinning);
+    float hMax = s.plateHeight + s.ridgeSlope * max(s.armWidth, .05) + s.rimHeight;   // ≥ any positive H
+    float lip = max(s.ridgeSlope, s.bevelSlope) + thin * hMax;      // + |H·grad g| of the radial thinning
     FrostDendrite o;
     o.value = r; o.lip = lip;
     float extent = max(1.02, s.branchEnd + .3 * (s.branchEnd - s.branchStart) + 1.6 * s.branchReach + .06);
@@ -343,13 +367,19 @@ FrostDendrite frostDendrite(vec2 p, float radius, float branches, FrostDendriteS
     float e = -A.d;
     float hb = s.edgeHeight + s.bevelSlope * e;
     float H = min(hb, A.roof);
+    // radial thinning: the oldest (hub) parts are thickest, tips 1 − thinning as thick;
+    // applied to the positive part only so the bound stays lip + thinning·hMax
+    H = min(H, H * (1. - thin * min(r, 1.)));
     o.d = A.d * R;
     o.edge = e * R;
     o.height = H * R;
     o.axis = 1. - smoothstep(.016, .044, A.prim - A.d);
     o.arm = max(qa.x, 0.);
     o.order = A.order;
-    o.bevel = smoothstep(-.0008, .0008, A.roof - hb);
+    // bevel = where the bevel term limits H, restricted to its geometric band next to the edge
+    // (a flat plate with bevelSlope ≤ ridgeSlope has no band, only its outline)
+    float band = min(.02, max(s.plateHeight - s.edgeHeight, 0.) / max(s.bevelSlope - s.ridgeSlope, .05)) + .002;
+    o.bevel = smoothstep(-.0008, .0008, A.roof - hb) * fallstep(band, 1.5 * band, e);
     o.facet = (1. - o.bevel) * smoothstep(0., .003, A.cap - A.e);
     o.facetId = o.bevel > .5 ? 3. : (A.cap - A.e <= 0. ? 0. : (A.kind > .5 ? 2. : 1.));
     o.ridge = (1. - o.bevel) * fallstep(.06, .18, A.crest / max(A.cap, 1e-4));    // crest line, ~1/8 of the half-width

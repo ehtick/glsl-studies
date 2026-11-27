@@ -37,20 +37,29 @@
 // component partly stabilises it, modelled as H_eff² = Hz² + tangent·Hρ².
 // Supercriticality R(r) = field · drive · H_eff(r)/H_eff(0).
 //
-// Profile. e = max(R² − 1, 0) smoothed at onset (e²/(e + onset), C1),
+// Envelope. e = max(R² − 1, 0) smoothed at onset (e²/(e + onset), C1),
 //     s = sqrt(e + .04) − .2            (sqrt branch, finite slope at onset)
-//     A(r) = amp · pitch · s/(1 + ampSat·s) · wallFade
-// Surface over a warped hexagonal lattice coordinate q (pitch units):
-//     w = (cos k1·q + cos k2·q + cos k3·q + 1.5)/4.5,  |ki| = 4π/√3, 120° apart
-//     h = base(r) + A(r)·(w^sharp − mean(w^sharp))
-// w^sharp gives rounded tips, concave flanks and C∞ saddle valleys (no cells,
-// no seams); subtracting the exact cell mean conserves volume locally.
-// Lattice warp: rotation by swirl·r/poolRadius, smooth noise displacement
+//     A(r) = amp · pitch · s/(1 + ampSat·s) · wallFade   (A = peak-to-valley height)
+// wallFade = smoothstep(.3λ, 1.2λ, poolRadius − r): no peak fits against the wall.
+//
+// Pattern. Warped hexagonal lattice coordinate q (pitch units):
+//     w = (cos k1·q + cos k2·q + cos k3·q + 1.5)/4.5 ∈ [0,1],  |ki| = 4π/√3, 120° apart
+// (1 on the lattice points, 1/9 on the saddles between two peaks, 0 in the
+// triangular valleys). Peak profile on the cone coordinate ρ:
+//     ρ = sqrt(1 − w + e²) − e,  P = (exp(−c·ρ) − exp(−c·ρmax)) / (1 − exp(−c·ρmax))
+// e = tipRound rounds the tip (radius of curvature ∝ e), c = sharp makes the
+// flank concave (exponential), P → 0 in the valleys, saddle ridges join the
+// peaks; all C∞ (no cells, no max(), no seams).
+//     h = base(r) + A(r)·(P − mean P)      (mean over the cell: local volume conservation)
+//     base = level − drop + bulge·field·H_eff/H_eff(0) + meniscus,  drop = ∫(bulge + meniscus)/area
+// Lattice warp: rotation by swirl·r/poolRadius, smooth value-noise displacement
 // (warp pitches at warpScale pitches), uniform crowding 1/(1 + crowd·(F − 1))
-// where F = field·drive (peaks get denser at higher field).
+// with F = field·drive (peaks get denser in stronger fields).
 // Lean: the lattice is sheared along the radial field tilt t(r) by height:
-//     x_s = x − r̂ · t(r) · z(y),  z = C1 ramp of (y − level) clamped to [0, zcap]
-// so peaks are true leaning 3D cones (the leeward flank may overhang).
+//     x_s = x − r̂ · t(r) · z,  z = C1 ramp of the height above the local valley floor, ≤ zcap
+// so the foot stays put and the tip is displaced by t·height (true 3D leaning
+// cone; the leeward flank may overhang). t = lean·Hρ/sqrt(Hz² + (|H|/2)²),
+// softly clamped to leanMax.
 //
 // Coordinates & units. World units, y up, magnet axis at x = z = 0 of p, pool
 // plane at y = level. Scene scale: 1 unit = 50 mm (pitch .182 = λc 9.1 mm).
@@ -59,77 +68,92 @@
 // Spec (FerrofluidSpec)                                         default  range
 //   pitch         critical wavelength λc, world units             .182    [.05, .5]
 //   field         magnet strength multiplier (draft parameter)    1.      [0, 2]   0 = flat pool
-//   drive         H/Hc on the axis at field = 1                   1.5     [0, 3]
-//   amp           peak height scale, pitch units                  1.      [0, 1.6]
-//   ampSat        amplitude saturation (0 = pure sqrt branch)     .35     [0, 2]
-//   sharp         tip sharpening exponent                         3.      [1, 6]
-//   onset         onset smoothing in R² − 1 units                 .12     [0, 1]
+//   drive         H/Hc on the axis at field = 1                   1.6     [0, 3]   0 = flat pool
+//   amp           peak height scale, pitch units                  1.5     [0, 2]   0 = no peaks (≈ .9 λ at the centre)
+//   ampSat        amplitude saturation (0 = pure sqrt branch)     .5      [0, 2]
+//   sharp         flank exponent c (≈1: flanks fill the cell)     1.      [.25, 4]  (works to 6, slow)
+//   tipRound      tip rounding e (cone coordinate)                .1      [.04, .3] (works to .005, slow)
+//   onset         onset smoothing in R² − 1 units                 .25     [0, 1]
 //   tangent       tangential-field drive weight                   .35     [0, 1]
-//   lean          field-line lean multiplier                      1.      [0, 2]
-//   leanMax       max lean (tan of tilt)                          .5      [0, .8]
-//   swirl         lattice rotation across the pool, radians       .3      [0, 1]
-//   warp          lattice displacement, pitch units               .18     [0, .4]
+//   lean          field-line lean multiplier                      1.      [0, 2]   0 = upright
+//   leanMax       max lean (tan of tilt)                          .4      [0, .8]
+//   swirl         lattice rotation across the pool, radians       .2      [0, 1]
+//   warp          lattice displacement, pitch units               .1      [0, .4]
 //   warpScale     displacement wavelength, pitches                4.      [1.5, 10]
 //   crowd         pitch reduction per unit (F − 1)                .1      [0, .3]
 //   bulge         magnetic mound at H_eff(0), world units, ∝ H    .02     [0, .08]
-//   level         undisturbed pool plane y, world                 .077
+//   level         undisturbed pool plane y, world                 .1      (draft frame)
 //   poolRadius    dish inner wall radius, world                   .78     > 2·pitch
-//   contact       contact angle at the wall, degrees              35.     [0, 90]
-//   magnetRadius  disc magnet radius, world                       .32     > 0
+//   contact       contact angle at the wall, degrees              35.     [0, 90]  90 = no meniscus
+//   magnetRadius  disc magnet radius, world                       .5      > 0
 //   magnetThick   magnet thickness, world                         .2      > 0
 //   magnetDepth   pool plane → magnet top face, world             .095    [.03, 1]
 //   seed          lattice warp seed                               0.
 //
 // Result (FerroPeaks) — draft fields first, same meaning where possible:
-//   h         surface height (world y) at this x (and lean height)
-//   tip       tip mask 0..1 (w near 1 on supercritical peaks)
-//   field     local H_eff / H_eff(0) × field  (draft: 0..1 field falloff)
+//   h         surface height (world y) at this x (at the lean height of p)
+//   tip       tip mask 0..1 (upper half of a supercritical peak)
+//   field     local field × field, H_eff/H_eff(0) (draft: 0..1 Gaussian falloff)
 //   id        peak id 0..1 (nearest lattice point; for subtle variation only)
-//   lattice   warped lattice coordinate (pitch units, triangular basis)
-//   fieldDir  unit field direction (world, at the pool plane)
+//   lattice   warped lattice coordinate (pitch units, triangular basis; peaks on integers)
+//   fieldDir  unit field direction (world, on the pool plane)
 //   amp       amplitude mask 0..1 (A / (amp·pitch), 0 where subcritical)
 //   hc        local H/Hc  (supercritical where > 1)
-//   lean      lean t (tan of the tilt, signed radial)
+//   lean      lean t (tan of the tilt, + = outward)
 //   meniscus  meniscus rise mask 0..1 at the wall
 //   rise      h − level (world)
 //
 // Distance. ferrofluidDist(p, s, out r) returns a conservative signed distance
 // of the fluid solid {y < surface} (unbounded laterally and downward; clip it
-// with the dish). f = y − h(x_s) is Lipschitz with
-//   Lx = |base'| + |A'| + A·Lw·(1 + zcap·Gt),  Ly = A·Lw·|t|
-//   Lw = sharp·w^(sharp−1)·2.84·J/pitch       (2.84 = max |∇q w| exactly)
-//   J  = (1 + swirl·r/poolRadius)·(1 + 6·warp/warpScale)   (rotation × warp Jacobian)
+// with the dish), plus max(·, y − ferrofluidTop(s)). f = y − h(x_s(x, y)) has
+//   |∂f/∂x| ≤ Lx = |base'| + |A'|·max(m, 1 − m) + A·Lw·jx,   |∂f/∂y| ≤ 1 + Ly,  Ly = A·Lw·|t|
+//   Lw = Gp·J/λ   Gp = max |∇q P| = max_s c/N·e^{−cρ(s)}·G1·sqrt(s)/(2 sqrt(s + e²)), s = 1 − w,
+//                 G1 = max |∇q w|/sqrt(1 − w) = 5.924 (exact; evaluated once per spec, 256 samples +3 %)
+//   J  = (1 + swirl·(r + ρ + zcap·leanMax)/poolRadius)·(1 + 6·warp/warpScale)  (rotation × warp;
+//        6 = √2 · 2 · max |∇vnoise| 2.12)
+//   jx = 1 + z·Gt + |t|·|∇ valley floor|   (shear Jacobian; Gt = max(|t'|, |t/r|))
 //   d  = f / sqrt(Lx² + (1 + Ly)²)
-// The bounds are LOCAL: A, w and t are maximised over the ball of radius |f|
-// (A + |A'|·|f|, w + 2.84·J'·|f|/pitch) which contains the step, so valleys and
-// the flat pool march fast while the peak flanks are honest. Radial slopes |A'|,
-// |t'|, |t/r|, |bulge'| are maxima over the radial table (×1.5 Catmull-Rom
-// margin). Recommended STEP_SCALE .9 (no hidden factor; the bound is exact).
+// A, |A'|, |base'|, t are maximised over the ball of radius |f| that contains
+// the step (value at p + second-derivative bound × |f|, capped at the table
+// maxima), so the flat pool and the region above the peaks march fast. The
+// pattern slope Gp deliberately does NOT depend on w. Why: the harness accepts a
+// hit wherever |d| < 4e-4·t, i.e. at f = d·L ≠ 0, and takes the normal as ∇map
+// there; ∇(f/L) = ∇f/L − f·∇L/L², so a bound L that varies across a peak (as a
+// w-dependent one must, by ~L per .1 pitch) tilts the normal by ≈ d·|∇L|, which
+// is noise-like because d at the hit varies per pixel. It showed as jagged rings
+// around every cone (work/08 diag_normal before the fix). Recommended STEP_SCALE
+// .9 (no hidden factor); MAX_STEPS 1000 for grazing rays between tall peaks.
 //
-// Cost. The radial profile (A, t, bulge, R) is tabulated once per pixel on 48
-// knots (96 loop fields) in a global cache keyed on the spec, then read with
-// Catmull-Rom (C1). A map call costs 3 cos + 1 vnoise pair + table lookups.
+// Cost. The radial profile (A, t, bulge, R, field direction) is tabulated once
+// per pixel on 48 knots (96 loop fields) in a global cache keyed on the spec
+// (struct ==), plus the cell mean (144 samples) and Gp (256 samples); map calls
+// then cost 3 cos + 2 vnoise + 4-tap Catmull-Rom lookups.
 //
 // Changes from the draft. The draft stamped a random-jittered staggered grid
 // of max()-combined cones (creases at cell borders, needle tips, random
-// per-cell heights, peaks straight up, swell independent of field, field just
-// a Gaussian). Now: magnet field model, bifurcation envelope, hex three-wave
-// lattice at λc, rounded tips/C∞ valleys, lean along field lines, volume
-// conservation, meniscus. API: ferrofluidPeaks(vec2 p, float pitch, float
-// field) still compiles and returns the default look (surface height at x);
-// new FerrofluidSpec / ferrofluidSpec(), overloads taking a spec,
-// ferrofluidDist(), ferrofluidField(), ferrofluidCriticalPitch().
-// FerroPeaks keeps h, tip, field, id; `field` is now the local normalised
-// field rather than a Gaussian.
+// per-cell heights from a Gaussian, peaks straight up, swell independent of
+// field). Now: disc-magnet field model, bifurcation envelope, hexagonal
+// three-wave lattice at λc, rounded tips/concave flanks/C∞ saddle valleys,
+// lean along the field lines, volume conservation, wall meniscus, honest
+// distance. API: ferrofluidPeaks(vec2 p, float pitch, float field) still
+// compiles and returns the revised default pool (surface height at x, lean
+// solved by 3 fixed-point steps); new FerrofluidSpec / ferrofluidSpec(),
+// ferrofluidPeaks(vec2, pitch, field, spec), ferrofluidPeaks(vec3, spec),
+// ferrofluidDist(), ferrofluidTop(), ferrofluidField(), ferrofluidCriticalPitch().
+// FerroPeaks keeps h, tip, field, id (h now includes the default pool level
+// .1 instead of .077 + swell) and appends lattice, fieldDir, amp, hc, lean,
+// meniscus, rise. A draft-style caller that scales (y − h) by .172 is no
+// longer a valid bound for these steeper peaks: use ferrofluidDist.
 //
-// Known limitations. Single-valued pattern law (no hysteresis, no
-// subcritical jump at onset); peaks do not interact with the wall beyond the
-// amplitude fade; the field is the vacuum field of the magnet (no
-// demagnetisation of the fluid, no field concentration in the peaks); the
-// meniscus uses the exponential small-slope profile matched to the exact
-// height (its slope at the wall is sqrt(2(1−sinθ)) instead of cot θ);
-// lattice warp is a smooth deformation, not true dislocations; the field
-// direction is sampled at one height.
+// Known limitations. Single-valued pattern law (no hysteresis, no subcritical
+// jump at onset); the field is the vacuum field of the magnet, sampled on one
+// plane (no demagnetisation, no field concentration in the peaks, the lean
+// does not curve with height); peaks do not interact with the wall beyond the
+// amplitude fade; the meniscus uses the exponential small-slope profile matched
+// to the exact height (slope at the wall sqrt(2(1 − sin θ)) instead of cot θ);
+// the lattice warp is a smooth deformation, not true dislocations; the step
+// bound uses the cell-maximum pattern slope, so rays skimming valleys between
+// tall peaks take more steps than a tighter (w-dependent) bound would.
 // =============================================================================
 
 struct FerroPeaks {
@@ -145,8 +169,8 @@ struct FerrofluidSpec {
 };
 
 FerrofluidSpec ferrofluidSpec() {
-    return FerrofluidSpec(.182, 1., 1.6, 1.1, .5, 2.5, .08, .25, .35,
-                          1., .4, .3, .18, 4., .1, .02,
+    return FerrofluidSpec(.182, 1., 1.6, 1.5, .5, 1., .1, .25, .35,
+                          1., .4, .2, .1, 4., .1, .02,
                           .1, .78, 35.,
                           .5, .2, .095, 0.);
 }
@@ -307,6 +331,27 @@ float ferrofluid_dcr(float y0, float y1, float y2, float y3, float f) {
 }
 #define FERROFLUID_DLOOKUP(T, i0, i1, i2, i3, f) ferrofluid_dcr(T[i0], T[i1], T[i2], T[i3], f)
 
+// Lipschitz bound of f = y − h(x_s(x, y)) over the ball of radius rr around a point with envelope A,
+// local radial slopes dA0 = |A'|, dB0 = |bulge'|, lean t, shear height z, radius r (see header). Every
+// term is its value at the centre plus a second-derivative bound × rr, capped at the table maxima.
+// Pattern slope: max |grad_q P| over the cell (ferrofluid_prof.y), deliberately independent of w: the
+// harness accepts a hit at |d| < 4e-4·t and differentiates map there, so a bound varying inside a
+// peak would tilt the normal by d·∇L (it showed as rings around every cone).
+float ferrofluid_lip(float rr, float A, float dA0, float dB0, float t, float z, float r, float lamE, FerrofluidSpec s) {
+    float Rp = max(s.poolRadius, 1e-3), lc = max(ferrofluid_lev.z, 1e-5), mh = ferrofluid_lev.y, zcap = ferrofluid_lev.w;
+    float m = ferrofluid_bnd2.w, gt = ferrofluid_bnd.z, lmax = max(s.leanMax, 0.);
+    float dA = min(dA0 + ferrofluid_bnd.y * rr, ferrofluid_bnd2.x);
+    float dB = min(dB0 + ferrofluid_bnd.w * rr + mh / lc * exp(-max(Rp - r - rr, 0.) / lc), ferrofluid_bnd2.y);
+    float Ab = min(ferrofluid_bnd.x, A + dA * rr);
+    float tb = min(lmax, abs(t) + gt * rr);
+    float jx = 1. + min(z + rr, zcap) * gt + tb * (dB + dA * m);
+    float J = (1. + abs(s.swirl) * (r + rr + zcap * lmax) / Rp) * (1. + 6. * abs(s.warp) / max(s.warpScale, 1e-3));
+    float Lw = ferrofluid_prof.y * J / lamE;
+    float Lx = dB + dA * max(m, 1. - m) + Ab * Lw * jx;
+    float Ly = Ab * Lw * tb;
+    return sqrt(Lx * Lx + (1. + Ly) * (1. + Ly));
+}
+
 // Full evaluation. p world; returns the result and writes the conservative distance.
 float ferrofluidDist(vec3 p, FerrofluidSpec s, out FerroPeaks o) {
     ferrofluid_prepare(s);
@@ -349,23 +394,16 @@ float ferrofluidDist(vec3 p, FerrofluidSpec s, out FerroPeaks o) {
     float h = base + A * (P - m);
     float fd = p.y - h;
 
-    // Local Lipschitz bound of f = y − h over the ball of radius |fd| (which contains the step): the
-    // radial terms are their value at p plus a curvature margin × |fd|, all smooth in p.
-    float rho = abs(fd);
-    float J = (1. + abs(s.swirl) * (r + rho + zcap * max(s.leanMax, 0.)) / Rp) * (1. + 6. * abs(s.warp) / max(s.warpScale, 1e-3));
-    float dA = min(abs(FERROFLUID_DLOOKUP(ferrofluid_tA, i0, i1, i2, i3, f)) / dr + ferrofluid_bnd.y * rho, ferrofluid_bnd2.x);
-    float dB = min(abs(FERROFLUID_DLOOKUP(ferrofluid_tB, i0, i1, i2, i3, f)) / dr + ferrofluid_bnd.w * rho
-                   + mh / lc * exp(-max(Rp - r - rho, 0.) / lc), ferrofluid_bnd2.y);
-    float Ab = min(ferrofluid_bnd.x, A + dA * rho);
-    float tb = min(max(s.leanMax, 0.), abs(t) + ferrofluid_bnd.z * rho);
-    float jx = 1. + min(z + rho, zcap) * ferrofluid_bnd.z + tb * (dB + dA * m);
-    // Pattern slope: max |grad_q P| over the cell (exact 1-D bound, see ferrofluid_build). It is kept
-    // independent of w on purpose: the harness accepts hits at |d| < 4e-4·t and takes the normal of map
-    // there, so a bound that varies within a peak (∇L large) tilts the normal by d·∇L (rings, halos).
-    float Lw = ferrofluid_prof.y * J / lamE;
-    float Lx = dB + dA * max(m, 1. - m) + Ab * Lw * jx;
-    float Ly = Ab * Lw * tb;
-    float d = fd / sqrt(Lx * Lx + (1. + Ly) * (1. + Ly));
+    // Distance: any ball radius rr gives the valid bound min(rr, |fd|/L(rr)), L(rr) = Lipschitz bound of
+    // f over the ball B(p, rr). The radius is found by 3 geometric-mean iterations towards the crossing
+    // rr = |fd|/L(rr), starting from the local value L(0): near the surface this is |fd|/L(0) (smooth in
+    // p), far from it the ball stays as small as the step instead of swallowing every peak around.
+    float dA0 = abs(FERROFLUID_DLOOKUP(ferrofluid_tA, i0, i1, i2, i3, f)) / dr;
+    float dB0 = abs(FERROFLUID_DLOOKUP(ferrofluid_tB, i0, i1, i2, i3, f)) / dr;
+    float afd = abs(fd);
+    float rr = afd / ferrofluid_lip(0., A, dA0, dB0, t, z, r, lamE, s);
+    for (int k = 0; k < 3; k++) rr = sqrt(rr * afd / ferrofluid_lip(rr, A, dA0, dB0, t, z, r, lamE, s));
+    float d = sign(fd) * min(rr, afd / ferrofluid_lip(rr, A, dA0, dB0, t, z, r, lamE, s));
     d = max(d, p.y - ferrofluid_bnd2.z);                                 // the whole surface lies below this plane
 
     // outputs
