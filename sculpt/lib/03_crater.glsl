@@ -158,7 +158,8 @@ Crater crater(vec2 q, float R, float age, float seed, CraterSpec s) {
     if (r > R * reach * (1. + sc)) return c;                    // beyond any influence
 
     vec2 dir = q / max(r, 1e-6);
-    float lo = crater_ring(dir, 2.5, seed), hi = crater_ring(dir, 5., seed + .37);
+    float hi = crater_ring(dir, 5., seed + .37);
+    float lo = sc > 0. ? crater_ring(dir, 2.5, seed) : 0.;
     float Rt = R * (1. + sc * (1.6 * lo + .4 * hi - 1.));        // scalloped rim radius
     float x = r / Rt;
 
@@ -168,21 +169,22 @@ Crater crater(vec2 q, float R, float age, float seed, CraterSpec s) {
 
     // Interior, in units of D.
     float simple = x * x - 1.;
-    float ff = clamp(s.floorFrac, 0., .95);
-    float w = sat((x - ff) / (1. - ff));
-    // Scarps wander in arcs: 7 major and 15 minor lobes around the rim.
-    float wt = crater_wall(w, s.terraces, .65 * crater_ring(dir, 7., seed + .71) + .35 * crater_ring(dir, 15., seed + .29));
-    float complx = wt * wt - 1.;
-    // Central peak: a lumpy massif shaped in q-space (not by angle) so nothing
-    // converges on the centre; the same noise roughens the slumped benches.
-    float lump = vnoise(q / R * 5. + seed * 7.);
-    float pk = s.peak * m * exp(-r * r / (R * R * (.035 + .035 * lump))) * (.5 + lump);
-    // Slump hummocks on the benches, plus a finer, rougher texture of slumped debris.
-    float slump = 0.;
-    if (s.terraces >= 1. && m > 0.)
-        slump = m * (.08 * (lump - .5) + .03 * (vnoise(q / R * 16. + seed * 3.) - .5)) * 4. * w * (1. - w);
-    float inside = D * (mix(simple, complx, m) + pk + slump) + rimH * x * x * x * x;
-
+    float complx = simple, pk = 0., slump = 0.;
+    if (m > 0.) {
+        float ff = clamp(s.floorFrac, 0., .95);
+        float w = sat((x - ff) / (1. - ff));
+        bool onWall = s.terraces >= 1. && w > 0. && w < 1.;
+        float wt = onWall ? crater_wall(w, s.terraces, .65 * crater_ring(dir, 7., seed + .71) + .35 * crater_ring(dir, 15., seed + .29)) : w;
+        complx = wt * wt - 1.;
+        bool needPk = s.peak != 0. && r < R * 1.1;
+        if (needPk || onWall) {
+            float lump = vnoise(q / R * 5. + seed * 7.);
+            if (needPk) pk = s.peak * m * exp(-r * r / (R * R * (.035 + .035 * lump))) * (.5 + lump);
+            if (onWall) slump = m * (.08 * (lump - .5) + .03 * (vnoise(q / R * 16. + seed * 3.) - .5)) * 4. * w * (1. - w);
+        }
+    }
+    float x2 = x * x;
+    float inside = D * (mix(simple, complx, m) + pk + slump) + rimH * x2 * x2;
     // Exterior: r⁻³ blanket fading to zero at the reach, with isotropic hummocks.
     float fade = sat((reach - x) / (reach - 1.));
     float blanket = fade * fade / (x * x * x + 1e-3);

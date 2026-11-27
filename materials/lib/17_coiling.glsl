@@ -235,15 +235,16 @@ RopeCoil_Sec ropeCoil_section(float t, RopeCoil_Ctx c) {
     float A0 = 2. * hc * (ab + at) - PI * g * g;                    // area balance: pi r^2 + P r + A0 = 0
     float rr = max((-P + sqrt(max(P * P - 4. * PI * A0, 0.))) / (2. * PI), .25 * g);
     float h = rr + hc;
-    // start puddle: over the first startLength the section rises from the plate (height: smoothstep over
-    // the whole length, so the turn that later climbs over it stays below a ~.5 slope) and is wider
-    // (plan: a round blob end that reaches full width within 40 % of the length)
-    float x = clamp((t + c.w) / c.w, 0., 1.);
-    float prof = x * x * (3. - 2. * x);
-    float xw = min(x / .4, 1.);
-    h *= prof;
-    ab = sqrt(xw * (2. - xw)) * (ab + c.s.startSpread * g * (1. - x * x) * (1. - x * x));
-    at = min(at + abs(c.s.startShift) * g * (1. - prof), ab);
+    if (t < 0.) {
+        float x = clamp((t + c.w) / c.w, 0., 1.);
+        float prof = x * x * (3. - 2. * x);
+        float xw = min(x / .4, 1.);
+        h *= prof;
+        ab = sqrt(xw * (2. - xw)) * (ab + c.s.startSpread * g * (1. - x * x) * (1. - x * x));
+        at = min(at + abs(c.s.startShift) * g * (1. - prof), ab);
+    } else {
+        at = min(at, ab);
+    }
     // corner radius >= .8 h, side slope <= 45 deg and the narrower flat >= .45 x the wider one: the free
     // top of a squashed turn stays a broad dome (sessile-drop like) instead of a ridge
     if (ab > at) at = max(at, .45 * ab); else ab = max(ab, .45 * at);
@@ -279,6 +280,11 @@ vec3 ropeCoil_bez(vec3 a, vec3 b, vec3 cc, vec3 d, float u) {
     return v * v * v * a + 3. * v * v * u * b + 3. * v * u * u * cc + u * u * u * d;
 }
 
+// Tiny per-fragment cache for p-invariant coil tail anchor (PE, TE, qE.h, qE.g).
+vec4 ropeCoil_cK0 = vec4(-1.), ropeCoil_cK1 = vec4(-1.);
+vec3 ropeCoil_cPE, ropeCoil_cTE;
+vec2 ropeCoil_cQE; // (qE.h, qE.g)
+
 // ------------------------------------------------------------------ public
 RopeCoil ropeCoil(vec3 p, float radius, float pitch, float gauge, RopeCoilSpec s) {
     RopeCoil_Ctx c = ropeCoil_ctx(radius, pitch, gauge, s);
@@ -301,27 +307,40 @@ RopeCoil ropeCoil(vec3 p, float radius, float pitch, float gauge, RopeCoilSpec s
     // bounds, so the blend is one too) to keep soft-shadow penumbrae free of steps.
     if (outer > .6 * c.R) { res.d = outer; return res; }
 
-    // --- end of the resting coil (anchor of the lift-off tail)
-    float accE = 0.;
-    float tE0 = c.T - floor(c.T + c.w);
-    for (int j = 0; j < 12; j++) {
-        float t = tE0 + float(j);
-        if (t > c.T - .5) break;
-        RopeCoil_Sec q = ropeCoil_section(t, c);
-        accE += 2. * q.h;
+    // --- end of the resting coil (anchor of the lift-off tail, p-invariant -> cached)
+    vec4 ck0 = vec4(radius, pitch, gauge, s.turns + s.taper * 13. + s.pulse * 7. + s.squash * 19. + s.softness * 23.);
+    vec4 ck1 = vec4(s.lean + s.stagger * 5. + s.wander * 11. + s.wobble * 17.,
+                    s.startLength + s.startSpread * 3. + s.startShift * 7. + s.buckle * 13.,
+                    s.lift + s.liftLength * 5., s.seed);
+    vec3 PE, TE;
+    float qEh, qEg;
+    if (ck0 == ropeCoil_cK0 && ck1 == ropeCoil_cK1) {
+        PE = ropeCoil_cPE; TE = ropeCoil_cTE; qEh = ropeCoil_cQE.x; qEg = ropeCoil_cQE.y;
+    } else {
+        float accE = 0.;
+        float tE0 = c.T - floor(c.T + c.w);
+        for (int j = 0; j < 12; j++) {
+            float t = tE0 + float(j);
+            if (t > c.T - .5) break;
+            RopeCoil_Sec q = ropeCoil_section(t, c);
+            accE += 2. * q.h;
+        }
+        RopeCoil_Sec qE = ropeCoil_section(c.T, c);
+        float aE = TAU * c.T, caE = cos(aE), saE = sin(aE);
+        float RE = ropeCoil_radius(c.T, ropeCoil_patch(c.T, c), c);
+        float RE2 = ropeCoil_radius(c.T - .01, ropeCoil_patch(c.T - .01, c), c);
+        float dRE = (RE - RE2) / .01;
+        PE = vec3(RE * caE, accE + ropeCoil_lift(c.T, c) + qE.h, RE * saE);
+        TE = normalize(vec3(dRE * caE - RE * TAU * saE, 2. * c.lift / c.lf, dRE * saE + RE * TAU * caE));
+        qEh = qE.h; qEg = qE.g;
+        ropeCoil_cK0 = ck0; ropeCoil_cK1 = ck1;
+        ropeCoil_cPE = PE; ropeCoil_cTE = TE; ropeCoil_cQE = vec2(qEh, qEg);
     }
-    RopeCoil_Sec qE = ropeCoil_section(c.T, c);
-    float aE = TAU * c.T;
-    float RE = ropeCoil_radius(c.T, ropeCoil_patch(c.T, c), c);
-    float RE2 = ropeCoil_radius(c.T - .01, ropeCoil_patch(c.T - .01, c), c);
-    vec3 PE = vec3(RE * cos(aE), accE + ropeCoil_lift(c.T, c) + qE.h, RE * sin(aE));
-    vec3 TE = normalize(vec3((RE - RE2) / .01 * cos(aE) - RE * TAU * sin(aE), 2. * c.lift / c.lf,
-                             (RE - RE2) / .01 * sin(aE) + RE * TAU * cos(aE)));
 
     // --- resting coil: every turn crossing this meridian, bottom to top
     float d = 1e5, best = 1e5, dPrev = 1e5;
     float plate = 0., rope = 0., overlap = 0.;
-    float yTop = PE.y + qE.h + gmax;                                   // stack top (tail excluded) + slack
+    float yTop = PE.y + qEh + gmax;                                    // stack top (tail excluded) + slack
     float bv = p.y - yTop;
     if (bv < .3 * c.R) {
         float th = atan(p.z, p.x + 1e-9) / TAU;
@@ -376,28 +395,36 @@ RopeCoil ropeCoil(vec3 p, float radius, float pitch, float gauge, RopeCoilSpec s
     vec3 P3b = PE + TE * .6 * c.R - vec3(0., .9 * c.lift + .4 * c.g, 0.);
     vec3 P3 = mix(P3a, P3b, fin);
     vec3 P2 = mix(P3a - vec3(0., .45 * c.R, 0.), P3b + vec3(0., .25 * c.R, 0.) - TE * .15 * c.R, fin);
-    float gE = qE.g, gS = max(s.strandGauge, .05) * c.g;
+    float gE = qEg, gS = max(s.strandGauge, .05) * c.g;
     float rEnd = mix(gS, .22 * gE, fin);
-    float ub = 0., db = 1e9;
-    for (int i = 0; i <= 6; i++) {
-        float u = float(i) / 6.;
-        vec3 w = ropeCoil_bez(P0, P1, P2, P3, u) - p;
-        float e = dot(w, w);
-        if (e < db) { db = e; ub = u; }
+    // Exact convex-hull AABB lower bound for the cubic Bezier tail
+    vec3 bLo = min(min(P0, P1), min(P2, P3)), bHi = max(max(P0, P1), max(P2, P3));
+    vec3 bq = max(max(bLo - p, p - bHi), 0.);
+    float bezLB = length(bq) - max(gE, rEnd);
+    float dT = 1e5, ub = 1., sT = 0.;
+    vec3 Bq = P3, tanT = vec3(0, 1, 0);
+    if (bezLB < d + c.kf || bezLB < best) {
+        ub = 0.;
+        float db = 1e9;
+        for (int i = 0; i <= 6; i++) {
+            float u = float(i) / 6.;
+            vec3 w = ropeCoil_bez(P0, P1, P2, P3, u) - p;
+            float e = dot(w, w);
+            if (e < db) { db = e; ub = u; }
+        }
+        for (int i = 0; i < 4; i++) {
+            float u = ub, v = 1. - u;
+            vec3 B = ropeCoil_bez(P0, P1, P2, P3, u) - p;
+            vec3 dB = 3. * (v * v * (P1 - P0) + 2. * v * u * (P2 - P1) + u * u * (P3 - P2));
+            vec3 ddB = 6. * (v * (P2 - 2. * P1 + P0) + u * (P3 - 2. * P2 + P1));
+            float f1 = dot(B, dB), f2 = dot(dB, dB) + dot(B, ddB);
+            ub = clamp(u - f1 / max(f2, .25 * dot(dB, dB) + 1e-9), 0., 1.);
+        }
+        Bq = ropeCoil_bez(P0, P1, P2, P3, ub);
+        float rad = mix(gE, rEnd, fin > .5 ? pow(ub, 1.5) : smoothstep(0., 1., ub));
+        dT = length(p - Bq) - rad;
+        tanT = normalize(3. * ((1. - ub) * (1. - ub) * (P1 - P0) + 2. * (1. - ub) * ub * (P2 - P1) + ub * ub * (P3 - P2)) + 1e-6);
     }
-    for (int i = 0; i < 4; i++) {
-        float u = ub, v = 1. - u;
-        vec3 B = ropeCoil_bez(P0, P1, P2, P3, u) - p;
-        vec3 dB = 3. * (v * v * (P1 - P0) + 2. * v * u * (P2 - P1) + u * u * (P3 - P2));
-        vec3 ddB = 6. * (v * (P2 - 2. * P1 + P0) + u * (P3 - 2. * P2 + P1));
-        float f1 = dot(B, dB), f2 = dot(dB, dB) + dot(B, ddB);
-        ub = clamp(u - f1 / max(f2, .25 * dot(dB, dB) + 1e-9), 0., 1.);
-    }
-    vec3 Bq = ropeCoil_bez(P0, P1, P2, P3, ub);
-    float rad = mix(gE, rEnd, fin > .5 ? pow(ub, 1.5) : smoothstep(0., 1., ub));
-    float dT = length(p - Bq) - rad;
-    vec3 tanT = normalize(3. * ((1. - ub) * (1. - ub) * (P1 - P0) + 2. * (1. - ub) * ub * (P2 - P1) + ub * ub * (P3 - P2)) + 1e-6);
-    float sT = 0.;
     float strandL = max(s.strandHeight, 0.) * (1. - fin);
     if (strandL > 1e-4) {
         float hy = clamp(p.y - P3.y, 0., strandL);
@@ -405,7 +432,7 @@ RopeCoil ropeCoil(vec3 p, float radius, float pitch, float gauge, RopeCoilSpec s
         if (dS < dT) { dT = dS; tanT = vec3(0, 1, 0); sT = 1.; }
     }
     // where the tail leaves the coil the two are the same tube: plain min there (a fillet would bulge)
-    float dAll = ropeCoil_smin(d, dT, c.kf * smoothstep(0., .25, ub));
+    float dAll = dT < d + c.kf ? ropeCoil_smin(d, dT, c.kf * smoothstep(0., .25, ub)) : d;
     if (dT < best) {
         res.part = 2.;
         res.turn = c.T + ub;

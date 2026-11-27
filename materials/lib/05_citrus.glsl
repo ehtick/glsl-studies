@@ -229,7 +229,7 @@ float citrusTear(vec2 p, float r1, float r2, float h) {
 
 // Jittered Voronoi, exact border distance. Returns (border distance, feature − x (2), cell hash).
 vec4 citrusVoronoi(vec2 x, float jitter) {
-    vec2 n = floor(x), f = fract(x), mg = vec2(0), mr = vec2(0);
+    vec2 n = floor(x), f = x - n, mg = vec2(0), mr = vec2(0);
     float md = 8.;
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
         vec2 g = vec2(i, j), r = g + .5 + jitter * (hash22(n + g) - .5) - f;
@@ -237,10 +237,30 @@ vec4 citrusVoronoi(vec2 x, float jitter) {
         if (d < md) { md = d; mr = r; mg = g; }
     }
     float me = 8.;
-    for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+        if (i == 0 && j == 0) continue;
         vec2 g = mg + vec2(i, j), r = g + .5 + jitter * (hash22(n + g) - .5) - f;
         vec2 dr = r - mr;
-        if (dot(dr, dr) > 1e-5) me = min(me, dot(.5 * (mr + r), normalize(dr)));
+        float dr2 = dot(dr, dr);
+        if (dr2 > 1e-5) me = min(me, .5 * (dot(r, r) - md) * inversesqrt(dr2));
+    }
+    float rmr = sqrt(md), hj = .5 * abs(jitter), thr = rmr + 2. * me, t2 = thr * thr;
+    vec2 c0 = mg + .5 - f;
+    for (int j = -2; j <= 2; j++) {
+        float dy = max(abs(c0.y + float(j)) - hj, 0.), dy2 = dy * dy;
+        if (dy2 >= t2) continue;
+        for (int i = -2; i <= 2; i++) {
+            if (abs(i) <= 1 && abs(j) <= 1) continue;
+            float dx = max(abs(c0.x + float(i)) - hj, 0.);
+            if (dx * dx + dy2 >= t2) continue;
+            vec2 g = mg + vec2(i, j), r = g + .5 + jitter * (hash22(n + g) - .5) - f;
+            vec2 dr = r - mr;
+            float dr2 = dot(dr, dr);
+            if (dr2 > 1e-5) {
+                float cand = .5 * (dot(r, r) - md) * inversesqrt(dr2);
+                if (cand < me) { me = cand; thr = rmr + 2. * me; t2 = thr * thr; }
+            }
+        }
     }
     return vec4(me, mr, hash12(n + mg));
 }
@@ -432,15 +452,15 @@ vec3 citrusPeel(vec3 q, float radius, float seed, CitrusSpec s) {
     float R = max(radius, 1e-6);
     vec3 x = q / R;
     vec3 P = x / max(s.poreSpacing, 8e-3) + 31. * vec3(hash11(seed + .1), hash11(seed + .2), hash11(seed + .3));
-    vec3 n = floor(P), f = fract(P);
-    float md = 8., mid = 0.;
+    vec3 n = floor(P), f = P - n, bestG = vec3(0);
+    float md = 8.;
     for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
         vec3 gc = vec3(i, j, k), r = gc + .5 + .8 * (hash33(n + gc) - .5) - f;
         float d = dot(r, r);
-        if (d < md) { md = d; mid = hash13(n + gc); }
+        if (d < md) { md = d; bestG = gc; }
     }
     float F1 = sqrt(md);
-    float pr = .26 + .14 * mid;
+    float pr = .26 + .14 * hash13(n + bestG);
     float pore = 1. - smoothstep(0., pr, F1);
     float bump = vnoise(x * 9.) - .5;
     float bulge = 1. - smoothstep(.25, .75, F1);                    // each gland domes the skin a little

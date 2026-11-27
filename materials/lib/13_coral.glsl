@@ -293,12 +293,15 @@ CoralForkLoc coralFork_locate(CoralForkBr b, vec3 q) {
         vec2 C = A + b.rc * vec2(-d0.y, d0.x);
         B = C + b.rc * vec2(d1.y, -d1.x);
         vec2 m = q2 - C;
-        float ph = atan(m.x, -m.y);
-        if (ph > b.e0 && ph < b.e1) {
-            vec2 mn = m / max(length(m), 1e-6);
-            vec2 cp = C + b.rc * mn;
-            float dd = dot(q2 - cp, q2 - cp);
-            if (dd < bd) { bd = dd; bc = cp; bs = b.l1 + b.rc * (ph - b.e0); ba = ph; T2 = vec2(-mn.y, mn.x); }
+        if (dot(m, d0) > 0. && dot(m, d1) < 0.) {
+            float lm = length(m);
+            float dr = lm - b.rc;
+            float dd = dr * dr;
+            if (dd < bd) {
+                float ph = atan(m.x, -m.y);
+                vec2 mn = m / max(lm, 1e-6);
+                bd = dd; bc = C + b.rc * mn; bs = b.l1 + b.rc * (ph - b.e0); ba = ph; T2 = vec2(-mn.y, mn.x);
+            }
         }
     }
     t = clamp(dot(q2 - B, d1), 0., b.l2);
@@ -312,6 +315,35 @@ CoralForkLoc coralFork_locate(CoralForkBr b, vec3 q) {
     l.psi = abs(nn) + abs(w) > 1e-7 ? atan(w, nn) : 0.;
     l.t = vec3(b.h.x * T2.x, T2.y, b.h.y * T2.x);
     return l;
+}
+
+// Distance-only closest point on the centreline (skips psi atan and tangent until the winning branch).
+vec2 coralFork_locateDS(CoralForkBr b, vec3 q) {
+    vec3 v = q - b.o;
+    vec2 q2 = vec2(dot(v.xz, b.h), v.y);
+    float w = dot(v.xz, vec2(-b.h.y, b.h.x));
+    vec2 d0 = b.cs.xy, d1 = b.cs.zw;
+    float arc = coralFork_arc(b);
+    float t = clamp(dot(q2, d0), 0., b.l1);
+    vec2 A = b.l1 * d0, B = A;
+    vec2 dq = q2 - t * d0;
+    float bd = dot(dq, dq), bs = t;
+    if (b.rc > 0.) {
+        vec2 C = A + b.rc * vec2(-d0.y, d0.x);
+        B = C + b.rc * vec2(d1.y, -d1.x);
+        vec2 m = q2 - C;
+        if (dot(m, d0) > 0. && dot(m, d1) < 0.) {
+            float lm = length(m);
+            float dr = lm - b.rc;
+            float dd = dr * dr;
+            if (dd < bd) { bd = dd; bs = b.l1 + b.rc * (atan(m.x, -m.y) - b.e0); }
+        }
+    }
+    t = clamp(dot(q2 - B, d1), 0., b.l2);
+    dq = q2 - (B + t * d1);
+    float dd = dot(dq, dq);
+    if (dd < bd) { bd = dd; bs = b.l1 + arc + t; }
+    return vec2(sqrt(bd + w * w), bs);
 }
 
 // Pipe-model radius at arc length s (cm), including the tip taper.
@@ -440,11 +472,30 @@ CoralForkBr coralFork_bud(CoralForkBr lat, float growth, CoralForkSpec s) {
 }
 
 // Raw branch surface distance (cm) with the axial calice carved into the tip.
+float coralFork_branchDistDS(CoralForkBr b, vec3 q, CoralForkSpec s, out float sOut) {
+    vec2 ds = coralFork_locateDS(b, q);
+    sOut = ds.y;
+    float d = ds.x - coralFork_radius(b, ds.y, s);
+    if (ds.y > b.L - 1.5 && s.axialCalice > 0.) {
+        // calice bore along the fixed tip tangent (6 primary septa as ridges on its wall)
+        float ang;
+        vec3 v = q - coralFork_at(b, b.L, ang);
+        vec3 tT = vec3(b.h.x * b.cs.z, b.cs.w, b.h.y * b.cs.z), bn = vec3(-b.h.y, 0., b.h.x);
+        float al = dot(v, tT);
+        vec3 pp = v - tT * al;
+        float rr = length(pp);
+        float rcal = min(s.axialCalice, .5 * min(s.axialRadius, b.rt));
+        float sep = max(s.septa, 0.) * rcal * smoothstep(.4 * rcal, rcal, rr)
+                  * (.5 + .5 * cos(6. * atan(dot(pp, cross(tT, bn)), dot(pp, bn))));
+        float bore = max(rr - rcal + sep, -al - 3.5 * rcal);
+        d = smax(d, -bore, .25 * rcal);
+    }
+    return d;
+}
 float coralFork_branchDist(CoralForkBr b, vec3 q, CoralForkSpec s, out CoralForkLoc l) {
     l = coralFork_locate(b, q);
     float d = l.rho - coralFork_radius(b, l.s, s);
     if (l.s > b.L - 1.5 && s.axialCalice > 0.) {
-        // calice bore along the fixed tip tangent (6 primary septa as ridges on its wall)
         float ang;
         vec3 v = q - coralFork_at(b, b.L, ang);
         vec3 tT = vec3(b.h.x * b.cs.z, b.cs.w, b.h.y * b.cs.z), bn = vec3(-b.h.y, 0., b.h.x);
@@ -461,7 +512,10 @@ float coralFork_branchDist(CoralForkBr b, vec3 q, CoralForkSpec s, out CoralFork
 }
 
 float coralFork_lmax1(CoralForkSpec s) { return s.lateralLength * 1.1 * 1.1; }
-float coralFork_rmax(CoralForkSpec s) { return pow(pow(s.tipRadius, max(s.pipe, 1.)) * (4. + s.taper * 40.) * 1.6, 1. / max(s.pipe, 1.)); }
+float coralFork_rmax(CoralForkSpec s) {
+    float pe = max(s.pipe, 1.), fac = (4. + s.taper * 40.) * 1.6;
+    return pe == 2. ? s.tipRadius * sqrt(fac) : s.tipRadius * pow(fac, 1. / pe);
+}
 
 // --------------------------------------------------------------- corallite lattice
 float coralFork_spacing(CoralForkSpec s) { return 1. / sqrt(max(s.density, 1e-3)); }
@@ -495,26 +549,27 @@ void coralFork_cup(vec3 lp, float rc, float H, float tana, vec3 a, vec3 nc, floa
     float len = H / a.z;
     vec3 Bs = vec3(-.5 * H * tana, 0., 0.), E = Bs + a * len, B = Bs - a * rc;
     vec3 v = lp - B;
-    float t = clamp(dot(v, a), 0., len + rc);
+    float va = dot(v, a);
+    float t = clamp(va, 0., len + rc);
     float rad = rc * (1. + .3 * fallstep(0., 1.2 * rc, t - rc));     // flared foot
     float d = length(v - a * t) - rad;
     // nariform: the distal wall is cut lower than the proximal lip
     d = smax(d, dot(lp - (E - a * lipc * rc), nc), .35 * rc);
     vec3 w = lp - E;
-    float al = dot(w, a);
-    vec3 perp = w - a * al;
-    float rr = length(perp), rb = .5 * rc;
+    float al = va - (len + rc);
+    float rr = sqrt(max(dot(w, w) - al * al, 0.)), rb = .5 * rc;
     // bore: from .06 cm below the branch surface to just past the mouth (capped, so it never
     // drills through anything farther along the tube axis)
     c.bore = min(c.bore, max(rr - rb, max(-al - len - .06, al - rc)));
     if (d < c.d) {
         c.d = d; c.id = id;
         if (masks) {
-            float top = sat(dot(lp - Bs, a) / max(len + rc, 1e-4));
+            float top = sat((va - rc) / max(len + rc, 1e-4));
             c.rim = smoothstep(.45, .95, top) * smoothstep(rb * .9, rb * 1.4, rr);
             c.pit = fallstep(rb * .9, rb * 1.25, rr) * smoothstep(-.4 * len - .05, .2 * rc, -al);
             // the strength of the pit tracks the size of the cup (tiny cups in webs: no dark dot)
             c.pit *= smoothstep(.25, .7, rc / max(c.rcRef, 1e-4));
+            vec3 perp = w - a * al;
             vec3 ex = vec3(a.z, 0., -a.x);   // in the x-z plane, normal to the axis
             float ang = atan(perp.y, dot(perp, ex));
             c.septa = c.pit * smoothstep(.55, .95, abs(cos(6. * ang))) * smoothstep(.4 * rb, rb, rr);
@@ -550,14 +605,23 @@ float coralFork_cKey[19];
 bool coralFork_cOK = false;
 
 bool coralFork_cacheHit(float growth, CoralForkSpec s) {
-    float k[19] = float[19](growth, s.stems, s.laterals, s.angle, s.angleJitter, s.sector, s.lean, s.upturn,
-                            s.height, s.lateralLength, s.budLength, s.tipRadius, s.taper, s.pipe,
-                            s.axialRadius, s.axialLength, s.rootRadius, s.seed, s.web);
-    bool same = coralFork_cOK;
-    for (int i = 0; i < 19; i++) same = same && k[i] == coralFork_cKey[i];
-    if (!same) for (int i = 0; i < 19; i++) coralFork_cKey[i] = k[i];
+    if (coralFork_cOK
+        && growth == coralFork_cKey[0] && s.stems == coralFork_cKey[1] && s.laterals == coralFork_cKey[2]
+        && s.angle == coralFork_cKey[3] && s.angleJitter == coralFork_cKey[4] && s.sector == coralFork_cKey[5]
+        && s.lean == coralFork_cKey[6] && s.upturn == coralFork_cKey[7] && s.height == coralFork_cKey[8]
+        && s.lateralLength == coralFork_cKey[9] && s.budLength == coralFork_cKey[10] && s.tipRadius == coralFork_cKey[11]
+        && s.taper == coralFork_cKey[12] && s.pipe == coralFork_cKey[13] && s.axialRadius == coralFork_cKey[14]
+        && s.axialLength == coralFork_cKey[15] && s.rootRadius == coralFork_cKey[16] && s.seed == coralFork_cKey[17]
+        && s.web == coralFork_cKey[18]) return true;
+    coralFork_cKey[0] = growth; coralFork_cKey[1] = s.stems; coralFork_cKey[2] = s.laterals;
+    coralFork_cKey[3] = s.angle; coralFork_cKey[4] = s.angleJitter; coralFork_cKey[5] = s.sector;
+    coralFork_cKey[6] = s.lean; coralFork_cKey[7] = s.upturn; coralFork_cKey[8] = s.height;
+    coralFork_cKey[9] = s.lateralLength; coralFork_cKey[10] = s.budLength; coralFork_cKey[11] = s.tipRadius;
+    coralFork_cKey[12] = s.taper; coralFork_cKey[13] = s.pipe; coralFork_cKey[14] = s.axialRadius;
+    coralFork_cKey[15] = s.axialLength; coralFork_cKey[16] = s.rootRadius; coralFork_cKey[17] = s.seed;
+    coralFork_cKey[18] = s.web;
     coralFork_cOK = true;
-    return same;
+    return false;
 }
 
 void coralFork_build(float growth, CoralForkSpec s) {
@@ -586,7 +650,7 @@ void coralFork_build(float growth, CoralForkSpec s) {
     }
 }
 
-struct CoralForkHit { float d, d1, d2; int nb; CoralForkLoc nl; };
+struct CoralForkHit { float d, d1, d2; int nb; };
 
 // Combined colony distance (cm, before relief), nearest / second-nearest raw branch distance.
 // A subtree is skipped only when its sphere bound exceeds both (current field + smin radius)
@@ -605,30 +669,39 @@ CoralForkHit coralFork_skeleton(vec3 q, float growth, CoralForkSpec s) {
     float lbAll = length(q - vec3(0., .5 * Lst - .8, 0.)) - (.65 * Lst + s.rootRadius + lm1 + lm2 + rmx);
     if (lbAll > 8.) { h.d = lbAll; return h; }
     if (!coralFork_cacheHit(growth, s)) coralFork_build(growth, s);
-    CoralForkLoc l;
+    float ls;
     for (int i = 0; i < 4; i++) {
         if (i >= n) break;
         int i0 = i * 7;
-        if (length(q - coralFork_cS[i0].xyz) - coralFork_cS[i0].w > max(h.d, h.d1 + webW)) continue;
-        float dS = coralFork_branchDist(coralFork_cB[i0], q, s, l);
-        if (dS < h.d1) { h.d2 = h.d1; h.d1 = dS; h.nb = i0; h.nl = l; } else h.d2 = min(h.d2, dS);
+        vec4 sp0 = coralFork_cS[i0];
+        vec3 dv0 = q - sp0.xyz;
+        float thr0 = max(h.d, h.d1 + webW) + sp0.w;
+        if (thr0 > 0. && dot(dv0, dv0) > thr0 * thr0) continue;
+        float dS = coralFork_branchDistDS(coralFork_cB[i0], q, s, ls);
+        if (dS < h.d1) { h.d2 = h.d1; h.d1 = dS; h.nb = i0; } else h.d2 = min(h.d2, dS);
         float dT = dS;
         for (int j = 0; j < 3; j++) {
             if (j >= nL) break;
             int il = i0 + 1 + j, ib = i0 + 4 + j;
             float kl = coralFork_cB[il].k;
-            if (length(q - coralFork_cS[il].xyz) - coralFork_cS[il].w > max(dT + kl, h.d1 + webW)) continue;
-            float dL = coralFork_branchDist(coralFork_cB[il], q, s, l);
+            vec4 spl = coralFork_cS[il];
+            vec3 dvl = q - spl.xyz;
+            float thrl = max(dT + kl, h.d1 + webW) + spl.w;
+            if (thrl > 0. && dot(dvl, dvl) > thrl * thrl) continue;
+            float dL = coralFork_branchDistDS(coralFork_cB[il], q, s, ls);
             // ranking distance: the part of a child buried in its parent (s < exit) is pushed
             // away, so the parent keeps its relief around the fork and only the crotch fades
-            float rL = dL + max(coralFork_exit(coralFork_cB[il]) - l.s, 0.);
-            if (rL < h.d1) { h.d2 = h.d1; h.d1 = rL; h.nb = il; h.nl = l; } else h.d2 = min(h.d2, rL);
+            float rL = dL + max(coralFork_exit(coralFork_cB[il]) - ls, 0.);
+            if (rL < h.d1) { h.d2 = h.d1; h.d1 = rL; h.nb = il; } else h.d2 = min(h.d2, rL);
             if (coralFork_cB[ib].L > 0.) {
                 float kb = coralFork_cB[ib].k;
-                if (length(q - coralFork_cS[ib].xyz) - coralFork_cS[ib].w < max(dL + kb, h.d1 + webW)) {
-                    float dB = coralFork_branchDist(coralFork_cB[ib], q, s, l);
-                    float rB = dB + max(coralFork_exit(coralFork_cB[ib]) - l.s, 0.);
-                    if (rB < h.d1) { h.d2 = h.d1; h.d1 = rB; h.nb = ib; h.nl = l; } else h.d2 = min(h.d2, rB);
+                vec4 spb = coralFork_cS[ib];
+                vec3 dvb = q - spb.xyz;
+                float thrb = max(dL + kb, h.d1 + webW) + spb.w;
+                if (thrb <= 0. || dot(dvb, dvb) < thrb * thrb) {
+                    float dB = coralFork_branchDistDS(coralFork_cB[ib], q, s, ls);
+                    float rB = dB + max(coralFork_exit(coralFork_cB[ib]) - ls, 0.);
+                    if (rB < h.d1) { h.d2 = h.d1; h.d1 = rB; h.nb = ib; } else h.d2 = min(h.d2, rB);
                     dL = smin(dL, dB, kb);
                 }
             }
@@ -651,9 +724,9 @@ CoralFork coralFork_core(vec3 q, float growth, CoralForkSpec s, float hSub, int 
     r.branch = -1.; r.level = 0.; r.axial = 0.; r.azimuth = 0.; r.radius = 0.; r.age = 1e3; r.tip = 0.; r.relief = 0.;
     r.tangent = vec3(0., 1., 0.);
     if (dcr < h.d) r.body = 1.;   // encrusting base / substrate side of the fillet (caller refines)
-    if (h.d1 > 1e8) return r;
+    if (h.d1 > 1e8 || mode == 2) return r;
     CoralForkBr b = coralFork_cB[h.nb];
-    CoralForkLoc l = h.nl;
+    CoralForkLoc l = coralFork_locate(b, q);
     r.branch = b.id; r.level = b.level; r.axial = l.s; r.azimuth = l.psi;
     r.radius = coralFork_radius(b, l.s, s); r.age = b.L - l.s; r.tangent = l.t;
     r.tip = fallstep(0., 1.8, r.age);
@@ -708,7 +781,8 @@ CoralFork coralFork_core(vec3 q, float growth, CoralForkSpec s, float hSub, int 
     CoralForkCup c;
     c.d = 1e9; c.bore = 1e9; c.rim = 0.; c.pit = 0.; c.septa = 0.; c.id = -1.;
     c.rcRef = rcB;
-    for (int dk = -1; dk <= 1; dk++) {
+    for (int dki = 0; dki < 3; dki++) {
+        int dk = dki == 0 ? 0 : (dki == 1 ? -1 : 1);
         float k = k0 + float(dk);
         float sk = coralFork_Finv(k + .5, b.L, s);
         if (sk < -.5 * sp0) continue;
@@ -725,18 +799,28 @@ CoralFork coralFork_core(vec3 q, float growth, CoralForkSpec s, float hSub, int 
         // axial offset; the max keeps the bound continuous when the ring window shifts
         float xk = (abs(u - k - .5) - .5 * jit) * xs - reach - .5 * Hm * tana;
         if (nk > 3.5) Lloc = min(Lloc, max(xk, (min(cpos - j0 + 2., j0 + 2. - cpos) - .5 * jit) * l.rho * TAU / nk - reach));
-        for (int dj = -1; dj <= 1; dj++) {
+        if (size * W <= 1e-5) continue;
+        float rcScale = rcB * size * W * mix(1., 1.12, 1. - wearF);
+        float rcMax = rcScale * 1.15;
+        float hScale = prB * size * sqrt(size) * wearF * W;
+        float tauOverNk = TAU / nk;
+        for (int dji = 0; dji < 3; dji++) {
+            int dj = dji == 0 ? 0 : (dji == 1 ? -1 : 1);
             float jj = j0 + float(dj), jm = mod(jj, nk);
             float hid = b.id * 131. + k * 17.3 + jm;
-            float h1 = coralFork_hash(hid, 21., s.seed), h2 = coralFork_hash(hid, 22., s.seed);
+            float h2 = coralFork_hash(hid, 22., s.seed);
+            float pc = (jj + off + jit * (h2 - .5)) * tauOverNk;
+            float dp = l.psi - pc; dp -= TAU * floor(dp / TAU + .5);
+            float ly = l.rho * dp;
+            float ay = abs(ly);
+            if (ay - 1.3 * rcMax >= c.d && ay - .5 * rcMax >= c.bore) continue;
+            float h1 = coralFork_hash(hid, 21., s.seed);
             float h3 = coralFork_hash(hid, 23., s.seed), h4 = coralFork_hash(hid, 24., s.seed);
             float uc = k + .5 + jit * (h1 - .5);
-            float pc = (jj + off + jit * (h2 - .5)) * TAU / nk;
-            float dp = l.psi - pc; dp -= TAU * floor(dp / TAU + .5);
-            vec3 lp = vec3((u - uc) * xs, l.rho * dp, z);
-            float rc = rcB * (.85 + .3 * h3) * size * W * mix(1., 1.12, 1. - wearF);
-            float H = prB * (.8 + .4 * h4) * size * sqrt(size) * wearF * W;   // immature: appressed
-            coralFork_cup(lp, rc, H, tana, ax, nc, lipc, hash11(hid + s.seed), mode == 1, c);
+            vec3 lp = vec3((u - uc) * xs, ly, z);
+            float rc = rcScale * (.85 + .3 * h3);
+            float H = hScale * (.8 + .4 * h4);   // immature: appressed
+            coralFork_cup(lp, rc, H, tana, ax, nc, lipc, mode == 1 ? hash11(hid + s.seed) : 0., mode == 1, c);
         }
     }
     // The cups scale with W(p): d(cup)/dW <= protrude + 1.3 r, |grad W| <= 6 wa(1-wa) * 3 /
@@ -745,7 +829,7 @@ CoralFork coralFork_core(vec3 q, float growth, CoralForkSpec s, float hSub, int 
     float gW = (Hm + 1.3 * rcm) * (18. * wa * (1. - wa) / CORALFORK_WEBW + 6. * wb * (1. - wb) / 1.3);
     c.d /= 1. + gW;
     r.d = max(min(min(r.d, c.d), max(z - sT, clamp(Lloc, Lmin, Lskip))), -c.bore);
-    if (r.body > .5) return r;
+    if (mode == 0 || r.body > .5) return r;
     float near = fallstep(.01, .05, c.d);
     if (c.d < .05) r.corallite = c.id;
     r.rim = max(r.rim, c.rim * near); r.pit = max(r.pit, c.pit * near); r.septa = max(r.septa, c.septa * near);

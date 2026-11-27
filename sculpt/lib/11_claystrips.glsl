@@ -172,6 +172,8 @@ ClayStrips clayStrips(vec3 p, vec3 flow, vec3 nrm, ClayStripsSpec s) {
     int m = 0;
 
     float slab = .5 * dot(abs(nrm), vec3(1)) + s.reach;              // cell box half extent along nrm + reach
+    float halfLMax = halfL * (1. + s.sizeVar);
+    float rPlane2 = halfLMax * halfLMax + wMax * wMax;
     for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
     vec3 g = vec3(i, j, k);
     if (abs(dot(g + .5 - f, nrm)) > slab) continue;                    // no anchor of this cell is near the plane
@@ -181,16 +183,17 @@ ClayStrips clayStrips(vec3 p, vec3 flow, vec3 nrm, ClayStripsSpec s) {
         vec3 q = f - g - a;
         float dn = abs(dot(q, nrm));
         if (dn > s.reach) continue;
+        float qf = dot(q, flow), qs = dot(q, side);
+        if (qf * qf + qs * qs >= rPlane2) continue;
         vec3 b = hash33(cell + 19.7);
         float phi = s.angleVar * (2. * b.x - 1.);
-        vec3 t = flow * cos(phi) + side * sin(phi);
+        float cp = cos(phi), sp = sin(phi);
         float L = halfL * (1. + s.sizeVar * (2. * b.y - 1.));
-        float u = dot(q, t) / L;
+        float u = (qf * cp + qs * sp) / L;
         if (abs(u) >= 1.) continue;
         float W = .5 * s.width * (1. + s.sizeVar * (2. * fract(b.y * 7.31) - 1.));
-        float v = dot(q, cross(nrm, t)) / W;
+        float v = (qs * cp - qf * sp) / W;
         if (abs(v) >= CLAY_REACH_V || m >= CLAY_MAX_COVER) continue;
-
         // touch-down: thin and narrow, feathering in over `taper` of the length
         float grow = s.taper > 0. ? smoothstep(-1., -1. + 2. * s.taper, u) : 1.;
         float wv = mix(.55, 1., grow);                             // width grows with the touch-down
@@ -234,19 +237,25 @@ ClayStrips clayStrips(vec3 p, vec3 flow, vec3 nrm, ClayStripsSpec s) {
         D = min(D, .999 * cap);
         keep *= 1. - D / cap;
 
+        uncovered *= 1. - C[i].w;
+        if (vis <= 0.) continue;
         // detail: bead rolled inside the edge band, fine rake fading at the borders
         float bx = (xv / CLAY_REACH_V - (1. - .62 * ew)) / (.3 * ew);
-        float bead = feathered ? 0. : s.bead * soft * max(1. - bx * bx, 0.) * max(1. - bx * bx, 0.);
+        float b1 = max(1. - bx * bx, 0.);
+        float bead = feathered ? 0. : s.bead * soft * b1 * b1;
         float rk = 0.;
-        if (s.teeth > 0. && s.rake > 0.) {
-            float ph = C[i].z * .5 * (v / wv + 1.) + .1 * sin(u * 4.3 + C[i].y) + .04 * sin(u * 13. + 2. * C[i].y);
-            // depth wanders along the stroke; about a quarter of the strips were thumbed smooth
-            float depth = s.rake * soft * (.65 + .35 * sin(u * 2.3 + C[i].y)) * mix(.15, 1., smoothstep(.15, .35, fract(B[i].w * 7.3)));
-            rk = depth * (.5 - .5 * cos(TAU * ph)) * fallstep(.45, .8, xv / CLAY_REACH_V) * grow;
+        if (s.teeth > 0. && s.rake > 0. && body > 0. && C[i].x > 0.) {
+            float rkf = fallstep(.45, .8, xv / CLAY_REACH_V) * grow;
+            if (rkf > 0.) {
+                float ph = C[i].z * .5 * (v / wv + 1.) + .1 * sin(u * 4.3 + C[i].y) + .04 * sin(u * 13. + 2. * C[i].y);
+                // depth wanders along the stroke; about a quarter of the strips were thumbed smooth
+                float depth = s.rake * soft * (.65 + .35 * sin(u * 2.3 + C[i].y)) * mix(.15, 1., smoothstep(.15, .35, fract(B[i].w * 7.3)));
+                rk = depth * (.5 - .5 * cos(TAU * ph)) * rkf;
+            }
         }
         // pellets torn off along the borders: narrower than half a slot, centred in it
         float pel = 0.;
-        if (s.crumbs > 0.) {
+        if (s.crumbs > 0. && abs(abs(v) - wv * .88) < .22) {
             float slot = floor((u + 1.) * .5 * CLAY_PELLET_SLOTS);
             vec3 c = hash33(vec3(slot, B[i].w * 91., A[i].w * 57.));
             if (c.x < s.crumbs) {
@@ -259,7 +268,6 @@ ClayStrips clayStrips(vec3 p, vec3 flow, vec3 nrm, ClayStripsSpec s) {
         }
         float detail = (bead - rk) * T * C[i].x * body + pel * T;
         r.h += vis * detail;
-        uncovered *= 1. - C[i].w;
 
         float de = (xv / CLAY_REACH_V - (1. - .5 * ew)) / (.35 * ew);
         r.edge = max(r.edge, vis * C[i].w * exp(-de * de) * (feathered ? .3 : 1.));

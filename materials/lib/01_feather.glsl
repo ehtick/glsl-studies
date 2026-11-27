@@ -308,29 +308,34 @@ float featherVane_zip(float t0, FeatherVaneSpec s) {
 // distance to the wedge (> 0 inside, needs gp = |grad phi|); split: bunching 0..1; gapNear: 1 on
 // the barbs bordering an open gap, 0 a barb and a half away; gapSide: +1 gap on the distal side.
 struct FeatherSplit { float psi, dpsi, slope, gExtra, gapD, split, gapNear, gapSide; };
-FeatherSplit featherVane_split(float phi, float a, float gp, bool trail, float sideW, float hl, float pitch, float split, FeatherVaneSpec s) {
+FeatherSplit featherVane_splitEx(float phi, float a, float gp, bool trail, float sideW, float hl, float pitch, float split, FeatherVaneSpec s, bool needGap) {
     float zV = -hl, vlen = 2. * hl;
     FeatherSplit w;
     w.psi = phi; w.dpsi = 1.; w.slope = 1.; w.gExtra = 0.; w.gapD = -1e3; w.split = 0.; w.gapNear = 0.; w.gapSide = 0.;
+    if (a < 1e-6 || (!needGap && (split <= 0. || s.splitWidth <= 0.))) return w;
     float R = max(s.bunch, .5);
+    float vy = clamp(s.splitVary, 0., 1.);
+    float gmaxHi = split * max(s.splitWidth, 0.) * (1. + .35 * vy);
+    float farPhi = .5 * gmaxHi + max(R, 1.5);
+    int j0 = trail ? 0 : 3, j1 = trail ? 3 : 5;
     for (int j = 0; j < 5; j++) {
+        if (j < j0 || j >= j1) continue;
         float fj = float(j);
-        bool tr = j < 3;
-        if (tr != trail || a < 1e-6) continue;
         float hj = hash11(s.seed * 13.17 + fj * 7.31 + 1.7);
-        float tj = tr ? .30 + .2 * fj + .08 * (hj - .5) : .40 + .28 * (fj - 3.) + .08 * (hj - .5);
+        float tj = trail ? .30 + .2 * fj + .08 * (hj - .5) : .40 + .28 * (fj - 3.) + .08 * (hj - .5);
         float phj = floor((zV + tj * vlen) / pitch) + .5;
+        float dl = phi - phj, ad = abs(dl);
+        if (!needGap && ad >= farPhi) continue;
         float Wj = sideW * featherVane_outline(tj).x;
         float a0 = clamp(s.splitStart, 0., .95) * (.75 + .5 * hash11(hj * 91.7)) * Wj;
+        if (!needGap && a <= a0) continue;
         float gmax = split * max(s.splitWidth, 0.) * (.45 + .55 * hash11(hj * 37.3 + 1.));
-        float vy = clamp(s.splitVary, 0., 1.), dv = vy * (hash11(hj * 53.1 + 2.) - .25);   // profile 1.05 .. 2.05
-        float ex = 1.3 + dv, exm = .3 + dv;
+        float dv = vy * (hash11(hj * 53.1 + 2.) - .25);   // profile 1.05 .. 2.05
+        float ex = 1.3 + dv;
         gmax *= 1. + vy * (hash11(hj * 71.9 + 3.) - .5) * .7;
         float span0 = max(Wj - a0, 1e-4);
         float xr = clamp((a - a0) / span0, 0., 1.);
-        float G = gmax * pow(xr, ex);
-        float Ga = (xr > 0. && xr < 1.) ? gmax * ex * pow(xr, exm) / span0 : 0.;
-        float dl = phi - phj, ad = abs(dl);
+        float G = xr > 0. ? gmax * pow(xr, ex) : 0.;
         if (ad <= .5 * G) {
             w.psi -= dl; w.dpsi = 0.; w.slope -= 1.;
             w.split = max(w.split, min(G, 1.));
@@ -343,13 +348,17 @@ FeatherSplit featherVane_split(float phi, float a, float gp, bool trail, float s
         }
         float near = smoothstep(.02, .3, G) * (1. - clamp((ad - .5 * G) / 1.5, 0., 1.));
         if (near > w.gapNear) { w.gapNear = near; w.gapSide = dl < 0. ? 1. : -1.; }
-        w.gExtra += .5 * Ga;
-        // gapInset widens an open gap in proportion to its opening (a closed split stays closed,
-        // the wedge keeps its point at a0)
-        float gw = max(s.gapInset, 0.) * clamp(G / 1.5, 0., 1.);
-        w.gapD = max(w.gapD, ((.5 * G - ad) / gp - .0002 + gw) / (1. + .5 * Ga / gp + max(s.gapInset, 0.) * Ga / 1.5));
+        if (needGap) {
+            float Ga = (xr > 0. && xr < 1.) ? (G * ex / xr) / span0 : 0.;
+            w.gExtra += .5 * Ga;
+            float gw = max(s.gapInset, 0.) * clamp(G / 1.5, 0., 1.);
+            w.gapD = max(w.gapD, ((.5 * G - ad) / gp - .0002 + gw) / (1. + .5 * Ga / gp + max(s.gapInset, 0.) * Ga / 1.5));
+        }
     }
     return w;
+}
+FeatherSplit featherVane_split(float phi, float a, float gp, bool trail, float sideW, float hl, float pitch, float split, FeatherVaneSpec s) {
+    return featherVane_splitEx(phi, a, gp, trail, sideW, hl, pitch, split, s, true);
 }
 
 FeatherVane featherVane(vec3 p, vec2 span, float pitch, float split, FeatherVaneSpec s) {
@@ -579,11 +588,16 @@ float featherVane_psi(float phi, float a, bool trail, vec2 span, float pitch, fl
                       out FeatherSplit w, out float zip, out float slope) {
     float hw = max(span.x, 1e-3), hl = max(span.y, 1e-3);
     float sideW = hw * (trail ? 1. : clamp(s.leadWidth, 0., 1.));
-    w = featherVane_split(phi, a, 1., trail, sideW, hl, pitch, split, s);
+    w = featherVane_splitEx(phi, a, 1., trail, sideW, hl, pitch, split, s, false);
     zip = featherVane_zip((phi * pitch + hl) / (2. * hl), s);
     float wander = .3 * (1. - zip);
-    slope = w.slope + wander * 1.7 * cos(a * 55. + 1.7 * phi);
-    return w.psi + wander * sin(a * 55. + 1.7 * phi);
+    if (wander > 0.) {
+        float ang = a * 55. + 1.7 * phi;
+        slope = w.slope + wander * 1.7 * cos(ang);
+        return w.psi + wander * sin(ang);
+    }
+    slope = w.slope;
+    return w.psi;
 }
 
 // unwarped phase phi of barb k at across-distance a, from the guess phi
@@ -592,6 +606,7 @@ float featherVane_invert(float k, float a, bool trail, float phi, int iters, vec
         if (i >= iters) break;
         FeatherSplit w; float zip, sl;
         float r = featherVane_psi(phi, a, trail, span, pitch, split, s, w, zip, sl) - k;
+        if (abs(r) < 1e-6) break;
         phi -= clamp(r / max(sl, .25), -1.5, 1.5);
     }
     return phi;
@@ -604,14 +619,16 @@ float featherVane_m(float a, float z, float phi, float splitM, float zip, float 
          + .006 * (1. - zip) * smoothstep(0., .03, a) * sin(a * 38. + 2.3 * phi);
 }
 
-// lib-frame point at across-distance a, phase phi, shaft side sx
-vec3 featherVane_at(float a, float phi, float sx, bool trail, float splitM, float zip, float hl, float pitch, FeatherVaneSpec s) {
-    float z = featherVane_z(phi * pitch, a, featherVane_cots(trail, s), hl, max(s.barbCurve, 0.));
+// lib-frame point at across-distance a, phase phi, shaft side sx (with precomputed cots)
+vec3 featherVane_atC(float a, float phi, float sx, vec2 c, float splitM, float zip, float hl, float pitch, FeatherVaneSpec s) {
+    float z = featherVane_z(phi * pitch, a, c, hl, max(s.barbCurve, 0.));
     float xcd = 2. * s.bow * z;
     float x = s.bow * (z * z - .5 * hl * hl) + sx * a * sqrt(1. + xcd * xcd);
     return vec3(x, featherVane_m(a, z, phi, splitM, zip, hl, s), z);
 }
-
+vec3 featherVane_at(float a, float phi, float sx, bool trail, float splitM, float zip, float hl, float pitch, FeatherVaneSpec s) {
+    return featherVane_atC(a, phi, sx, featherVane_cots(trail, s), splitM, zip, hl, pitch, s);
+}
 // Forward evaluation: the vane mid-surface height m under the lib point q (its x, z), exactly as
 // featherVane computes it (used to lay barbules onto the support).
 float featherVaneMid(vec3 q, vec2 span, float pitch, float split, FeatherVaneSpec s) {
@@ -626,7 +643,7 @@ float featherVaneMid(vec3 q, vec2 span, float pitch, float split, FeatherVaneSpe
     float kb = smoothstep(0., max(.8 * wR, 1e-4), a);
     vec2 cotE = mix(.5 * (cotT + cotL), trail ? cotT : cotL, kb);
     float phi = (q.z - a * mix(cotE.x, cotE.y, tz) - max(s.barbCurve, 0.) * a * a) / pitch;
-    FeatherSplit w = featherVane_split(phi, a, 1., trail, hw * (trail ? 1. : clamp(s.leadWidth, 0., 1.)), hl, pitch, clamp(split, 0., 1.), s);
+    FeatherSplit w = featherVane_splitEx(phi, a, 1., trail, hw * (trail ? 1. : clamp(s.leadWidth, 0., 1.)), hl, pitch, clamp(split, 0., 1.), s, false);
     return featherVane_m(a, q.z, phi, w.split, featherVane_zip((phi * pitch - zV) / vlen, s), hl, s);
 }
 
@@ -642,6 +659,7 @@ float featherBarbLength(float k, float side, vec2 span, float pitch, float split
     float aa = sideW * featherVane_outline((k * pitch - zV) / vlen).x, phi = k;
     tipLen = 0.;
     if (aa <= 0.) return 0.;
+    float ragN = serr > 0. ? vnoise(vec2(k * 1.1, trail ? 3.7 : 11.3)) : 0.;
     for (int i = 0; i < 3; i++) {
         float a1 = max(aa, 1e-4);
         phi = featherVane_invert(k, a1, trail, phi, 4, span, pitch, split, s);
@@ -651,9 +669,11 @@ float featherBarbLength(float k, float side, vec2 span, float pitch, float split
         float ga = mix(c.x, c.y, tz) + 2. * curve * a1, gz = (z > zV && z < hl) ? a1 * (c.y - c.x) / vlen : 0.;
         float S = 1. / max(sqrt(ga * ga + (1. - gz) * (1. - gz)) / pitch, 1e-3);
         float zip = featherVane_zip(t0, s);
-        float ragged = serr * (1.6 + 3. * (1. - zip)) * S * vnoise(vec2(k * 1.1, trail ? 3.7 : 11.3));
+        float ragged = serr * (1.6 + 3. * (1. - zip)) * S * ragN;
         tipLen = (.3 + 2.7 * serr + 4. * serr * (1. - zip)) * S;
-        aa = sideW * featherVane_outline(t0).x - ragged;
+        float aaNext = sideW * featherVane_outline(t0).x - ragged;
+        if (abs(aaNext - aa) < 1e-6) { aa = aaNext; break; }
+        aa = aaNext;
     }
     return max(aa, 0.);
 }
@@ -685,25 +705,36 @@ FeatherBarb featherBarbAt(float k, float side, float a, float len, float tipLen,
     pitch = max(pitch, 1e-4); split = clamp(split, 0., 1.);
     bool trail = side > 0.;
     float sx = (trail ? -1. : 1.) * (s.leadSide >= 0. ? 1. : -1.);
+    vec2 c = featherVane_cots(trail, s);
     b.len = len; b.tipLen = tipLen;
     a = max(a, 1e-4);
-    float phi = featherVane_invert(k, a, trail, k, 8, span, pitch, split, s);
-    FeatherSplit w; float zip, sl;
-    float psi = featherVane_psi(phi, a, trail, span, pitch, split, s, w, zip, sl);
+    float phi = k;
+    FeatherSplit w; float zip = 1., sl = 1., psi = k;
+    for (int i = 0; i < 8; i++) {
+        psi = featherVane_psi(phi, a, trail, span, pitch, split, s, w, zip, sl);
+        float r = psi - k;
+        if (abs(r) < 1e-6) break;
+        phi -= clamp(r / max(sl, .25), -1.5, 1.5);
+        if (i == 7) psi = featherVane_psi(phi, a, trail, span, pitch, split, s, w, zip, sl);
+    }
     b.residual = abs(psi - k);
-    b.p = featherVane_at(a, phi, sx, trail, w.split, zip, hl, pitch, s);
+    b.p = featherVane_atC(a, phi, sx, c, w.split, zip, hl, pitch, s);
     float h = 1.5e-3;
-    float phi2 = featherVane_invert(k, a + h, trail, phi, 3, span, pitch, split, s);
-    FeatherSplit w2; float zip2, sl2;
-    featherVane_psi(phi2, a + h, trail, span, pitch, split, s, w2, zip2, sl2);
-    b.t = normalize(featherVane_at(a + h, phi2, sx, trail, w2.split, zip2, hl, pitch, s) - b.p);
+    float phi2 = phi;
+    FeatherSplit w2; float zip2 = 1., sl2 = 1.;
+    for (int i = 0; i < 3; i++) {
+        float r = featherVane_psi(phi2, a + h, trail, span, pitch, split, s, w2, zip2, sl2) - k;
+        if (abs(r) < 1e-6) break;
+        phi2 -= clamp(r / max(sl2, .25), -1.5, 1.5);
+        if (i == 2) featherVane_psi(phi2, a + h, trail, span, pitch, split, s, w2, zip2, sl2);
+    }
+    b.t = normalize(featherVane_atC(a + h, phi2, sx, c, w2.split, zip2, hl, pitch, s) - b.p);
     float z = b.p.z, zn = clamp(z / hl, -1., 1.);
     float yRd = abs(z) < hl ? -2. * s.arch * zn / hl : 0., xcd = 2. * s.bow * z;
     vec3 n = normalize(vec3(2. * s.camber * a * sx, 1., -(yRd + 2. * s.camber * a * sx * xcd)));
     b.n = normalize(n - b.t * dot(n, b.t));
     b.pd = normalize(cross(b.n, b.t));
     if (dot(b.pd, vec3(-b.t.z, 0., b.t.x) * (b.t.x >= 0. ? 1. : -1.)) < 0.) b.pd = -b.pd;
-    vec2 c = featherVane_cots(trail, s);
     float tz = clamp((z - zV) / vlen, 0., 1.), curve = max(s.barbCurve, 0.);
     float ga = mix(c.x, c.y, tz) + 2. * curve * a, gz = (z > zV && z < hl) ? a * (c.y - c.x) / vlen : 0.;
     float gp = sqrt(ga * ga + (1. - gz) * (1. - gz)) / pitch;
