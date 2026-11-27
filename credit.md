@@ -92,4 +92,21 @@ Several imitate a sculpting or procedural tool. The tool is a look reference onl
 | [19 gyroidinfill](sculpt/lib/19_gyroidinfill.glsl) | The gyroid of Alan Schoen, 1970, in its usual trigonometric level-set approximation | FDM slicer output |
 | [20 wrinkle](sculpt/lib/20_wrinkle.glsl) | fibre layer after Cocoon (shared layer) | Gathered satin |
 
+## Fur studies
+
+All 10 standalone files under `fur/lib/` use Dave Hoskins' "Hash without Sine" ([Shadertoy 4djSRW](https://www.shadertoy.com/view/4djSRW)) for procedural hashing, Kajiya–Kay (1989) cylindrical diffuse/volumetric density concepts, Marschner et al. (2003) single-fibre R/TT/TRT lobes, and Chiang et al. (2016) pigment absorption mapping. Full citations and DOI links are in [fur/FUR_REPORT.md](fur/FUR_REPORT.md).
+
+| Study | Method or model it implements | Look reference |
+|---|---|---|
+| [01 zebra flank](fur/lib/01_zebra_flank.glsl) | Continuous ray-stepped volumetric shell; follicle-root back-tracing; Marschner/Chiang lobes | Plains zebra (*Equus quagga*) mid-flank (Cobb & Cobb 2019; Caro 2016) |
+| [02 rex rabbit flank](fur/lib/02_rex_rabbit_flank.glsl) | Upright plush volumetric pile; Worley/FBM micro-tuft sheen breakup | Rex rabbit (*Oryctolagus cuniculus*, *LIPH* coat; Diribarne et al. 2011, 2012) |
+| [03 merino sheep fleece](fur/lib/03_merino_sheep_fleece.glsl) | 3D Voronoi polygonal staple columns; helical crimp micro-relief | Merino sheep (*Ovis aries*) mid-side fleece (Goldsworthy & Lang 1954; Chapman & Jackson 1972) |
+| [04 red fox brush](fur/lib/04_red_fox_brush.glsl) | Dual-layer spine-aligned volumetric underfur + guard-hair envelope | Red fox (*Vulpes vulpes*) tail brush (Larivière & Pasitschniak-Arts 1996) |
+| [05 lion mane](fur/lib/05_lion_mane.glsl) | Open-perimeter 3D curved tapered locks with gravity droop | African lion (*Panthera leo*) mane (West & Packer 2002) |
+| [06 musk ox skirt](fur/lib/06_musk_ox_skirt.glsl) | Bimodal qiviut under-dome + vertically hanging guard-hair curtain | Musk ox (*Ovibos moschatus*) flank skirt (Flood et al. 1989) |
+| [07 wild boar shoulder](fur/lib/07_wild_boar_shoulder.glsl) | Hybrid skin SDF + analytic curved tapered bristle capsules in follicular triads | Wild boar (*Sus scrofa*) shoulder coat |
+| [08 sea otter coat](fur/lib/08_sea_otter_coat.glsl) | Continuous ultra-dense pelage with independent wetted clumping and surface wetness | California sea otter (*Enhydra lutris*) pelage (Williams et al. 1992; Kenyon 1969) |
+| [09 polar bear coat](fur/lib/09_polar_bear_coat.glsl) | Layered volumetric coat + Yan et al. (2015) medullated scattering approximation | Polar bear (*Ursus maritimus*) coat (Koon 1998; Cui et al. 2018) |
+| [10 porcupine quills & fur](fur/lib/10_porcupine_quills_fur.glsl) | Exact depth-sorted analytic tapered quill shafts + volumetric wool/guard-hair bed | North American porcupine (*Erethizon dorsatum*; Woods 1973; Cho et al. 2012) |
+
 Corrections are welcome: open an issue naming the file and the source.

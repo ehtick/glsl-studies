@@ -1,6 +1,6 @@
 # GLSL Studies
 
-39 procedural 3D studies for GLSL ES 3.00 and WebGL2. Select a study name to open its shader source.
+49 procedural 3D studies for GLSL ES 3.00 and WebGL2 (20 sculpt, 19 material, 10 animal fur). Select a study name to open its shader source.
 
 ## Sculpt studies
 
@@ -77,6 +77,33 @@
   </tr>
   <tr>
     <td><img src="previews/materials/20_gills.jpg" alt="Mushroom gills render" width="300"><br><a href="materials/lib/20_gills.glsl">Mushroom gills</a></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+## Fur studies
+
+10 procedural animal-fur studies grounded in anatomical coat research and primary fibre-scattering literature. See [fur/FUR_REPORT.md](fur/FUR_REPORT.md) for the source-and-technique matrix, comparative QA sheets, and known limitations.
+
+<table>
+  <tr>
+    <td><img src="previews/fur/01_zebra_flank.jpg" alt="Zebra flank render" width="300"><br><a href="fur/lib/01_zebra_flank.glsl">Zebra flank</a></td>
+    <td><img src="previews/fur/02_rex_rabbit_flank.jpg" alt="Rex rabbit flank render" width="300"><br><a href="fur/lib/02_rex_rabbit_flank.glsl">Rex rabbit flank</a></td>
+    <td><img src="previews/fur/03_merino_sheep_fleece.jpg" alt="Merino sheep fleece render" width="300"><br><a href="fur/lib/03_merino_sheep_fleece.glsl">Merino sheep fleece</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/fur/04_red_fox_brush.jpg" alt="Red fox brush render" width="300"><br><a href="fur/lib/04_red_fox_brush.glsl">Red fox brush</a></td>
+    <td><img src="previews/fur/05_lion_mane.jpg" alt="Lion mane render" width="300"><br><a href="fur/lib/05_lion_mane.glsl">Lion mane</a></td>
+    <td><img src="previews/fur/06_musk_ox_skirt.jpg" alt="Musk ox skirt render" width="300"><br><a href="fur/lib/06_musk_ox_skirt.glsl">Musk ox skirt</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/fur/07_wild_boar_shoulder.jpg" alt="Wild boar shoulder render" width="300"><br><a href="fur/lib/07_wild_boar_shoulder.glsl">Wild boar shoulder</a></td>
+    <td><img src="previews/fur/08_sea_otter_coat.jpg" alt="Sea otter coat render" width="300"><br><a href="fur/lib/08_sea_otter_coat.glsl">Sea otter coat</a></td>
+    <td><img src="previews/fur/09_polar_bear_coat.jpg" alt="Polar bear coat render" width="300"><br><a href="fur/lib/09_polar_bear_coat.glsl">Polar bear coat</a></td>
+  </tr>
+  <tr>
+    <td><img src="previews/fur/10_porcupine_quills_fur.jpg" alt="North American porcupine render" width="300"><br><a href="fur/lib/10_porcupine_quills_fur.glsl">North American porcupine</a></td>
     <td></td>
     <td></td>
   </tr>
