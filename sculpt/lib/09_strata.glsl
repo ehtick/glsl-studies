@@ -158,7 +158,9 @@ vec2 strata_joints(float u, float keep, float seed) {
     return vec2(dist, below);
 }
 
-Strata strata(vec3 p, StrataSpec s) {
+Strata strata_impl(vec3 p, StrataSpec s, out float jDistRaw, out bool hasJDist, out vec2 runOut, out float a0Out, out float a1Out, out float scourNOut) {
+    jDistRaw = 8.; hasJDist = false;
+    runOut = vec2(1e9); a0Out = 0.; a1Out = 0.; scourNOut = 0.;
     Strata r;
     float th = max(s.thickness, 1e-4), jit = clamp(s.thicknessVar, 0., .9);
     float z = strata_z(p, s);
@@ -175,10 +177,14 @@ Strata strata(vec3 p, StrataSpec s) {
     // truncated by the bed edges.
     float hl = hash11(i * 4.13 + 2.);
     r.cross = hash11(i * 6.07 + 1.) < s.crossBed && s.crossSets >= 1. ? 1. : 0.;
-    float a = TAU * hl, along = dot(p.xz, vec2(cos(a), sin(a)));
     float nl = r.cross > .5 ? floor(s.crossSets) : floor(mix(3., max(s.laminae, 3.) + .99, hl));
-    float phase = r.cross > .5 ? nl * y + s.crossDip * along / thick
-                               : nl * y + .35 * sin(TAU * (.37 * nl * y + hl));
+    float phase;
+    if (r.cross > .5) {
+        float a = TAU * hl, along = dot(p.xz, vec2(cos(a), sin(a)));
+        phase = nl * y + s.crossDip * along / thick;
+    } else {
+        phase = nl * y + .35 * sin(TAU * (.37 * nl * y + hl));
+    }
     r.lamina = fract(phase);
 
     // Contact mask: thin band at every bed edge.
@@ -192,7 +198,9 @@ Strata strata(vec3 p, StrataSpec s) {
         vec2 run = strata_run(i, s.hardFrac);
         float a0 = strata_edge(run.x, jit) * th, a1 = strata_edge(run.y, jit) * th;
         yr = (z - a0) / (a1 - a0);
-        S = min(s.recess * s.relief * (.6 + .8 * vnoise(p.xz * 1.7 + run.x * 3.1)) * min(sqrt((a1 - a0) / th), 1.6), .4 * (a1 - a0));
+        scourNOut = vnoise(p.xz * 1.7 + run.x * 3.1);
+        runOut = run; a0Out = a0; a1Out = a1;
+        S = min(s.recess * s.relief * (.6 + .8 * scourNOut) * min(sqrt((a1 - a0) / th), 1.6), .4 * (a1 - a0));
     }
     float rb = clamp(s.undercut, 0., 1.) * .5 * thick, rt = min(s.chamfer, .45 * thick);
     float dz = y * thick, uz = (1. - y) * thick;
@@ -211,11 +219,18 @@ Strata strata(vec3 p, StrataSpec s) {
         float wob = .25 * (vnoise(p.xz * 3.) - .5);
         vec2 ju = vec2(dot(p.xz, vec2(.94, .34)), dot(p.xz, vec2(-.4, .92))) / js + wob;
         vec2 j1 = strata_joints(ju.x, s.jointKeep, 1.7), j2 = strata_joints(ju.y, s.jointKeep, 52.9);
-        float d = min(j1.x, j2.x) * js;
+        jDistRaw = min(j1.x, j2.x);
+        hasJDist = true;
+        float d = jDistRaw * js;
         r.joint = fallstep(0., 2.5 * s.jointWidth, d);
         r.block = hash13(vec3(j1.y, j2.y, i));
     }
     return r;
+}
+
+Strata strata(vec3 p, StrataSpec s) {
+    float jd, a0, a1, sn; bool hj; vec2 ro;
+    return strata_impl(p, s, jd, hj, ro, a0, a1, sn);
 }
 
 // Signed distance of a 2D rounded slab: x ≤ P, |y| ≤ hh; corner radius rt on
@@ -232,36 +247,44 @@ float strata_slot(float x, float y, float y0, float w) {
 }
 
 float strataSurface(vec3 p, float u, StrataSpec s, out Strata r) {
-    r = strata(p, s);
+    float jDistRaw, a0I, a1I, scourNI; bool hasJDist; vec2 runI;
+    r = strata_impl(p, s, jDistRaw, hasJDist, runI, a0I, a1I, scourNI);
     float th = max(s.thickness, 1e-4), jit = clamp(s.thicknessVar, 0., .9), z = r.z, i = r.index;
 
     // Fissile lamina grooves in soft beds, faded out at the bed edges.
-    float lamT = r.thick / max(r.cross > .5 ? floor(s.crossSets) : max(s.laminae, 3.), 1.);
-    float fis = min(s.fissile * s.relief, .25 * lamT) * (1. - r.hard) * sin(PI * r.y);
-    float g = .5 + .5 * cos(TAU * r.lamina);
-    float core = u + fis * g * g;
-
-    // Joint distance (two vertical sets), once for all beds.
-    float jd = 8.;
-    if (s.jointWidth > 0. && s.hardFrac > 0.) {
-        float js = max(s.jointSpacing, 1e-3);
-        float wob = .25 * (vnoise(p.xz * 3.) - .5);
-        vec2 ju = vec2(dot(p.xz, vec2(.94, .34)), dot(p.xz, vec2(-.4, .92))) / js + wob;
-        // |∇ju| ≤ 1/js + wobble gradient (.25·1.5·√2·3); divide to keep jd a distance bound.
-        jd = min(strata_joints(ju.x, s.jointKeep, 1.7).x, strata_joints(ju.y, s.jointKeep, 52.9).x) * js / (1. + 1.6 * js);
+    float core = u;
+    if (r.hard < 1. && s.fissile > 0. && s.relief > 0.) {
+        float lamT = r.thick / max(r.cross > .5 ? floor(s.crossSets) : max(s.laminae, 3.), 1.);
+        float fis = min(s.fissile * s.relief, .25 * lamT) * (1. - r.hard) * sin(PI * r.y);
+        float g = .5 + .5 * cos(TAU * r.lamina);
+        core = u + fis * g * g;
     }
 
+    // Joint distance (two vertical sets), lazily computed only if a hard bed in the window is jointed.
+    float jd = 8.;
+    bool jdReady = false;
+    float js = max(s.jointSpacing, 1e-3);
+    if (hasJDist) {
+        jd = jDistRaw * js / (1. + 1.6 * js);
+        jdReady = true;
+    }
+    bool canJoint = s.jointWidth > 0. && s.hardFrac > 0.;
+
     float ledges = 1e3, pMax = 0., chip = 0.;
-    float zlo = strata_edge(i - 1., jit) * th, zhi = strata_edge(i + 2., jit) * th;
-    float hPrev = strata_hardness(i - 2., s.hardFrac);
-    vec2 runI = strata_hardness(i, s.hardFrac) == 0. ? strata_run(i, s.hardFrac) : vec2(1e9);
+    float eM1 = strata_edge(i - 1., jit) * th, e0 = strata_edge(i, jit) * th;
+    float eP1 = strata_edge(i + 1., jit) * th, eP2 = strata_edge(i + 2., jit) * th;
+    float zlo = eM1, zhi = eP2;
+    float hM2 = strata_hardness(i - 2., s.hardFrac), hM1 = strata_hardness(i - 1., s.hardFrac);
+    float h0 = r.hard, hP1 = strata_hardness(i + 1., s.hardFrac), hP2 = strata_hardness(i + 2., s.hardFrac);
     // The scour arc reaches `ext` past its run into the beds above and below, so the
     // contact under a ledge is already recessed (an undercut roof, no knife-edge rim).
     float ext = .3 * th * clamp(s.undercut, 0., 1.);
     for (int k = -1; k <= 1; k++) {
         float j = i + float(k);
-        float z0 = strata_edge(j, jit) * th, z1 = strata_edge(j + 1., jit) * th;
-        float hh = .5 * (z1 - z0), zc = .5 * (z0 + z1), hard = strata_hardness(j, s.hardFrac);
+        float z0 = k == -1 ? eM1 : (k == 0 ? e0 : eP1);
+        float z1 = k == -1 ? e0  : (k == 0 ? eP1 : eP2);
+        float hh = .5 * (z1 - z0), zc = .5 * (z0 + z1);
+        float hard = k == -1 ? hM1 : (k == 0 ? h0 : hP1);
         vec2 q = vec2(u, z - zc);
 
         // Scour: a soft run (consecutive soft beds between two hard ones) weathers as one
@@ -270,9 +293,11 @@ float strataSurface(vec3 p, float u, StrataSpec s, out Strata r) {
         if (hard == 0. && s.recess > 0. && s.relief > 0.) {
             vec2 run = k == 0 ? runI : strata_run(j, s.hardFrac);
             if (k == 0 || run != runI) {
-                float a0 = strata_edge(run.x, jit) * th, a1 = strata_edge(run.y, jit) * th;
+                float a0 = k == 0 ? a0I : strata_edge(run.x, jit) * th;
+                float a1 = k == 0 ? a1I : strata_edge(run.y, jit) * th;
                 float rh = .5 * (a1 - a0);
-                float S = max(min(s.recess * s.relief * (.6 + .8 * vnoise(p.xz * 1.7 + run.x * 3.1)) * min(sqrt(2. * rh / th), 1.6), .8 * rh), 1e-4);
+                float sn = k == 0 ? scourNI : vnoise(p.xz * 1.7 + run.x * 3.1);
+                float S = max(min(s.recess * s.relief * (.6 + .8 * sn) * min(sqrt(2. * rh / th), 1.6), .8 * rh), 1e-4);
                 float rc = rh + ext, rho = (rc * rc + S * S) / (2. * S);
                 core = max(core, rho - length(vec2(u - rho + S, z - .5 * (a0 + a1))));
             }
@@ -286,8 +311,8 @@ float strataSurface(vec3 p, float u, StrataSpec s, out Strata r) {
             pMax = max(pMax, P);
             // Arris radii: a contact with another hard bed is only a fine bedding line (half the
             // chamfer); over a soft bed the underside is undercut by `undercut`·half-thickness.
-            float hb = k == -1 ? hPrev : strata_hardness(j - 1., s.hardFrac);
-            float ha = strata_hardness(j + 1., s.hardFrac);
+            float hb = k == -1 ? hM2 : (k == 0 ? hM1 : h0);
+            float ha = k == -1 ? h0  : (k == 0 ? hP1 : hP2);
             float rt = min(s.chamfer * (ha > 0. ? .5 : 1.), .9 * hh);
             float rb = hb > 0. ? min(.5 * s.chamfer, .9 * hh) : min(max(clamp(s.undercut, 0., 1.) * hh, rt), .95 * hh);
             float led = strata_slab(q, P, hh, rt, rb);
@@ -295,22 +320,31 @@ float strataSurface(vec3 p, float u, StrataSpec s, out Strata r) {
             if (s.parting > 0. && s.partingWidth > 0. && hb > 0. && hash11(j * 3.91 + 2.2) < .5)
                 led = max(led, -strata_slot(z - z0, u, -s.parting * s.relief * min(hard, hb), s.partingWidth));
             // Joint crack: notches the ledge from its face to (1 − jointDepth)·P, never into the core.
-            if (jd < 7. && hash11(j * 8.3 + 4.) < s.jointedBeds)
-                led = max(led, -strata_slot(jd, u, P * (1. - clamp(s.jointDepth, 0., 1.)), s.jointWidth));
+            if (canJoint && hash11(j * 8.3 + 4.) < s.jointedBeds) {
+                if (!jdReady) {
+                    float wob = .25 * (vnoise(p.xz * 3.) - .5);
+                    vec2 ju = vec2(dot(p.xz, vec2(.94, .34)), dot(p.xz, vec2(-.4, .92))) / js + wob;
+                    jd = min(strata_joints(ju.x, s.jointKeep, 1.7).x, strata_joints(ju.y, s.jointKeep, 52.9).x) * js / (1. + 1.6 * js);
+                    jdReady = true;
+                }
+                if (jd < 7.) led = max(led, -strata_slot(jd, u, P * (1. - clamp(s.jointDepth, 0., 1.)), s.jointWidth));
+            }
             // Arris chips: noise blobs limited to a tube around the top and bottom arrises.
             if (s.spall > 0.) {
                 float rc = (.35 + .5 * s.spall) * min(hh, P + rt);
                 float tube = min(length(vec2(u - P, z - z1)), length(vec2(u - P, z - z0))) - rc;
-                float fq = 4. / max(s.relief, .01);
-                float n = vnoise(p * fq + j * 5.1);
-                float blob = (1. - .45 * s.spall - n) / (2.6 * fq);
-                float c = smax(tube, blob, .3 * rc);
-                led = smax(led, -c, .25 * rc);
-                if (k == 0) chip = sat(-c / max(.3 * rc, 1e-4) + .5);
+                float needTube = max(.25 * rc - led, k == 0 ? .15 * rc : -1e9);
+                if (tube < needTube) {
+                    float fq = 4. / max(s.relief, .01);
+                    float n = vnoise(p * fq + j * 5.1);
+                    float blob = (1. - .45 * s.spall - n) / (2.6 * fq);
+                    float c = smax(tube, blob, .3 * rc);
+                    led = smax(led, -c, .25 * rc);
+                    if (k == 0) chip = sat(-c / max(.3 * rc, 1e-4) + .5);
+                }
             }
             ledges = min(ledges, led);
         }
-        hPrev = hard;
     }
     // Ledges of beds outside the window lie in u < relief, z ∉ [zlo, zhi].
     float pOut = max(s.relief, 0.);

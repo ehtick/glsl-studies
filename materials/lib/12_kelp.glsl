@@ -282,7 +282,6 @@ float kelpWidth(float s, float hw, float Lt, float stipeLen, float stipeW, float
 // It depends only on span and the layout fields, so it is built once and cached in these globals.
 vec2  kelpTP[15], kelpTM[15];
 float kelpTH[15], kelpTK[15], kelpTL[15], kelpTS0[15];
-int   kelpTLv[15];
 int   kelpTN = 0, kelpTForks = 0;
 vec4  kelpTKey0 = vec4(-1.), kelpTKey1 = vec4(-1.);
 
@@ -318,7 +317,7 @@ void kelpBuildTree(vec2 span, KelpSpec s) {
             K = s.sweep - side * half_ * s.bendBack * bb / L;
         }
         K = clamp(K, -2.8 / L, 2.8 / L);
-        kelpTK[i] = K; kelpTL[i] = L; kelpTLv[i] = lv;
+        kelpTK[i] = K; kelpTL[i] = L;
         float h0 = kelpTH[i], hmid = h0 + K * .5 * L;
         kelpTM[i] = abs(K) < .05 ? kelpTP[i] + vec2(sin(h0), cos(h0)) * .5 * L
                                  : kelpTP[i] + (vec2(cos(h0), -sin(h0)) - vec2(cos(hmid), -sin(hmid))) / K;
@@ -379,15 +378,13 @@ KelpRibbon kelpRibbon(vec3 p, vec2 span, float ruffle, float tear, KelpSpec s) {
     // tighter plan bound: everything of node i (band ≤ span.x, tear mouths, fray splits, receptacle
     // tip) lies within its arc's bounding disc (radius L/2) grown by 1.6·span.x. The same pass gives
     // an upper bound ub on the midrib distance (the arc midpoint lies on the arc) for culling below.
-    float lbs[15];
     float ub = 1e5;
     if (far <= .05) {
         float pb = 1e5;
         for (int i = 0; i < 15; i++) {
             if (i >= nNodes) break;
             float dm = length(p.xz - kelpTM[i]);
-            lbs[i] = dm - .5 * kelpTL[i];
-            pb = min(pb, lbs[i]);
+            pb = min(pb, dm - .5 * kelpTL[i]);
             ub = min(ub, dm);
         }
         far = max(far, pb - 1.6 * hw);
@@ -411,7 +408,7 @@ KelpRibbon kelpRibbon(vec3 p, vec2 span, float ruffle, float tear, KelpSpec s) {
         // cull: a branch whose bounding disc lies 8 blend radii beyond an upper bound of the midrib
         // distance has weight < e^-8 and cannot touch the union (its band, cuts, bladders lie inside
         // the disc + 1.6·span.x, and 8·kb = 2·span.x)
-        if (lbs[i] > min(ub, dmin) + 8. * kb) continue;
+        if (length(p.xz - kelpTM[i]) - .5 * L > min(ub, dmin) + 8. * kb) continue;
         vec4 a = kelpArc(p.xz, kelpTP[i], kelpTH[i], kelpTK[i], L);
         float sg = kelpTS0[i] + a.y;
         float wi = kelpWidth(sg, hw, Lt, stipeLen, stipeW, tear);
@@ -427,11 +424,12 @@ KelpRibbon kelpRibbon(vec3 p, vec2 span, float ruffle, float tear, KelpSpec s) {
             dmin = dist;
         }
         float wt = exp(-(dist - dmin) / kb);
-        wsum += wt; sAcc += wt * sg; vAcc += wt * a.z; wAcc += wt * wi; lAcc += wt * float(kelpTLv[i]);
+        int lv = i == 0 ? 0 : (i < 3 ? 1 : (i < 7 ? 2 : 3));
+        wsum += wt; sAcc += wt * sg; vAcc += wt * a.z; wAcc += wt * wi; lAcc += wt * float(lv);
         tAcc += wt * Tn; yAcc += wt * Yi; gAcc += wt * Gi;
 
         float ei = dist - wi;
-        bool leaf = kelpTLv[i] == forks;
+        bool leaf = lv == forks;
         float fi = float(i);
         bool fertile = leaf && kelpHash(fi, 13., s.seed) < s.receptacles;
         if (ei < .1 + .5 * hw) {
@@ -499,17 +497,20 @@ KelpRibbon kelpRibbon(vec3 p, vec2 span, float ruffle, float tear, KelpSpec s) {
                             vec3 lp = vec3(a.y - sb - side * .04 * bS.x, p.y - Yi, a.z - side * vb);
                             vec3 r = vec3(bS.x, lp.y > 0. ? bS.z : lo, bS.y);
                             float db = max(kelpEllipsoid(lp, r), -lp.y - cutY);
-                            // radial wrinkles at the base: cos(8θ) by repeated complex squaring
-                            vec2 u = lp.xz / vec2(bS.x, bS.y);
-                            float ru = length(u);
-                            vec2 c = u / max(ru, 1e-4);
-                            c = vec2(c.x * c.x - c.y * c.y, 2. * c.x * c.y);
-                            c = vec2(c.x * c.x - c.y * c.y, 2. * c.x * c.y);
-                            c = vec2(c.x * c.x - c.y * c.y, 2. * c.x * c.y);
-                            float base = smoothstep(.55, 1., ru) * fallstep(.0, .55, lp.y / bS.z) * smoothstep(.2, .6, ru);
-                            db += .0009 * hw / .065 * base * (.5 + .5 * c.x);
-                            db /= 1.25;
-                            if (db < blad) { blad = db; bRim = ru; }
+                            if (db < blad * 1.25 + .001 * hw / .065) {
+                                vec2 u = lp.xz / vec2(bS.x, bS.y);
+                                float ru = length(u);
+                                float base = smoothstep(.55, 1., ru) * fallstep(.0, .55, lp.y / bS.z) * smoothstep(.2, .6, ru);
+                                if (base > 0.) {
+                                    vec2 c = u / max(ru, 1e-4);
+                                    c = vec2(c.x * c.x - c.y * c.y, 2. * c.x * c.y);
+                                    c = vec2(c.x * c.x - c.y * c.y, 2. * c.x * c.y);
+                                    c = vec2(c.x * c.x - c.y * c.y, 2. * c.x * c.y);
+                                    db += .0009 * hw / .065 * base * (.5 + .5 * c.x);
+                                }
+                                db /= 1.25;
+                                if (db < blad) { blad = db; bRim = ru; }
+                            }
                         }
                     }
                 }
@@ -519,8 +520,10 @@ KelpRibbon kelpRibbon(vec3 p, vec2 span, float ruffle, float tear, KelpSpec s) {
                 vec3 lp = vec3(a.y - (L - .55 * rS.x), p.y - Yi, a.z);
                 float cutY = mix(rS.z, tl * 1.2, rest);
                 float dr = max(kelpEllipsoid(lp, rS.xzy), -lp.y - cutY);
-                dr -= wartA * (vnoise(lp * (100. * .065 / hw) + fi * 3.7) - .2);
-                rec = min(rec, dr / 1.5);
+                if (dr - wartA < rec * 1.5) {
+                    dr -= wartA * (vnoise(lp * (100. * .065 / hw) + fi * 3.7) - .2);
+                    rec = min(rec, dr / 1.5);
+                }
             }
         }
         e = smin(e, ei, kf);
@@ -537,18 +540,22 @@ KelpRibbon kelpRibbon(vec3 p, vec2 span, float ruffle, float tear, KelpSpec s) {
     float tearM = fallstep(0., .3 * hw, cut);                            // torn / grazed edge proximity
     float t = mix(tl, tmar, smoothstep(.55, 1., q));
     t += (tm - tl) * exp(-(dc / mw) * (dc / mw));
-    float wr = wrA * sin(TAU * dc / wrL + 2.5 * vnoise(vec2(sB * 9. / hw * .065, 1.7)))
-             * smoothstep(.12, .4, q) * (.25 + .75 * vnoise(vec2(sB * 30. / hw * .065, dc * 90. / hw * .065)));
-    t += wr;
+    if (wrA > 0. && q > .12) {
+        float wr = wrA * sin(TAU * dc / wrL + 2.5 * vnoise(vec2(sB * 9. / hw * .065, 1.7)))
+                 * smoothstep(.12, .4, q) * (.25 + .75 * vnoise(vec2(sB * 30. / hw * .065, dc * 90. / hw * .065)));
+        t += wr;
+    }
     t *= 1. - .35 * tearM;
     float rq = smoothstep(.35, 1., q);
-    float sideS = clamp(vB / (.3 * wB), -1., 1.);
-    float ph = TAU * sB / rufL + 1.7 * sideS + 1.3 * vnoise(vec2(sB * 3. / hw * .065, 5.));
     float curlM = fallstep(0., .5 * hw, cut);
-    // ruffle and cup scale with the local width (w/span.x)², (w/span.x) so that their slopes stay
-    // within the bounds computed for w = span.x on narrow parts (stipe, tips); the stipe stays flat
     float wf = sat(wB / hw);
-    float ym = rest * (t - tl) + rufA * wf * wf * rq * rq * (.5 + .5 * sin(ph)) + cupA * wf * q * q + curlA * curlM * curlM;
+    float rufTerm = 0.;
+    if (rufA > 0. && rq > 0. && wf > 0.) {
+        float sideS = clamp(vB / (.3 * wB), -1., 1.);
+        float ph = TAU * sB / rufL + 1.7 * sideS + 1.3 * vnoise(vec2(sB * 3. / hw * .065, 5.));
+        rufTerm = rufA * wf * wf * rq * rq * (.5 + .5 * sin(ph));
+    }
+    float ym = rest * (t - tl) + rufTerm + cupA * wf * q * q + curlA * curlM * curlM;
     float h = abs(py - ym) - t;
     float rr = .7 * tmar;
     vec2 cc = vec2(e + rr, h + rr);
@@ -563,9 +570,13 @@ KelpRibbon kelpRibbon(vec3 p, vec2 span, float ruffle, float tear, KelpSpec s) {
     float rm = smoothstep(-.5 * kfr, .5 * kfr, min(sheet, blad) - rec);
 
     // cryptostomata: pale pore dots on a jittered grid of the lib plane (radius < half cell: continuous)
-    vec2 pg = p.xz * (.065 / hw) / .0016;
-    vec2 cid = floor(pg), cf = fract(pg) - .5 - .5 * (hash22(cid + s.seed) - .5);
-    float pore = fallstep(.08, .16, length(cf)) * step(.55, hash12(cid + 7.)) * smoothstep(.2, .35, q) * (1. - bm) * (1. - rm);
+    float pore = 0.;
+    float poreMask = smoothstep(.2, .35, q) * (1. - bm) * (1. - rm);
+    if (poreMask > 0.) {
+        vec2 pg = p.xz * (.065 / hw) / .0016;
+        vec2 cid = floor(pg), cf = fract(pg) - .5 - .5 * (hash22(cid + s.seed) - .5);
+        pore = fallstep(.08, .16, length(cf)) * step(.55, hash12(cid + 7.)) * poreMask;
+    }
 
     R.d = d;
     R.vein = exp(-(dc / mw) * (dc / mw)) * (1. - bm);

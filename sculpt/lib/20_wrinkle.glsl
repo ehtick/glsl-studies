@@ -179,20 +179,32 @@ Wrinkle wrinkle(vec2 p, WrinkleSpec s) {
     // ---- meander / zigzag: a smooth domain warp x = p + o(p). With |grad o| < 1 the
     // warp is one-to-one, so it bends folds without creating new fold ends or loops
     // (adding noise to psi instead makes closed rings wherever it beats grad psi).
-    vec3 m1 = noised(p * .3 / lambda), m1b = noised(p * .3 / lambda + 17.3);
-    vec3 m2 = noised(p * .6 / lambda + 5.7), m2b = noised(p * .6 / lambda + 31.1);
-    vec2 ow = lambda * (s.meander * (2. * vec2(m1.x, m1b.x) - 1.) + s.zigzag * (2. * vec2(m2.x, m2b.x) - 1.));
-    vec2 jx = 2. * (s.meander * .3 * m1.yz + s.zigzag * .6 * m2.yz);     // grad of o.x
-    vec2 jy = 2. * (s.meander * .3 * m1b.yz + s.zigzag * .6 * m2b.yz);   // grad of o.y
+    float invL = 1. / lambda;
+    vec2 ow = vec2(0), jx = vec2(0), jy = vec2(0);
+    if (s.meander != 0.) {
+        vec2 p1 = p * (.3 * invL);
+        vec3 m1 = noised(p1), m1b = noised(p1 + 17.3);
+        ow += lambda * s.meander * (2. * vec2(m1.x, m1b.x) - 1.);
+        jx += (2. * .3) * s.meander * m1.yz;
+        jy += (2. * .3) * s.meander * m1b.yz;
+    }
+    if (s.zigzag != 0.) {
+        vec2 p2 = p * (.6 * invL);
+        vec3 m2 = noised(p2 + 5.7), m2b = noised(p2 + 31.1);
+        ow += lambda * s.zigzag * (2. * vec2(m2.x, m2b.x) - 1.);
+        jx += (2. * .6) * s.zigzag * m2.yz;
+        jy += (2. * .6) * s.zigzag * m2b.yz;
+    }
     // The warp fades to 0 at each gather point (radius ~1.2 wavelengths) so the gather
     // (and anything a scene pins there) stays exactly at gather.xy.
+    float inv144 = 1. / (1.44 * lambda * lambda);
     float wf = 1.; vec2 gwf = vec2(0);
     for (int k = 0; k < 3; k++) {
         vec4 G = s.gather[k];
         if (G.z <= 0.) continue;
         vec2 r = p - G.xy;
-        float e = sat(G.z) * exp(-dot(r, r) / (1.44 * lambda * lambda));
-        wf -= e; gwf += e * 2. * r / (1.44 * lambda * lambda);
+        float e = sat(G.z) * exp(-dot(r, r) * inv144);
+        wf -= e; gwf += (e * 2. * inv144) * r;
     }
     if (wf < 0.) { wf = 0.; gwf = vec2(0); }
     jx = wf * jx + ow.x * gwf; jy = wf * jy + ow.y * gwf;
@@ -204,51 +216,57 @@ Wrinkle wrinkle(vec2 p, WrinkleSpec s) {
     // bounded, smooth change of psi.
     float on = s.compression > 0. ? 1. : 0.;
     vec2 perp = vec2(dir.y, -dir.x);
-    float psi = on * dot(x, dir) / lambda;
-    float phi = on * dot(x, perp) / lambda;               // conjugate: runs along the folds
-    vec2 g = on * dir / lambda;
-    float env = s.compression * (.6 + .8 * vnoise(p * .11 / lambda + 2.1));
+    float psi = on * dot(x, dir) * invL;
+    float phi = on * dot(x, perp) * invL;               // conjugate: runs along the folds
+    vec2 g = (on * invL) * dir;
+    float env = s.compression > 0. ? s.compression * (.6 + .8 * vnoise(p * (.11 * invL) + 2.1)) : 0.;
+    float invReach = 1. / s.reach, invReach2 = invReach * invReach;
+    float inv18 = 1. / (.18 * lambda * lambda), inv12 = 1. / (1.2 * lambda);
     float knot = 0., secW = 0.;
     for (int k = 0; k < 3; k++) {
         vec4 G = s.gather[k];
         if (G.z <= 0.) continue;
         vec2 r = x - G.xy;
-        float r2 = max(dot(r, r), 1e-8), rl = sqrt(r2);
-        float Q = max(floor(G.w + .5), 1.);
-        psi += Q * atan(r.y, r.x) / TAU;
-        phi += Q * log(rl) / TAU;
-        g += Q / TAU * vec2(-r.y, r.x) / r2;
+        float r2 = max(dot(r, r), 1e-8), rl = sqrt(r2), invRl = 1. / rl;
+        float Q = max(floor(G.w + .5), 1.), qTau = Q * (1. / TAU);
+        float gz = sat(G.z);
+        psi += qTau * atan(r.y, r.x);
+        phi += qTau * log(rl);
+        g += (qTau / r2) * vec2(-r.y, r.x);
         // swirl: psi += swirl ln(r / (r + wavelength)) turns the folds into spirals that
         // leave the knot tangentially and straighten to radial a wavelength out
-        float sw = s.swirl * sat(G.z);
-        psi += sw * log(rl / (rl + lambda));
-        g += sw * (1. / rl - 1. / (rl + lambda)) * r / rl;
-        float f = on * sat(G.z) * exp(-r2 / (s.reach * s.reach));
-        float ux = dot(r, dir) / lambda;
-        psi -= f * ux;
-        phi -= f * dot(r, perp) / lambda;
-        g -= f * (dir / lambda - 2. * ux * r / (s.reach * s.reach));
+        float sw = s.swirl * gz;
+        if (sw != 0.) {
+            psi += sw * log(rl / (rl + lambda));
+            g += (sw * (invRl - 1. / (rl + lambda)) * invRl) * r;
+        }
+        if (on > 0.) {
+            float f = gz * exp(-r2 * invReach2);
+            float ux = dot(r, dir) * invL;
+            psi -= f * ux;
+            phi -= f * dot(r, perp) * invL;
+            g -= f * (dir * invL - (2. * ux * invReach2) * r);
+        }
         // compression around the point: held compact at the point, peaks, decays with reach
         float rise = smoothstep(0., .8 * lambda, rl);
-        env += G.z * rise * exp(-rl / s.reach);
-        knot += sat(G.z) * exp(-r2 / (.18 * lambda * lambda));
-        secW += sat(G.z) * exp(-rl / (1.2 * lambda)) * smoothstep(.2 * lambda, .7 * lambda, rl);
+        env += G.z * rise * exp(-rl * invReach);
+        knot += gz * exp(-r2 * inv18);
+        if (s.secondary > 0.) secW += gz * exp(-rl * inv12) * smoothstep(.2 * lambda, .7 * lambda, rl);
     }
     g += g.x * jx + g.y * jy;                              // chain rule through the warp
     float gl = length(g);
     float Lam = 1. / max(gl, 1e-4);                        // coarse fold spacing
     env = sat(env);
-
     // ---- twins: fine folds where the coarse spacing is small: around a gather they
     // merge outward, each pair at its own radius (jit varies slowly, so a Y-junction is
     // long). Noise-placed twins (`branch`) for the parallel family: a patch of twins is
     // a split followed by a merge (an elongated eye), so keep branch low near gathers.
     // (Splitting again where a fan grows wide was tried: merge-then-split within one
     // wavelength of radius makes hooked loops, so wide fans fade out instead.)
-    float jit = .5 + vnoise(x * .3 / lambda + 4.4);
+    float jit = .5 + vnoise(x * (.3 * invL) + 4.4);
     float near = 1. - smoothstep(.35 * lambda, 1.1 * lambda, Lam * jit);
-    float a = .25 * sat(near + s.branch * smoothstep(.45, .75, vnoise(x * .22 / lambda + 9.1)));
-
+    float br = (s.branch > 0. && near < 1.) ? s.branch * smoothstep(.45, .75, vnoise(x * (.22 * invL) + 9.1)) : 0.;
+    float a = .25 * sat(near + br);
     // ---- profile and amplitude
     float u = fract(psi + .5) - .5;
     vec2 pr = wrinkle_profile(u, a);
@@ -280,20 +298,24 @@ Wrinkle wrinkle(vec2 p, WrinkleSpec s) {
     // ---- secondary buckles: a small fold lying in each main valley near a gather,
     // dying out within ~a wavelength (a C1 bump of half width .2 cell)
     if (s.secondary > 0. && secW > 0.) {
-        float v2 = abs(fract(psi) - .5) / .2;
-        float b = v2 < 1. ? (1. - v2 * v2) * (1. - v2 * v2) : 0.;
-        float A2 = s.secondary * .35 * s.ridge * min(Lam, 2. * lambda) * sat(secW)
-                 * (.4 + 1.2 * vnoise(x * .9 / lambda + 2.9));
-        o.h += A2 * b;
+        float v2 = abs(fract(psi) - .5) * 5.;
+        if (v2 < 1.) {
+            float t2 = 1. - v2 * v2;
+            float A2 = s.secondary * .35 * s.ridge * min(Lam, 2. * lambda) * sat(secW)
+                     * (.4 + 1.2 * vnoise(x * (.9 * invL) + 2.9));
+            o.h += A2 * t2 * t2;
+        }
     }
 
     // ---- puckers across the folds: shallow smooth troughs, sparse, in the fold height
-    if (s.crease > 0.) {
-        float cs = s.creaseScale * lambda;
-        float along = phi * lambda;
-        float tr = .5 + .5 * cos(TAU * (along / cs + .6 * vnoise(p * .5 / cs)));
-        float dash = smoothstep(.55, .85, vnoise(p * .35 / cs + 3.1));
-        o.h -= s.crease * A * q * (1. - q) * 2. * tr * tr * dash;
+    if (s.crease > 0. && A > 0. && q > 0. && q < 1.) {
+        float cs = s.creaseScale * lambda, invCs = 1. / cs;
+        float dash = smoothstep(.55, .85, vnoise(p * (.35 * invCs) + 3.1));
+        if (dash > 0.) {
+            float along = phi * lambda;
+            float tr = .5 + .5 * cos(TAU * (along * invCs + .6 * vnoise(p * (.5 * invCs))));
+            o.h -= s.crease * A * q * (1. - q) * 2. * tr * tr * dash;
+        }
     }
 
     // ---- satin weave on the cloth's own axes (warp along uv.y): 4/1 satin, step 2.

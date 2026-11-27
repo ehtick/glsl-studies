@@ -168,48 +168,56 @@ mat3 fracture_axisAngle(vec3 a, float t) {
 // Plain cells: the bisector plane. Cone cells: y is on the lookup sphere (centre o, radius R) and
 // the wall is the cone from o through the plane's trace on that sphere (a circle about the axis
 // a -> b), so the distance at radius rl is rl * sin(angle to that cone): exact, gradient 1.
-float fracture_plane(vec3 y, vec3 a, vec3 b, vec3 o, float R, float rl, bool cone) {
+float fracture_plane_u(vec3 y, vec3 uy, vec3 a, vec3 b, vec3 o, float invR, float rl, bool cone) {
     vec3 e = b - a;
     e *= inversesqrt(max(dot(e, e), 1e-12));
     if (!cone) return dot(y - .5 * (a + b), e);
-    float c0 = clamp(dot(.5 * (a + b) - o, e) / R, -1., 1.), c1 = clamp(dot(y - o, e) / R, -1., 1.);
+    float c0 = clamp(dot(.5 * (a + b) - o, e) * invR, -1., 1.), c1 = clamp(dot(uy, e), -1., 1.);
     return rl * (c1 * sqrt(1. - c0 * c0) - c0 * sqrt(1. - c1 * c1));       // rl * sin(angle0 - angle)
+}
+float fracture_plane(vec3 y, vec3 a, vec3 b, vec3 o, float R, float rl, bool cone) {
+    float invR = 1. / R;
+    return fracture_plane_u(y, (y - o) * invR, a, b, o, invR, rl, cone);
 }
 
 FractureShard fractureShard(vec3 p, FractureSpec s) {
     bool cone = s.cone > .5;
-    float size0 = max(s.size, 1e-4), refine = clamp(s.refine, .2, 1.), R = max(s.coneRadius, 1e-4);
+    float size0 = max(s.size, 1e-4), refine = clamp(s.refine, .2, 1.), R = max(s.coneRadius, 1e-4), invR = 1. / R;
     int levels = clamp(s.levels, 1, 3);
+    float invFo = 1. / max(s.falloff, 1e-4);
 
     // Where the pieces now near p came from: on the sphere for cone cells, else p minus the mean throw.
     vec3 x = fracture_lookup(p, s);
     if (!cone && s.explode > 0.) {
         for (int i = 0; i < 2; i++) {
             vec3 dir = x - s.origin;
-            x = p - dir * (inversesqrt(max(dot(dir, dir), 1e-10)) * s.explode * exp(-distance(x, s.impact) / max(s.falloff, 1e-4)));
+            x = p - dir * (inversesqrt(max(dot(dir, dir), 1e-10)) * s.explode * exp(-distance(x, s.impact) * invFo));
         }
     }
 
-    // Gather the 27 sites per level around x, finest first, with the 3 per level whose moved site is nearest p.
-    vec3  S[81], H[9];
-    float A[81];
-    float sz[3], bk[9];
+    // Gather the 3 candidates per level around x (finest first) without storing all 81 sites in local arrays.
+    vec3  bS[9], bH[9], nL[3];
+    float sz[3], rad[3], bk[9];
     int   bi[9];
     bool  present[3];
     present[0] = false; present[1] = false; present[2] = false;
     sz[0] = size0; sz[1] = size0; sz[2] = size0;
-    for (int i = 0; i < 9; i++) { bk[i] = 1e9; bi[i] = -1; }
+    rad[0] = 1e9; rad[1] = 1e9; rad[2] = 1e9;
+    nL[0] = vec3(0); nL[1] = vec3(0); nL[2] = vec3(0);
+    for (int i = 0; i < 9; i++) { bk[i] = 1e9; bi[i] = -1; bS[i] = vec3(0); bH[i] = vec3(0); }
     int lo = 0;
     vec3 rnd; float fall;
-    float throwX = max(s.explode, 0.) * exp(-distance(x, s.impact) / max(s.falloff, 1e-4));
+    float dxi = distance(x, s.impact);
+    float throwX = max(s.explode, 0.) * exp(-dxi * invFo);
     for (int l = levels - 1; l >= 0; l--) {
         float size = size0 * pow(refine, float(l));
         float radius = l == 0 ? 1e9 : max(s.refineRadius, 0.) * pow(refine, float(l - 1));
-        sz[l] = size;
-        if (l > 0 && distance(x, s.impact) > 1.15 * radius + 2. * size) continue;    // no active site can own or bound anything here
+        sz[l] = size; rad[l] = radius;
+        if (l > 0 && dxi > 1.15 * radius + 2. * size) continue;    // no active site can own or bound anything here
         present[l] = true;
         vec3 n = floor(x / size);
-        int m = l * 27, b = l * 3;
+        nL[l] = n;
+        int m = 0, b = l * 3;
         bool all = true, any = false;
         for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
             vec3 cid = n + vec3(i, j, k);
@@ -217,7 +225,6 @@ FractureShard fractureShard(vec3 p, FractureSpec s) {
             rnd = fract(rnd.zxy * 37.7 + rnd.yzx * 11.3 + .417);                  // decorrelate from the jitter
             vec3 pivot = fracture_lookup(site, s);
             bool act = l == 0 || distance(pivot, s.impact) < radius * (.85 + .3 * rnd.z);
-            S[m] = site; A[m] = act ? 1. : 0.;
             if (act) {
                 any = true;
                 // Selection only: the throw with the falloff taken at x (the candidates get their exact motion below).
@@ -225,9 +232,16 @@ FractureShard fractureShard(vec3 p, FractureSpec s) {
                 vec3 y = fracture_lookup(p - dir * (inversesqrt(max(dot(dir, dir), 1e-10)) * throwX * (.8 + .4 * rnd.x)), s) - site;
                 float key = dot(y, y);
                 if (key < bk[b + 2]) {
-                    if (key < bk[b]) { bk[b + 2] = bk[b + 1]; bi[b + 2] = bi[b + 1]; H[b + 2] = H[b + 1]; bk[b + 1] = bk[b]; bi[b + 1] = bi[b]; H[b + 1] = H[b]; bk[b] = key; bi[b] = m; H[b] = rnd; }
-                    else if (key < bk[b + 1]) { bk[b + 2] = bk[b + 1]; bi[b + 2] = bi[b + 1]; H[b + 2] = H[b + 1]; bk[b + 1] = key; bi[b + 1] = m; H[b + 1] = rnd; }
-                    else { bk[b + 2] = key; bi[b + 2] = m; H[b + 2] = rnd; }
+                    if (key < bk[b]) {
+                        bk[b + 2] = bk[b + 1]; bi[b + 2] = bi[b + 1]; bS[b + 2] = bS[b + 1]; bH[b + 2] = bH[b + 1];
+                        bk[b + 1] = bk[b];     bi[b + 1] = bi[b];     bS[b + 1] = bS[b];     bH[b + 1] = bH[b];
+                        bk[b] = key;           bi[b] = m;             bS[b] = site;          bH[b] = rnd;
+                    } else if (key < bk[b + 1]) {
+                        bk[b + 2] = bk[b + 1]; bi[b + 2] = bi[b + 1]; bS[b + 2] = bS[b + 1]; bH[b + 2] = bH[b + 1];
+                        bk[b + 1] = key;       bi[b + 1] = m;         bS[b + 1] = site;      bH[b + 1] = rnd;
+                    } else {
+                        bk[b + 2] = key;       bi[b + 2] = m;         bS[b + 2] = site;      bH[b + 2] = rnd;
+                    }
                 }
             } else all = false;
             m++;
@@ -246,44 +260,80 @@ FractureShard fractureShard(vec3 p, FractureSpec s) {
     int owner = -1;
     for (int l = lo; l < levels; l++) {
         if (!present[l]) continue;
+        float size = sz[l];
+        vec3 nl = nL[l];
         for (int r = 0; r < 3; r++) {
             int ci = bi[l * 3 + r];
             if (ci < 0) continue;
-            vec3 site = S[ci], pivot = fracture_lookup(site, s);
-            rnd = H[l * 3 + r];
+            vec3 site = bS[l * 3 + r], pivot = fracture_lookup(site, s);
+            rnd = bH[l * 3 + r];
             vec3 move = fracture_move(pivot, rnd, s, fall);
-            float amax = (.5 * max(s.gap, 0.) + .5 * length(move) * sz[l] / max(distance(pivot, s.origin), sz[l])) / (.7 * sz[l]);
+            float amax = (.5 * max(s.gap, 0.) + .5 * length(move) * size / max(distance(pivot, s.origin), size)) / (.7 * size);
             mat3 rot = fracture_axisAngle(normalize(fract(rnd.yzx * 5.3 + rnd * 9.1) - .5 + 1e-4), clamp(s.spin * fall * (2. * rnd.y - 1.), -amax, amax));
             vec3 q = pivot + (p - move - pivot) * rot;                     // v * M = transpose(M) * v
             vec3 y = fracture_lookup(q, s), rv = q - s.origin;
+            vec3 uy = (y - s.origin) * invR;
             float rl = length(rv);
             float w = -1e9, wb = -1e9;
-            // Its walls against the level's nearest sites already bound a candidate's cell from below. If
-            // that rules it out as the owner, the bound serves as its distance (it is exact at the wall
-            // it shares with the owner, which is where a runner-up matters).
             if (r > 0) {
-                w = fracture_plane(y, site, S[bi[l * 3]], s.origin, R, rl, cone);
-                if (r > 1) w = max(w, fracture_plane(y, site, S[bi[l * 3 + 1]], s.origin, R, rl, cone));
+                w = fracture_plane_u(y, uy, site, bS[l * 3], s.origin, invR, rl, cone);
+                if (r > 1) w = max(w, fracture_plane_u(y, uy, site, bS[l * 3 + 1], s.origin, invR, rl, cone));
                 if (w > max(sh.cell, 0.)) {
                     if (w < second) { third = second; second = w; sh.next = q; } else third = min(third, w);
                     continue;
                 }
             }
-            for (int j = l * 27; j < l * 27 + 27; j++)
-                if (j != ci) w = max(w, fracture_plane(y, site, S[j], s.origin, R, rl, cone));
+            float cutBound = max(max(sh.cell, 0.), third);
+            int m = 0;
+            bool pruned = false;
+            for (int kk = -1; kk <= 1 && !pruned; kk++) for (int jj = -1; jj <= 1 && !pruned; jj++) for (int ii = -1; ii <= 1; ii++) {
+                if (m != ci) {
+                    vec3 tmp;
+                    vec3 sj = fracture_siteAt(nl + vec3(ii, jj, kk), size, s.jitter, l, tmp);
+                    w = max(w, fracture_plane_u(y, uy, site, sj, s.origin, invR, rl, cone));
+                    if (w >= cutBound) { pruned = true; break; }
+                }
+                m++;
+            }
+            if (pruned) continue;
             // Active finer cells are bitten out of this piece.
             for (int l2 = l + 1; l2 < levels; l2++) {
                 if (!present[l2]) continue;
-                int f = l2 * 27; float fd = 1e9;
-                for (int j = l2 * 27; j < l2 * 27 + 27; j++) { vec3 e = y - S[j]; float dd = dot(e, e); if (dd < fd) { fd = dd; f = j; } }
-                if (A[f] > .5) {                                           // inside a bite: distance out of it
-                    float out_ = sz[l2];
-                    for (int j = l2 * 27; j < l2 * 27 + 27; j++)
-                        if (j != f && A[j] < .5) out_ = min(out_, -fracture_plane(y, S[f], S[j], s.origin, R, rl, cone));
+                float sz2 = sz[l2], rad2 = rad[l2];
+                vec3 n2 = nL[l2];
+                vec3 fSite = vec3(0), fRnd = vec3(0); float fd = 1e9; int fIdx = 0;
+                int m2 = 0;
+                for (int kk = -1; kk <= 1; kk++) for (int jj = -1; jj <= 1; jj++) for (int ii = -1; ii <= 1; ii++) {
+                    vec3 r2;
+                    vec3 sj = fracture_siteAt(n2 + vec3(ii, jj, kk), sz2, s.jitter, l2, r2);
+                    vec3 e = y - sj; float dd = dot(e, e);
+                    if (dd < fd) { fd = dd; fSite = sj; fRnd = r2; fIdx = m2; }
+                    m2++;
+                }
+                fRnd = fract(fRnd.zxy * 37.7 + fRnd.yzx * 11.3 + .417);
+                bool fAct = distance(fracture_lookup(fSite, s), s.impact) < rad2 * (.85 + .3 * fRnd.z);
+                if (fAct) {                                                // inside a bite: distance out of it
+                    float out_ = sz2;
+                    int m3 = 0;
+                    for (int kk = -1; kk <= 1; kk++) for (int jj = -1; jj <= 1; jj++) for (int ii = -1; ii <= 1; ii++) {
+                        if (m3 != fIdx) {
+                            vec3 r2;
+                            vec3 sj = fracture_siteAt(n2 + vec3(ii, jj, kk), sz2, s.jitter, l2, r2);
+                            r2 = fract(r2.zxy * 37.7 + r2.yzx * 11.3 + .417);
+                            if (!(distance(fracture_lookup(sj, s), s.impact) < rad2 * (.85 + .3 * r2.z)))
+                                out_ = min(out_, -fracture_plane_u(y, uy, fSite, sj, s.origin, invR, rl, cone));
+                        }
+                        m3++;
+                    }
                     wb = max(wb, out_);
                 } else {                                                   // beside a bite: distance to it
-                    for (int j = l2 * 27; j < l2 * 27 + 27; j++)
-                        if (A[j] > .5) wb = max(wb, fracture_plane(y, S[f], S[j], s.origin, R, rl, cone));
+                    for (int kk = -1; kk <= 1; kk++) for (int jj = -1; jj <= 1; jj++) for (int ii = -1; ii <= 1; ii++) {
+                        vec3 r2;
+                        vec3 sj = fracture_siteAt(n2 + vec3(ii, jj, kk), sz2, s.jitter, l2, r2);
+                        r2 = fract(r2.zxy * 37.7 + r2.yzx * 11.3 + .417);
+                        if (distance(fracture_lookup(sj, s), s.impact) < rad2 * (.85 + .3 * r2.z))
+                            wb = max(wb, fracture_plane_u(y, uy, fSite, sj, s.origin, invR, rl, cone));
+                    }
                 }
             }
             float c = max(w, wb);
@@ -291,7 +341,7 @@ FractureShard fractureShard(vec3 p, FractureSpec s) {
                 third = second; second = sh.cell; sh.next = qBest;
                 sh.cell = c; bite = wb; owner = ci; qBest = q;
                 sh.site = site; sh.pivot = pivot; sh.move = move; sh.rot = rot;
-                sh.level = float(l); sh.size = sz[l];
+                sh.level = float(l); sh.size = size;
             } else if (c < second) { third = second; second = c; sh.next = q; }
             else third = min(third, c);
         }
@@ -302,17 +352,26 @@ FractureShard fractureShard(vec3 p, FractureSpec s) {
     float reliefMax = .7 * clamp(s.conchoidal, 0., .15) * sh.size;
     if (s.conchoidal > 0. && owner >= 0 && abs(sh.cell) < 2. * reliefMax + .5 * s.gap) {   // near its walls only
         int l = int(sh.level);
+        vec3 nl = nL[l];
         vec3 q = sh.pivot + (p - sh.move - sh.pivot) * sh.rot;
         vec3 y = fracture_lookup(q, s), rv = q - s.origin;
+        vec3 uy = (y - s.origin) * invR;
         float rl = length(rv);
-        float w = -1e9, amp = clamp(s.conchoidal, 0., .15) * sh.size;
-        for (int j = l * 27; j < l * 27 + 27; j++) {
-            if (j == owner) continue;
-            vec3 e = normalize(S[j] - sh.site);
-            vec3 o = fracture_lookup(.5 * (S[j] + sh.site), s) + .3 * sh.size * cross(e, vec3(.36, .48, .8));
-            float rho = min(distance(q, o) / sh.size, 1.);
-            w = max(w, fracture_plane(y, sh.site, S[j], s.origin, R, rl, cone)
-                       + amp * (.6 * rho * rho + .05 * rho * (1. - cos(22. * rho))));
+        float w = -1e9, amp = clamp(s.conchoidal, 0., .15) * sh.size, maxAdd = .7 * amp;
+        int m = 0;
+        for (int kk = -1; kk <= 1; kk++) for (int jj = -1; jj <= 1; jj++) for (int ii = -1; ii <= 1; ii++) {
+            if (m != owner) {
+                vec3 tmp;
+                vec3 sj = fracture_siteAt(nl + vec3(ii, jj, kk), sh.size, s.jitter, l, tmp);
+                float pl = fracture_plane_u(y, uy, sh.site, sj, s.origin, invR, rl, cone);
+                if (pl + maxAdd > w) {
+                    vec3 e = normalize(sj - sh.site);
+                    vec3 o = fracture_lookup(.5 * (sj + sh.site), s) + .3 * sh.size * cross(e, vec3(.36, .48, .8));
+                    float rho = min(distance(q, o) / sh.size, 1.);
+                    w = max(w, pl + amp * (.6 * rho * rho + .05 * rho * (1. - cos(22. * rho))));
+                }
+            }
+            m++;
         }
         sh.cell = max(w, bite);
     }

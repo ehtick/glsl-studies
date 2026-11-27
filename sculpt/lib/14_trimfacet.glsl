@@ -100,11 +100,15 @@ const float TRIMFACET_GOLDEN = 2.39996323;
 
 // Support function of the stand-in (hull of the two ellipsoids) and the Gaussian
 // radius of curvature of whichever ellipsoid is active in direction m.
-float trimFacet_support(vec3 m, TrimFacetSpec s, out float Rg) {
-    float e0 = length(s.radii0 * m), e1 = length(s.radii1 * m);
-    float H0 = dot(s.center0, m) + e0, H1 = dot(s.center1, m) + e1;
-    Rg = H0 >= H1 ? s.radii0.x * s.radii0.y * s.radii0.z / (e0 * e0) : s.radii1.x * s.radii1.y * s.radii1.z / (e1 * e1);
+float trimFacet_support_v(vec3 m, TrimFacetSpec s, float vol0, float vol1, out float Rg) {
+    vec3 r0m = s.radii0 * m, r1m = s.radii1 * m;
+    float e0_2 = dot(r0m, r0m), e1_2 = dot(r1m, r1m);
+    float H0 = dot(s.center0, m) + sqrt(e0_2), H1 = dot(s.center1, m) + sqrt(e1_2);
+    Rg = H0 >= H1 ? vol0 / e0_2 : vol1 / e1_2;
     return max(H0, H1);
+}
+float trimFacet_support(vec3 m, TrimFacetSpec s, out float Rg) {
+    return trimFacet_support_v(m, s, s.radii0.x * s.radii0.y * s.radii0.z, s.radii1.x * s.radii1.y * s.radii1.z, Rg);
 }
 
 // Polynomial smooth max of width k (k = 0: max). Removes material; |grad| <= 1.
@@ -119,46 +123,70 @@ TrimFacet trimFacet(float d, vec3 p, vec3 n, TrimFacetSpec s) {
     if (s.angle <= 0. || s.coverage <= 0.) return r;                    // no cuts
     float sigma = TRIMFACET_SPACING * s.angle;
     int N = int(clamp(4. * PI / (sigma * sigma), 2., float(TRIMFACET_MAX_DIRS)));
+    float invN = 2. / float(N), invCov = 1. / s.coverage;
+    float vol0 = s.radii0.x * s.radii0.y * s.radii0.z, vol1 = s.radii1.x * s.radii1.y * s.radii1.z;
     // Seeded global rotation of the direction set (orthonormal frame from two hashes).
     vec3 ra = normalize(hash33(vec3(s.seed, 1.3, 7.7)) - .5 + vec3(0, 0, 1e-3));
     vec3 rb = normalize(cross(ra, normalize(hash33(vec3(s.seed, 4.1, 2.9)) - .5 + vec3(1e-3, 0, 0))));
     mat3 R = mat3(rb, cross(ra, rb), ra);
 
-    float P1 = -1e9, P2 = -1e9, id1 = 0., ph1 = 0., gr1 = 0.;
+    float P1 = -1e9, P2 = -1e9, id1 = 0.;
     vec3 m1 = n, m2 = n;
+    vec3 winM = n, winDir = vec3(1, 0, 0), winH = vec3(0);
+    float winHz = 0.;
+    bool winHasDir = false;
     for (int i = 0; i < TRIMFACET_MAX_DIRS; i++) {
         if (i >= N) break;
-        vec3 h = hash33(vec3(float(i), s.seed, 3.3));
+        float fi = float(i);
+        vec3 h = hash33(vec3(fi, s.seed, 3.3));
         if (h.x >= s.coverage) continue;
         // Fibonacci direction i, jittered in its tangent plane.
-        float z = 1. - 2. * (float(i) + .5) / float(N), rr = sqrt(max(0., 1. - z * z)), ph = TRIMFACET_GOLDEN * float(i);
+        float z = 1. - (fi + .5) * invN, rr = sqrt(max(0., 1. - z * z)), ph = TRIMFACET_GOLDEN * fi;
         vec3 m = R * vec3(rr * cos(ph), rr * sin(ph), z);
         vec3 t1 = normalize(cross(m, abs(m.y) < .9 ? vec3(0, 1, 0) : vec3(1, 0, 0))), t2 = cross(m, t1);
         float ja = TAU * h.y, jr = TRIMFACET_JITTER * sigma * sqrt(h.z);
         m = normalize(m + jr * (cos(ja) * t1 + sin(ja) * t2));
-        float alpha = s.angle * (.8 + .2 * h.x / s.coverage);
-        // Stroke direction: any unit tangent of m, rotated by a per-cut angle.
-        t1 = normalize(cross(m, abs(m.y) < .9 ? vec3(0, 1, 0) : vec3(1, 0, 0))); t2 = cross(m, t1);
-        float hz = hash13(vec3(float(i), s.seed, 7.1)), th = TAU * hz;
-        vec3 dir = cos(th) * t1 + sin(th) * t2;
-        // Rasp phase: fine full-width grooves with per-cut pitch and a slow wobble.
-        float ph0 = 0., groove = 0.;
-        if (s.rasp > 0. && h.z < .6) {
-            float pitch = s.raspPitch * (.75 + .5 * h.z);
-            ph0 = fract((dot(p, cross(m, dir)) + .35 * pitch * sin(TAU * dot(p, dir) / (9. * pitch))) / pitch + h.y * 9.);
-            groove = 1. - abs(2. * ph0 - 1.);
-        }
+        float alpha = s.angle * (.8 + .2 * h.x * invCov);
+        float omca = 1. - cos(alpha);
+        float hz = hash13(vec3(fi, s.seed, 7.1));
         bool stroke = fract(hz * 13.7) < s.stretch;
-        for (int j = 0; j < 2; j++) {
-            if (j == 1 && !stroke) break;
-            vec3 mj = stroke ? normalize(m + (2. * float(j) - 1.) * TRIMFACET_DAB * alpha * dir) : m;
-            float Rg, Hj = trimFacet_support(mj, s, Rg);
-            float P = dot(p, mj) - Hj + Rg * (1. - cos(alpha));          // support plane, sunk
-            if (P > P1) { P2 = P1; m2 = m1; P1 = P; m1 = mj; id1 = fract(h.y * 7.3 + float(j) * .37); ph1 = ph0; gr1 = groove; }
-            else if (P > P2) { P2 = P; m2 = mj; }
+        if (!stroke) {
+            float Rg, Hj = trimFacet_support_v(m, s, vol0, vol1, Rg);
+            float P = dot(p, m) - Hj + Rg * omca;
+            if (P > P1) {
+                P2 = P1; m2 = m1; P1 = P; m1 = m;
+                id1 = fract(h.y * 7.3); winM = m; winH = h; winHz = hz; winHasDir = false;
+            } else if (P > P2) { P2 = P; m2 = m; }
+        } else {
+            t1 = normalize(cross(m, abs(m.y) < .9 ? vec3(0, 1, 0) : vec3(1, 0, 0))); t2 = cross(m, t1);
+            float th = TAU * hz;
+            vec3 dir = cos(th) * t1 + sin(th) * t2;
+            vec3 stepD = (TRIMFACET_DAB * alpha) * dir;
+            for (int j = 0; j < 2; j++) {
+                vec3 mj = normalize(j == 0 ? m - stepD : m + stepD);
+                float Rg, Hj = trimFacet_support_v(mj, s, vol0, vol1, Rg);
+                float P = dot(p, mj) - Hj + Rg * omca;
+                if (P > P1) {
+                    P2 = P1; m2 = m1; P1 = P; m1 = mj;
+                    id1 = fract(h.y * 7.3 + float(j) * .37); winM = m; winDir = dir; winH = h; winHasDir = true;
+                } else if (P > P2) { P2 = P; m2 = mj; }
+            }
         }
     }
     if (P1 < -1e8) return r;
+
+    // Rasp phase: computed once for the winning facet only.
+    float ph1 = 0., gr1 = 0.;
+    if (s.rasp > 0. && winH.z < .6) {
+        if (!winHasDir) {
+            vec3 t1 = normalize(cross(winM, abs(winM.y) < .9 ? vec3(0, 1, 0) : vec3(1, 0, 0))), t2 = cross(winM, t1);
+            float th = TAU * winHz;
+            winDir = cos(th) * t1 + sin(th) * t2;
+        }
+        float pitch = s.raspPitch * (.75 + .5 * winH.z);
+        ph1 = fract((dot(p, cross(winM, winDir)) + .35 * pitch * sin(TAU * dot(p, winDir) / (9. * pitch))) / pitch + winH.y * 9.);
+        gr1 = 1. - abs(2. * ph1 - 1.);
+    }
 
     // Ridge bevel between the two highest cuts, then the rim against the original.
     float cutv = P2 > -1e8 ? trimFacet_smax(P1, P2, s.burr) : P1;

@@ -270,13 +270,16 @@ vec2 waxRunoffRimTop(vec3 p, WaxRunoffState st, WaxRunoffSpec s) {
         // y ← y − o·(y − yN)·g, gradient (1 − o·g)·∇y + o·(y − yN)·∇g. |∇g| is bounded over a
         // neighbourhood (max slope .858/w spread with a wide envelope), not just at p: a pure point
         // estimate is 0 at the channel centre and the march overshot into a narrow channel.
-        float e1 = exp(-lat * lat / (wC * wC)), e2 = exp(-lat * lat / (wS * wS));
-        float g = .7 * e1 + .3 * e2;
-        float gp = .7 * max(2. * lat / (wC * wC) * e1, .858 / wC * exp(-lat * lat / (4. * wC * wC)))
-                 + .3 * max(2. * lat / (wS * wS) * e2, .858 / wS * exp(-lat * lat / (4. * wS * wS)));
-        float dy = max(y - st.yN, 0.);
-        G = (1. - o * g) * G + o * dy * gp;
-        y -= o * dy * g;
+        if (lat < 4.5 * wS) {
+            float l2 = lat * lat, iwC = 1. / wC, iwS = 1. / wS;
+            float e1 = exp(-l2 * (iwC * iwC)), e2 = exp(-l2 * (iwS * iwS));
+            float g = .7 * e1 + .3 * e2;
+            float gp = .7 * max(2. * lat * (iwC * iwC) * e1, .858 * iwC * sqrt(sqrt(e1)))
+                     + .3 * max(2. * lat * (iwS * iwS) * e2, .858 * iwS * sqrt(sqrt(e2)));
+            float dy = max(y - st.yN, 0.);
+            G = (1. - o * g) * G + o * dy * gp;
+            y -= o * dy * g;
+        }
     }
     return vec2(y, G);
 }
@@ -353,10 +356,13 @@ float waxRunoffPassHeight(float y, float j, WaxRunoffPass q, WaxRunoffSpec s, fl
     return q.on * waxRunoffAH(u, j, s, R).y;
 }
 
-float waxRunoffMeander(float y, float k, WaxRunoffState st, WaxRunoffSpec s) {
-    float ph = TAU * waxRunoffHash(k, 0., s.seed, 6.), f = 4.2 / st.H;
+float waxRunoffMeanderPh(float y, float ph, WaxRunoffState st, WaxRunoffSpec s) {
+    float f = 4.2 / st.H;
     float m = sin(y * f + ph) + .5 * sin(y * 2.3 * f + 2. * ph);
     return s.meander * st.R * m * sat((st.yN - y) / (.3 * st.R));
+}
+float waxRunoffMeander(float y, float k, WaxRunoffState st, WaxRunoffSpec s) {
+    return waxRunoffMeanderPh(y, TAU * waxRunoffHash(k, 0., s.seed, 6.), st, s);
 }
 
 struct WaxRunoffFlowHit { float d, id, s, bead, h, age; vec3 flow; };
@@ -381,7 +387,8 @@ WaxRunoffFlowHit waxRunoffFlows(vec3 p, WaxRunoffState st, WaxRunoffSpec s) {
         float bd = sdBox(q - .5 * (bmin + bmax), .5 * (bmax - bmin));
         // box bound (lower bound of every flow of this spout); kept loose enough that AO samples
         // (≤ .33R off the surface) see exact distances, otherwise AO darkens in box-shaped strips
-        if (bd > .4 * R) { o.d = min(o.d, bd); continue; }
+        if (bd > .4 * R || bd >= o.d) { o.d = min(o.d, bd); continue; }
+        float mPh = TAU * waxRunoffHash(fk, 0., s.seed, 6.);
         // drip head: the liquid sheet (see waxRunoff) leaves the lowered lip here; the flow's first
         // sphere sits in the lip corner with the cap of the track start, so there is no ball on the rim
         vec2 tC = waxRunoffCap(waxRunoffAH(0., 0., s, R) * oo);
@@ -411,12 +418,12 @@ WaxRunoffFlowHit waxRunoffFlows(vec3 p, WaxRunoffState st, WaxRunoffSpec s) {
                         float u = sat((ps.yStart - y) / max(ps.yStart - ps.yEnd, 1e-5));
                         vec2 ah = waxRunoffAH(u, fj, s, R) * ps.on;
                         vec2 cp = waxRunoffCap(ah);
-                        float z = waxRunoffMeander(y, fk, st, s) + side * ah.x * sat((yTop - y) / (.4 * R));
+                        float z = waxRunoffMeanderPh(y, mPh, st, s) + side * ah.x * sat((yTop - y) / (.4 * R));
                         float off = .85 * (w0 * waxRunoffPassHeight(y, 0., prev0, s, R) + w1 * waxRunoffPassHeight(y, 1., prev1, s, R));
                         pt = vec3(sqrt(max(R * R - z * z, 0.)) - cp.y + off, y, z);
                         rr = cp.x;
                     } else {
-                        float z = waxRunoffMeander(yEc, fk, st, s) + side * s.width * R;
+                        float z = waxRunoffMeanderPh(yEc, mPh, st, s) + side * s.width * R;
                         float off = .85 * (w0 * waxRunoffPassHeight(yEc, 0., prev0, s, R) + w1 * waxRunoffPassHeight(yEc, 1., prev1, s, R));
                         pt = vec3(sqrt(max(R * R - z * z, 0.)) - (ps.rhoE - ps.hE) + off, yEc, z);
                         rr = ps.rhoE;
