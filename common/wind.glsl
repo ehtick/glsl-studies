@@ -11,7 +11,7 @@ float windSpringHarmonic(float phase, float n) {
 }
 
 // Returns dimensionless bend, axial roll (radians) and dimensionless edge flex.
-vec3 windSample(float seconds, float period, float intensity) {
+vec3 windResponse(float seconds, float period, float intensity, float flutterPhase) {
     float strength = clamp(intensity, 0., 1.);
     if (strength == 0. || period <= 0.) return vec3(0.);
     float phase = 6.28318530718 * (mod(seconds, period) / period);
@@ -25,8 +25,40 @@ vec3 windSample(float seconds, float period, float intensity) {
     float load = strength * gust;
     float flutter = smoothstep(.18, .76, load);
     return vec3(strength * bend,
-                    .16 * load + .43 * flutter * sin(8.*phase - .55),
-                    flutter * sin(8.*phase - 1.18));
+                    .16 * load + .43 * flutter * sin(8.*phase + flutterPhase - .55),
+                    flutter * sin(8.*phase + flutterPhase - 1.18));
+}
+
+vec3 windSample(float seconds, float period, float intensity) {
+    return windResponse(seconds, period, intensity, 0.);
+}
+
+// Deterministic [0,1) variate. Keep the same persistent ID through reordering/LOD.
+float windTrait(highp uint id, highp uint stream) {
+    highp uint x = id * 747796405u + stream * 2891336453u + 1u;
+    x ^= x >> 16u;
+    x *= 2246822519u;
+    x ^= x >> 13u;
+    x *= 3266489917u;
+    x ^= x >> 16u;
+    return float(x >> 8u) / 16777216.;
+}
+
+// waveVector points downwind, in gust cycles per world unit. Its reciprocal
+// magnitude is the distance between fronts. Use the same field for all leaves.
+// One period contains one main gust. The envelope repeats after three gusts.
+vec3 windInstanceSample(float seconds, float period, float intensity,
+                        vec3 restAnchorWorld, vec3 waveVector, highp uint persistentID) {
+    if (period <= 0. || intensity <= 0.) return vec3(0.);
+    float cycles = mod(seconds, 3. * period) / period - dot(restAnchorWorld, waveVector);
+    float envelope = .84 + .16*cos(2.09439510239 * cycles);
+    float lag = .035 * (windTrait(persistentID, 0u) - .5);
+    float flutterPhase = 6.28318530718 * windTrait(persistentID, 1u);
+    vec3 response = windResponse((cycles-lag)*period, period,
+                                 clamp(intensity, 0., 1.) * envelope, flutterPhase);
+    response.x *= mix(.82, 1.18, windTrait(persistentID, 2u));
+    response.yz *= mix(.75, 1.25, windTrait(persistentID, 3u));
+    return response;
 }
 
 // axis points from the attachment to the free end. direction selects the
