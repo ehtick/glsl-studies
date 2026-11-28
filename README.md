@@ -1,6 +1,6 @@
 # GLSL Studies
 
-137 procedural 3D studies for GLSL ES 3.00 and WebGL2.
+157 procedural graphics studies for GLSL ES 3.00 and WebGL2.
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -10,7 +10,7 @@
 | [Fibres](#fibre-rendering-and-relighting-studies) | 10 | Standalone fragment shaders |
 | [Leaves](#leaf-studies) | 10 | Standalone fragment shaders |
 | [Terrain](#procedural-terrain-studies) | 30 | Standalone fragment shaders |
-| [Volumes](#volume-studies) | 20 | Scene modules for single scattering, emission and second-order transport |
+| [Volumes](#volume-studies) | 40 | Participating media, transient transport and angular optics |
 | [Interfaces](#interface-studies) | 10 | Scene modules with camera and caustic passes |
 
 ## Running a study
@@ -344,6 +344,40 @@ Thirty standalone WebGL2 fragment shaders across three series. See the [terrain 
   <tr>
     <td><a href="volumes/lib/19_shock_cells.glsl"><img src="previews/volumes/19_shock_cells.jpg" alt="Shock cells render" width="300"><br>Shock cells</a></td>
     <td><a href="volumes/lib/20_second_scatter_cloud.glsl"><img src="previews/volumes/20_second_scatter_cloud.jpg" alt="Second scatter cloud render" width="300"><br>Second scatter cloud</a></td>
+    <td><a href="volumes/lib/21_dust_sheet_echo.glsl"><img src="previews/volumes/21_dust_sheet_echo.jpg" alt="Dust sheet echo render" width="300"><br>Dust sheet echo</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/22_two_deck_lidar.glsl"><img src="previews/volumes/22_two_deck_lidar.jpg" alt="Two deck lidar render" width="300"><br>Two deck lidar</a></td>
+    <td><a href="volumes/lib/23_range_gated_fog.glsl"><img src="previews/volumes/23_range_gated_fog.jpg" alt="Range gated fog render" width="300"><br>Range gated fog</a></td>
+    <td><a href="volumes/lib/24_pulsating_dust_cavity.glsl"><img src="previews/volumes/24_pulsating_dust_cavity.jpg" alt="Pulsating dust cavity render" width="300"><br>Pulsating dust cavity</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/25_fluorescent_dye.glsl"><img src="previews/volumes/25_fluorescent_dye.jpg" alt="Fluorescent dye render" width="300"><br>Fluorescent dye</a></td>
+    <td><a href="volumes/lib/26_bioluminescent_wake.glsl"><img src="previews/volumes/26_bioluminescent_wake.jpg" alt="Bioluminescent wake render" width="300"><br>Bioluminescent wake</a></td>
+    <td><a href="volumes/lib/27_diver_colour_chart.glsl"><img src="previews/volumes/27_diver_colour_chart.jpg" alt="Diver colour chart render" width="300"><br>Diver colour chart</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/28_off_axis_strobe.glsl"><img src="previews/volumes/28_off_axis_strobe.jpg" alt="Off axis strobe render" width="300"><br>Off axis strobe</a></td>
+    <td><a href="volumes/lib/29_cirrus_ice_halo.glsl"><img src="previews/volumes/29_cirrus_ice_halo.jpg" alt="Cirrus ice halo render" width="300"><br>Cirrus ice halo</a></td>
+    <td><a href="volumes/lib/30_plate_crystal_sundogs.glsl"><img src="previews/volumes/30_plate_crystal_sundogs.jpg" alt="Plate crystal sundogs render" width="300"><br>Plate crystal sundogs</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/31_ice_plate_light_pillar.glsl"><img src="previews/volumes/31_ice_plate_light_pillar.jpg" alt="Ice plate light pillar render" width="300"><br>Ice plate light pillar</a></td>
+    <td><a href="volumes/lib/32_lunar_corona.glsl"><img src="previews/volumes/32_lunar_corona.jpg" alt="Lunar corona render" width="300"><br>Lunar corona</a></td>
+    <td><a href="volumes/lib/33_aircraft_glory.glsl"><img src="previews/volumes/33_aircraft_glory.jpg" alt="Aircraft glory render" width="300"><br>Aircraft glory</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/34_fogbow_to_rainbow.glsl"><img src="previews/volumes/34_fogbow_to_rainbow.jpg" alt="Fogbow to rainbow render" width="300"><br>Fogbow to rainbow</a></td>
+    <td><a href="volumes/lib/35_polarized_skylight.glsl"><img src="previews/volumes/35_polarized_skylight.jpg" alt="Polarized skylight render" width="300"><br>Polarized skylight</a></td>
+    <td><a href="volumes/lib/36_milk_pencil_beam.glsl"><img src="previews/volumes/36_milk_pencil_beam.jpg" alt="Milk pencil beam render" width="300"><br>Milk pencil beam</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/37_marble_relief.glsl"><img src="previews/volumes/37_marble_relief.jpg" alt="Marble relief render" width="300"><br>Marble relief</a></td>
+    <td><a href="volumes/lib/38_nebula_pair.glsl"><img src="previews/volumes/38_nebula_pair.jpg" alt="Nebula pair render" width="300"><br>Nebula pair</a></td>
+    <td><a href="volumes/lib/39_zodiacal_dust_disk.glsl"><img src="previews/volumes/39_zodiacal_dust_disk.jpg" alt="Zodiacal dust disk render" width="300"><br>Zodiacal dust disk</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/40_night_limb_airglow.glsl"><img src="previews/volumes/40_night_limb_airglow.jpg" alt="Night limb airglow render" width="300"><br>Night limb airglow</a></td>
   </tr>
 </table>
 

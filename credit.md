@@ -209,3 +209,5 @@ The moving ginkgo droplet reuses the profile and Fresnel functions from this rep
 The procedural scenes, boundary queries, density fields, lighting setups and GPU programs were written for this collection. The transport equations follow Pharr, Jakob and Humphreys. The two-pass caustic estimator draws on Henrik Wann Jensen’s photon-density estimation work. The wetting profile uses the linearized wall-meniscus model described by John W. M. Bush. Scene previews were rendered from the GLSL. [Volume research](volumes/README.md) · [Interface research](interfaces/README.md)
 
 Studies 11–20 extend the volume collection with RGB extinction, emission and a bounded second scattering integral. The shared glass renderer follows the first reflected branch at each split using the same dielectric transport references.
+
+Volume experiments 21–40 use newly written scenes and rendered previews. The water-droplet phase tables were generated with Scott Prahl’s miepython 3.0.2. The milk study implements the dipole approximation of Jensen, Marschner, Levoy and Hanrahan. [Methods, parameters and observational credits](volumes/README.md#models-source-data-and-checks)
