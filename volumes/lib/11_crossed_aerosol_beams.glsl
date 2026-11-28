@@ -7,6 +7,9 @@ vec3 domainExtent() {
 }
 Medium optics(vec3 p) {
     float n = .35 + .25 * billow(3. * p + vec3(0, .12 * uTime, 0));
+    float ribbon =
+        gaussianProfile((p.y + .12 + .31 * sin(3.2 * p.x + 1.7 * p.z + .28 * uTime)) / .15);
+    n = .30 * n + ribbon * (.4 + 1.1 * billow(5. * p));
     return Medium(vec3(n), vec3(.95, .94, .91) * n, vec3(0), .27);
 }
 Lamp sourceAt(vec3 p, int j) {

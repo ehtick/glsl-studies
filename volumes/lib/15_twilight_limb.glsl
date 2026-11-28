@@ -3,7 +3,7 @@
 const vec3 planetCenter = vec3(0., -3.46, 0.);
 const float planetRadius = 3.26;
 const int sourceCount = 1;
-const vec3 skyLow = vec3(.018, .022, .034), skyHigh = vec3(.035, .049, .072),
+const vec3 skyLow = vec3(.0012, .0021, .006), skyHigh = vec3(.003, .006, .014),
            floorTint = vec3(.14, .13, .12);
 vec3 domainExtent() {
     return vec3(1.93, 1.37, 1.42);

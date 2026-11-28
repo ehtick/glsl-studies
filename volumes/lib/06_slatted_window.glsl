@@ -3,7 +3,8 @@ const float anisotropy = 0.21;
 const vec3 albedo = vec3(0.91, 0.87, 0.79), ambient = vec3(0.026, 0.03, 0.044);
 const vec3 skyLow = vec3(0.01248, 0.0144, 0.02112), skyHigh = vec3(0.0208, 0.024, 0.0352);
 float density(vec3 p) {
-    return .28 + .26 * billow(p * 2.1);
+    return .11 + .50 * billow(p * 2.1) +
+           .33 * gaussianProfile((p.y + .32 + .25 * sin(2. * p.z + .24 * uTime)) / .16);
 }
 Lamp lighting(vec3 p) {
     vec3 l = normalize(vec3(-.72, 1., -.30));

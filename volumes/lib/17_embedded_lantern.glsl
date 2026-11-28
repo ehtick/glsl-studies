@@ -7,9 +7,12 @@ vec3 domainExtent() {
 }
 Medium optics(vec3 p) {
     float r = length((p - vec3(0, .03, 0)) / vec3(1.03, .86, .82));
+    float polar = atan(p.z, p.x + .00001);
+    float rib = .5 + .5 * cos(12. * polar + .22 * sin(4. * p.y));
+    r += .037 * rib;
     float wall = smoothstep(.61, .73, r) * (1. - smoothstep(.90, 1.04, r));
     float fibres = billow(p * 8. + vec3(.1 * uTime, 0, 0));
-    float n = wall * (.85 + 4.3 * fibres * fibres);
+    float n = wall * (.38 + 4.3 * fibres * fibres + 2.4 * pow(rib, 6.));
     return Medium(vec3(.90, 1.32, 1.9) * n, vec3(.82, .87, .88) * n, vec3(0), .32);
 }
 Lamp sourceAt(vec3 p, int j) {

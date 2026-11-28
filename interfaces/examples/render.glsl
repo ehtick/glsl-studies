@@ -7,16 +7,17 @@ vec3 studio(vec3 o, vec3 d) {
     if (d.y >= -.0001)
         return chartSky(d);
     vec3 p = o - d * (o.y / d.y);
-    vec2 tile = floor(p.xz * 2.2);
-    float check = mix(mod(tile.x + tile.y, 2.), .5, smoothstep(4., 12., length(p.xz)));
-    vec3 stone = mix(vec3(.30, .28, .26), vec3(.44, .42, .39), check);
-    if (dispersive)
-        stone = mix(vec3(.12, .13, .14), vec3(.20, .21, .22), check);
+    vec2 cell = abs(fract(p.xz * 1.1 + .5) - .5);
+    float rule = 1. - smoothstep(.009, .025, min(cell.x, cell.y));
+    float range = 1. - smoothstep(1.7, 4.1, length(p.xz));
+    float sweep = exp(-.28 * dot(p.xz - vec2(-1., -.9), p.xz - vec2(-1., -.9)));
+    vec3 stone = mix(vec3(.027, .049, .070), vec3(.16, .24, .27), sweep);
+    stone += vec3(.15, .14, .105) * range * rule;
     float t;
     int other;
     vec3 n;
     bool shade = crossing(p + vec3(0, .001, 0), sunDirection(), 0, t, other, n);
-    vec3 illum = vec3(.29, .35, .42) + (shade ? 0. : 1.) * vec3(1.22, 1.10, .91);
+    vec3 illum = vec3(.23, .31, .40) + (shade ? 0. : 1.) * vec3(1.22, 1.10, .91);
     vec2 uv = p.xz / 5.6 + .5;
     if (uHasReceiver && all(greaterThan(uv, vec2(0))) && all(lessThan(uv, vec2(1))))
         illum += vec3(1.22, 1.10, .91) * texture(uReceiver, uv).rgb;
@@ -91,10 +92,10 @@ vec3 cameraPath(vec3 o, vec3 d, int band, out int count) {
     return radiance;
 }
 void main() {
-    vec3 eye = vec3(1.82, 1.92, 3.30), f = normalize(vec3(0., .87, 0.) - eye);
+    vec3 eye = vec3(1.82, cameraSetup.z, 3.30), f = normalize(vec3(0., cameraSetup.x, 0.) - eye);
     vec3 right = normalize(cross(f, vec3(0, 1, 0)));
     vec2 uv = (2. * gl_FragCoord.xy - uResolution) / uResolution.y;
-    vec3 d = normalize(uv.x * right + uv.y * cross(right, f) + 3.12 * f);
+    vec3 d = normalize(uv.x * right + uv.y * cross(right, f) + cameraSetup.y * f);
     int count;
     vec3 L = cameraPath(eye, d, 1, count);
     if (dispersive) {

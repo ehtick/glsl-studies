@@ -12,7 +12,8 @@ Medium optics(vec3 p) {
     float radius = .11 + .045 * x + .075 * (.5 + .5 * cos(phase)) * exp(-.40 * max(x, 0.));
     float r = length(p.yz - vec2(.05 + .018 * x * x, 0.));
     float core = gaussianProfile(r / max(.03, radius)) * support;
-    float diamonds = pow(max(0., cos(phase + 8. * r)), 3.) * exp(-.8 * max(x, 0.));
+    float coneRadius = .023 + .145 * abs(fract(phase / 6.2831853) - .5) * 2.;
+    float diamonds = gaussianProfile((r - coneRadius) / .033) * exp(-.8 * max(x, 0.));
     vec3 emit = core * (vec3(.18, .52, 2.6) + diamonds * vec3(7., 3.3, 1.8));
     return Medium(vec3(.4 * core), vec3(0), emit, 0.);
 }

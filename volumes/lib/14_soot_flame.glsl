@@ -13,6 +13,8 @@ Medium optics(vec3 p) {
     float plume = smoothstep(-.35, .36, 1. - length(q) / width + 1.7 * (noise - .5));
     float flame = plume * (1. - smoothstep(.28, 1.44, h + .42 * (.5 - noise)));
     float soot = plume * smoothstep(.45, 1.15, h) * (1. - smoothstep(1.55, 2., h));
+    float edge = gaussianProfile((length(q) / width - .72 - .36 * (noise - .5)) / .24);
+    flame *= .32 + 1.40 * edge;
     vec3 fire = mix(vec3(6.8, 2.7, .42), vec3(3., .43, .055), smoothstep(.10, .93, h));
     return Medium(vec3(3. * soot + .72 * flame), vec3(.82 * soot),
                   fire * flame * (.4 + 1.6 * noise), .34);

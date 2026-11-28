@@ -1,15 +1,32 @@
 // Series II. Each scene supplies coefficients per scene unit. Emission is
 // radiance per unit length; it can remain nonzero in a transparent medium.
 out vec4 fragColor;
+#ifdef RAYLEIGH_PHASE
+// Bound the atmosphere about the planet rather than the studio origin.
+vec2 mediumSpan(vec3 o, vec3 d) {
+    vec3 q = o - planetCenter;
+    float b = dot(q, d), radius = planetRadius + 1.15;
+    float h = b * b - dot(q, q) + radius * radius;
+    if (h <= 0.)
+        return vec2(1., 0.);
+    return -b + vec2(-1., 1.) * sqrt(h);
+}
+float mediumEnvelope(vec3 p) {
+    return 1. - smoothstep(.90, 1.15, length(p - planetCenter) - planetRadius);
+}
+#else
+#define mediumSpan volumeSpan
+#define mediumEnvelope envelope
+#endif
 vec3 shadowTo(vec3 p, Lamp lamp, int samples) {
-    float end = min(lamp.reach, volumeSpan(p, lamp.dir).y);
+    float end = min(lamp.reach, mediumSpan(p, lamp.dir).y);
     if (end <= 0.)
         return vec3(1.);
     float ds = end / float(samples);
     vec3 tau = vec3(0.);
     for (int j = 0; j < samples; j++) {
         vec3 q = p + lamp.dir * ((float(j) + .5) * ds);
-        tau += optics(q).extinction * envelope(q) * ds;
+        tau += optics(q).extinction * mediumEnvelope(q) * ds;
     }
     return exp(-tau);
 }
@@ -28,20 +45,29 @@ vec3 incident(vec3 p, vec3 viewRay, Medium m, int samples) {
     return L;
 }
 #ifdef SECOND_ORDER
-// Six equal-solid-angle-weight directions approximate the spherical integral.
+// Fourteen weighted axis and diagonal directions approximate the spherical integral.
 // At each direction integrate the once-scattered light arriving from the cloud.
 vec3 secondOrder(vec3 p, vec3 viewRay, float g) {
     vec3 total = vec3(0.);
-    for (int axis = 0; axis < 6; axis++) {
+    for (int axis = 0; axis < 14; axis++) {
         vec3 w = vec3(0.);
-        w[axis / 2] = (axis % 2 == 0) ? 1. : -1.;
+        float angularWeight;
+        if (axis < 6) {
+            w[axis / 2] = (axis % 2 == 0) ? 1. : -1.;
+            angularWeight = 1. / 15.;
+        } else {
+            int corner = axis - 6;
+            w = normalize(vec3((corner & 1) == 0 ? -1. : 1., (corner & 2) == 0 ? -1. : 1.,
+                               (corner & 4) == 0 ? -1. : 1.));
+            angularWeight = .075;
+        }
         int steps = uReference != 0 ? 9 : 4;
-        float ds = max(0., volumeSpan(p, w).y) / float(steps);
+        float ds = max(0., mediumSpan(p, w).y) / float(steps);
         vec3 T = vec3(1.), incoming = vec3(0.);
         for (int k = 0; k < steps; k++) {
             vec3 q = p + w * ((float(k) + .5) * ds);
             Medium m = optics(q);
-            float e = envelope(q);
+            float e = mediumEnvelope(q);
             if (e * m.extinction.x <= .0001)
                 continue;
             vec3 t = m.extinction * e;
@@ -49,7 +75,7 @@ vec3 secondOrder(vec3 p, vec3 viewRay, float g) {
                         incident(q, w, m, uReference != 0 ? 8 : 4);
             T *= exp(-t * ds);
         }
-        total += incoming * (12.5663706 / 6.) * phaseHG(dot(viewRay, w), g);
+        total += incoming * (12.5663706 * angularWeight) * phaseHG(dot(viewRay, w), g);
     }
     return total;
 }
@@ -59,17 +85,17 @@ void main() {
     vec3 eye = vec3(.18, .22, 3.95), f = normalize(vec3(0., -.04, 0.) - eye);
     vec3 right = normalize(cross(f, vec3(0, 1, 0)));
     vec3 rd = normalize(2.55 * f + uv.x * right + uv.y * cross(right, f));
-    vec2 span = volumeSpan(eye, rd);
+    vec2 span = mediumSpan(eye, rd);
     float floorT = rd.y < -.0001 ? (-1. - eye.y) / rd.y : 1.e4;
-#ifdef RAYLEIGH_PHASE
-    floorT = 1.e4; // The atmospheric study has a spherical receiver.
+#if defined(RAYLEIGH_PHASE) || defined(OPEN_SKY)
+    floorT = 1.e4;
 #endif
     vec3 sky = mix(skyLow, skyHigh, smoothstep(-.18, .52, rd.y)), background = sky;
     if (floorT < 12.) {
         vec3 q = eye + rd * floorT, irradiance = vec3(.13);
         for (int j = 0; j < sourceCount; j++) {
             Lamp lamp = sourceAt(q, j);
-            vec2 path = volumeSpan(q, lamp.dir);
+            vec2 path = mediumSpan(q, lamp.dir);
             float entry = max(0., path.x);
             vec3 trans = vec3(1.);
             if (path.y > entry && entry < lamp.reach)
@@ -103,7 +129,7 @@ void main() {
         for (int i = 0; i < count; i++) {
             vec3 p = eye + rd * (lo + (float(i) + .5) * ds);
             Medium m = optics(p);
-            float e = envelope(p);
+            float e = mediumEnvelope(p);
             vec3 sigma = m.extinction * e;
             vec3 weight = T * segmentWeight(sigma, ds) * e;
             glow += weight * m.emission;

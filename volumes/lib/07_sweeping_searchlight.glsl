@@ -9,7 +9,8 @@ Lamp lighting(vec3 p) {
     vec3 lamp = vec3(-1.25, .79, .15), v = lamp - p;
     float r = max(length(v), .001);
     vec3 aim = normalize(vec3(1., -.40 + .20 * sin(uTime * .7), -.13));
-    float cone = smoothstep(.968, .989, dot(-v / r, aim));
+    float alignment = dot(-v / r, aim);
+    float cone = .24 * smoothstep(.945, .976, alignment) + .76 * smoothstep(.983, .997, alignment);
     return Lamp(v / r, r, vec3(45., 51., 61.) * cone / (.22 + r * r));
 }
 

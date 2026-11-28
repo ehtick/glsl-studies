@@ -1,17 +1,17 @@
 # Glass and liquid interfaces
 
-These ten specimens use the same camera and receiver so that the refractive boundary itself is visible in the comparison. The checker under the specimen shows image displacement. Studio strips reveal surface orientation. The separate light pass measures where refracted packets land on the table.
+The ten specimens share a receiver with ruled lines that show refractive displacement. Each specimen sets its camera height, target and focal length. Two studio softboxes reveal changes in surface orientation. The separate light pass measures where refracted packets land on the table.
 
 | Specimen | What to inspect |
 | --- | --- |
 | Half-filled tumbler | Above the waterline a side ray crosses glass and air. Below it the inner wall meets water. The water surface rises toward the inner wall. |
 | Oil over water | The amber upper layer adds an oil–water transition. Its selective absorption increases with path length. |
-| Entrained bubbles | Three closed air pockets reverse the index transition inside the water. Grazing rays can undergo total internal reflection. |
+| Entrained bubbles | Five closed air pockets reverse the index transition inside the water. Grazing rays can undergo total internal reflection. |
 | Fluted crystal | Fourteen flutes vary the outer normal around a smooth inner wall and spread the transmitted flux across the receiver. |
 | Submerged lens | Two intersecting spherical surfaces form a biconvex inclusion with a higher index than its surrounding water. |
 | Inverted air bell | A submerged glass dome encloses trapped air above an internal waterline. A ray can meet both glass walls and the air pocket. |
 | Dye cuvette | Flat parallel walls isolate path-length-dependent absorption. The narrow side of the rectangular cell transmits a different colour from the broad face at oblique incidence. |
-| Ripple dish | A damped travelling ripple changes the free-surface normals while the wall stays fixed. Update both passes when changing time. |
+| Ripple dish | A pair of interfering damped ripples changes the free-surface normals while the wall stays fixed. Update both passes when changing time. |
 | Pendant drop | A water neck joins a suspended bulb beneath a hollow tube. Its curved underside concentrates the table irradiance. |
 | Dispersive prism | Three representative visible-band indices trace separate refractions and light footprints through a triangular prism. |
 
@@ -45,6 +45,6 @@ The meniscus uses exponential decay with distance from the wall, a form motivate
 
 Use the half-filled tumbler, then substitute [tumbler.glsl](checks/tumbler.glsl) for the camera entry point. Draw 64 × 32 pixels into an unblended RGBA8 framebuffer. White means pass. RGBA respectively test normal-incidence Fresnel, the critical-angle transition, ordered media across the top and both side walls, and intersection heights. All 2,048 samples passed on Chrome WebGL2, Apple M4 / ANGLE Metal.
 
-All ten receiver maps produced finite, nonnegative flux and focused some light above the unobstructed direct-light density. At the gallery settings, the tumbler peaked at 7.35 times that density; across the ten specimens the range was 1.67–40.91. These are rendered estimates, not photometric measurements.
+All ten receiver maps produced finite, nonnegative flux and focused some light above the unobstructed direct-light density. At the gallery settings, the tumbler peaked at 7.33 times that density; across the ten specimens the range was 1.88–40.92. These are rendered estimates, not photometric measurements.
 
 For the [reflected-path check](checks/reflection.glsl), assemble the complete tumbler camera shader, rename its entry point to `cameraMain`, and append the check. Disable the receiver and draw 64 × 32 pixels. Red and green verify a reflected branch reaching the table or escaping into the sky. Blue checks a vertical underwater ray against absorption over the known depth and the normal-incidence Fresnel split at the free surface. All 2,048 pixels passed.

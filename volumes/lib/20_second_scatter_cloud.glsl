@@ -9,6 +9,8 @@ vec3 domainExtent() {
 Medium optics(vec3 p) {
     float a = length((p - vec3(-.37, -.03, .04)) / vec3(.83, .53, .62));
     float b = length((p - vec3(.38, .15, -.08)) / vec3(.68, .69, .60));
+    float anvil = length((p - vec3(.69, .41, -.09)) / vec3(.56, .23, .39));
+    b = min(b, anvil);
     float n =
         3. * (1. - smoothstep(.63, 1.20,
                               min(a, b) + .61 * (billow(4.4 * p + vec3(.06 * uTime, 0, 0)) - .5)));

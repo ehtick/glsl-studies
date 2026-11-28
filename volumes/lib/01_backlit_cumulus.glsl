@@ -5,7 +5,9 @@ const vec3 skyLow = vec3(0.1392, 0.192, 0.264), skyHigh = vec3(0.232, 0.32, 0.44
 float density(vec3 p) {
     float e = 1. - length((p - vec3(-.1, .04, 0.)) / vec3(1.38, .67, .80));
     float tower = 1. - length((p - vec3(.37, .34, -.02)) / vec3(.58, .51, .60));
-    e = max(e, tower - .08);
+    float cauliflower = 1. - length((p - vec3(-.64, .18, .13)) / vec3(.46, .43, .51));
+    e = max(max(e, tower + .08), cauliflower);
+    p.xz += .13 * sin(3.6 * p.yz + vec2(.22 * uTime, .6));
     float lobes = billow(p * 3.8 + vec3(.07 * uTime, 0, 0));
     return 5.1 * smoothstep(-.24, .16, e + (lobes - .5) * 1.65);
 }

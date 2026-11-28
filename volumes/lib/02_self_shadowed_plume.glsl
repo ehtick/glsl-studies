@@ -6,7 +6,10 @@ float density(vec3 p) {
     float h = clamp((p.y + .98) / 2.1, 0., 1.);
     vec2 axis = vec2(.42 * sin(h * 5. - .3) + .27 * h, .17 * cos(h * 7.));
     float width = .08 + .50 * h;
-    float dist = length(p.xz - axis) / width;
+    vec2 section = (p.xz - axis) / width;
+    float roll = 1.9 * sin(8. * h - .44 * uTime);
+    section += .20 * h * vec2(sin(3. * section.y + roll), cos(3. * section.x - roll));
+    float dist = length(section);
     return (1. - smoothstep(.83, 1., h)) * 6.2 *
            smoothstep(-.12, .36,
                       1. - dist + 1.5 * (billow(p * 4. - vec3(0, .29 * uTime, 0)) - .5)) *

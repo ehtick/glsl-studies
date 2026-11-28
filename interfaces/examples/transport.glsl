@@ -71,11 +71,13 @@ bool crossing(vec3 o, vec3 d, int before, out float travel, out int after, out v
     return false;
 }
 vec3 chartSky(vec3 d) {
-    vec3 base = mix(vec3(.12, .15, .18), vec3(.62, .77, .88), smoothstep(-.32, .82, d.y));
-    float panel = smoothstep(.87, .95, dot(d, normalize(vec3(-.72, .47, .12))));
-    float strip = (1. - smoothstep(.055, .072, abs(d.x - .32))) * smoothstep(-.22, .20, d.y);
-    float flags =
-        smoothstep(.68, .86, cos(9. * atan(d.x, d.z + .00001))) * smoothstep(-.38, -.04, d.y);
-    base *= 1. - .65 * flags;
-    return base + vec3(2.8, 2.45, 1.9) * panel + vec3(1.3, 1.55, 1.8) * strip;
+    // Two long softboxes and a graduated backdrop outline curved interfaces.
+    vec3 base = mix(vec3(.014, .026, .044), vec3(.115, .195, .26), smoothstep(-.40, .64, d.y));
+    float angle = atan(d.x, d.z);
+    float key = 1. - smoothstep(.085, .16, abs(sin(.5 * (angle + 1.12))));
+    float rim = 1. - smoothstep(.027, .057, abs(sin(.5 * (angle - 1.92))));
+    float height = smoothstep(-.28, -.08, d.y) * (1. - smoothstep(.74, .94, d.y));
+    float ceiling = smoothstep(.86, .99, d.y);
+    return base + height * (key * vec3(4.4, 3.63, 2.60) + rim * vec3(2.65, 3.9, 5.1)) +
+           ceiling * vec3(.7, .85, .96);
 }

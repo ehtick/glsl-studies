@@ -5,7 +5,11 @@ const vec3 skyLow = vec3(0.0384, 0.0624, 0.0912), skyHigh = vec3(0.064, 0.104, 0
 float density(vec3 p) {
     vec3 q = p;
     q.y -= .20 * q.x;
-    float torus = length(vec2(length(q.xy) - .63, q.z));
+    float angle = atan(q.y, q.x + .00001);
+    vec2 section = vec2(length(q.xy) - .63, q.z);
+    section -= .055 * vec2(cos(6. * angle + .38 * uTime), sin(6. * angle + .38 * uTime));
+    float torus =
+        min(length(section), .11 + length(section - .14 * vec2(cos(4. * angle), sin(4. * angle))));
     return 5. * (1. - smoothstep(.07, .30,
                                  torus + .20 * (billow(6. * p + vec3(0, 0, .2 * uTime)) - .5)));
 }

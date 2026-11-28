@@ -8,8 +8,11 @@ vec3 domainExtent() {
 Medium optics(vec3 p) {
     float a = length((p - vec3(-.31, 0., .23)) / vec3(.58, .94, .34));
     float b = length((p - vec3(.33, 0., -.24)) / vec3(.60, .94, .34));
-    vec3 k = vec3(.24, 2.9, 3.7) * (1. - smoothstep(.91, 1., a)) +
-             vec3(3.4, 1.1, .18) * (1. - smoothstep(.91, 1., b));
+    // Preserve smooth cell boundaries while exposing internal concentration fronts.
+    float front = .52 + .48 * smoothstep(-.26, .16, p.y + .20 * sin(3. * p.z + .24 * uTime));
+    float rear = .55 + .45 * smoothstep(-.25, .20, -p.y + .20 * cos(3. * p.x));
+    vec3 k = front * vec3(.24, 2.9, 3.7) * (1. - smoothstep(.91, 1., a)) +
+             rear * vec3(3.4, 1.1, .18) * (1. - smoothstep(.91, 1., b));
     return Medium(k, .08 * k, vec3(0), 0.);
 }
 Lamp sourceAt(vec3 p, int j) {

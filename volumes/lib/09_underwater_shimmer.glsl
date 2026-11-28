@@ -9,7 +9,8 @@ Lamp lighting(vec3 p) {
     vec3 l = normalize(vec3(.25, 1., -.18));
     vec2 q = p.xz + l.xz * (1.45 - p.y) / l.y;
     float wave = sin(7. * q.x + 2. * sin(4. * q.y + uTime * .4)) + cos(6. * q.y + .6 * uTime);
-    float filament = exp(-13. * wave * wave);
+    float secondary = sin(4.9 * q.y - 2.1 * q.x + .29 * uTime) + .66 * cos(6. * q.x - .23 * uTime);
+    float filament = .83 * exp(-17. * wave * wave) + .31 * exp(-23. * secondary * secondary);
     return distant(l, float(p.y < 1.45) * vec3(2., 10., 13.) * (.12 + 2.4 * filament));
 }
 

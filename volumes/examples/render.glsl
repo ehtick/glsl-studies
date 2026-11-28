@@ -2,15 +2,17 @@ out vec4 fragColor;
 float extinction(vec3 p) {
     return max(0., density(p)) * envelope(p);
 }
-float lightTransmission(vec3 p, Lamp lamp) {
+float marchLight(vec3 p, Lamp lamp, int count) {
     float end = min(lamp.reach, volumeSpan(p, lamp.dir).y);
     if (end <= 0.)
         return 1.;
-    int count = uReference != 0 ? 32 : 12;
     float ds = end / float(count), tau = 0.;
     for (int j = 0; j < count; j++)
         tau += extinction(p + lamp.dir * ((float(j) + .5) * ds)) * ds;
     return exp(-tau);
+}
+float lightTransmission(vec3 p, Lamp lamp) {
+    return marchLight(p, lamp, uReference != 0 ? 32 : 12);
 }
 void main() {
     vec2 uv = (2. * gl_FragCoord.xy - uResolution) / uResolution.y;
@@ -40,8 +42,7 @@ void main() {
         floorT = blocker;
         vec3 point = eye + rd * blocker;
         vec3 n = normalize(point - vec3(-.46, .37, .06));
-        background =
-            vec3(.042, .055, .061) * (.3 + max(0., dot(n, normalize(vec3(-.91, .43, -.48)))));
+        background = vec3(.042, .055, .061) * (.3 + max(0., dot(n, lighting(point).dir)));
     }
 #endif
     float lo = max(0., span.x), hi = min(floorT, span.y), T = 1.;
@@ -56,8 +57,12 @@ void main() {
                 continue;
             Lamp lamp = lighting(p);
             float stepT = segmentTransmission(sigma, ds);
-            vec3 source = ambient + lamp.irradiance * (phaseHG(dot(rd, lamp.dir), anisotropy) *
-                                                       lightTransmission(p, lamp));
+            // A sky sample gives dense regions an optical-depth-dependent fill.
+            float skyT =
+                marchLight(p, distant(vec3(-.23, .94, .27), vec3(1.)), uReference != 0 ? 16 : 6);
+            vec3 source = ambient * (.18 + .82 * skyT) +
+                          lamp.irradiance *
+                              (phaseHG(dot(rd, lamp.dir), anisotropy) * lightTransmission(p, lamp));
             scatter += T * (1. - stepT) * albedo * source;
             T *= stepT;
         }
