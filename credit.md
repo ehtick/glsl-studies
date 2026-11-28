@@ -5,10 +5,10 @@ Whose work each shader in this repository stands on.
 ## What this file can and cannot say
 
 - **Checked against** `main` at `534f909` (the merged optimisation pass). Every file under `materials/lib/` and `sculpt/lib/` was searched for citations, for functions that follow a published snippet, and for named models.
-- **Provenance in this repository.** All shader files first appear in commit [`9371b5e`](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8) ("Add procedural GLSL material and sculpt studies"), were refreshed in [`df8a1c6`](https://github.com/gokayfem/glsl-studies/commit/df8a1c6a63e86f4f7a6b215e9f787c6503d19104) and optimised in [`b0dd0b4`](https://github.com/gokayfem/glsl-studies/commit/b0dd0b474acf0d2da860b21696abb55196cf2259). The history and the files record no upstream shader that any study was ported from.
+- **Provenance in this repository.** The sculpt and material shader files first appear in commit [`9371b5e`](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8) ("Add procedural GLSL material and sculpt studies"), were refreshed in [`df8a1c6`](https://github.com/gokayfem/glsl-studies/commit/df8a1c6a63e86f4f7a6b215e9f787c6503d19104) and optimised in [`b0dd0b4`](https://github.com/gokayfem/glsl-studies/commit/b0dd0b474acf0d2da860b21696abb55196cf2259). The history and the files record no upstream shader that any study was ported from.
 - **Authorship before that first commit is not verified here.** This audit found no third-party shader source for any study. It cannot prove there is none: the files were searched by citation, function name and recognisable structure, not compared line by line against outside shader collections.
 - **Three kinds of credit are kept apart:** *code adapted* (a function that follows a published snippet closely), *method* (a published model implemented in the file's own code), and *look reference* (a tool, artwork or natural subject that is imitated; no code or data taken).
-- **Licences are not stated here.** Check each linked source for its terms before redistributing.
+- **Reuse terms.** See [third-party shader notices](THIRD_PARTY_NOTICES.md) for the hash and tone-mapping implementations. Reuse terms for the other adapted snippets, including the functions attributed to Inigo Quilez below, remain unverified in this audit.
 
 ## Code adapted from published snippets
 
@@ -24,6 +24,8 @@ Whose work each shader in this repository stands on.
 | `waxRunoffRoundCone` (exact round cone) | [`materials/lib/14_wax.glsl`](materials/lib/14_wax.glsl) | same; credited to "iq" in the file |
 | `kelpEllipsoid` (ellipsoid bound), the 2D uneven capsule | [`materials/lib/12_kelp.glsl`](materials/lib/12_kelp.glsl) | Inigo Quilez, ["Ellipsoid SDF"](https://iquilezles.org/articles/ellipsoids/), ["2D distance functions"](https://iquilezles.org/articles/distfunctions2d/); credited to "iq" in the file |
 | CIE 1931 colour-matching fit | [`materials/lib/06_thinfilm.glsl`](materials/lib/06_thinfilm.glsl), [`10_opal.glsl`](materials/lib/10_opal.glsl) | Chris Wyman, Peter-Pike Sloan, Peter Shirley, "Simple Analytic Approximations to the CIE XYZ Color Matching Functions", JCGT 2(2), 2013; cited in the files |
+
+Related Hoskins hash variants also appear in every standalone terrain, leaf, fur and fibre shader. The terrain tone mapper uses Stephen Hill’s matrix-based fit. The fibre and leaf collections and fur 01–09 use Krzysztof Narkowicz’s five-coefficient curve. [Sources and notices](THIRD_PARTY_NOTICES.md)
 
 The optimisation pass changed how `voronoi2` and `voronoi3` search their cells (inner shell first, pruned outer shell). The construction they compute is still the one credited above.
 
@@ -161,7 +163,9 @@ The development notes identify seven studies whose landforms or vegetation patte
 | [14 reef pass](terrain/lib/14_reef_pass.glsl) | Atoll ring, lagoon and shelf | [reef types](https://oceanservice.noaa.gov/education/tutorial_corals/coral04_reefs.html) |
 | [18 sulfide vents](terrain/lib/18_sulfide_vents.glsl) | Mineral chimneys and particle-bearing discharge | [hydrothermal vent overview](https://oceanservice.noaa.gov/facts/vents.html) |
 
-The Series I and II notes give no individual field citation for studies 03–07, 09, 11–12, 15–17 or 19–20.
+The original development session also consulted the National Park Service’s [Yellowstone hydrothermal features](https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm) when checking the depositional setting for [17 sinter steps](terrain/lib/17_sinter_steps.glsl). Its glacial-trough research also cited the NPS [Yosemite geology overview](https://www.nps.gov/yose/learn/nature/geology.htm).
+
+For 11 (impact crater) and 20 (avalanche runout), the session attempted to retrieve a NASA Meteor Crater article and a USGS fact sheet. Those requests returned a general landing page and an empty response, respectively. A specific field source could not be established for those two studies or for 03–07, 09, 12, 15–16 and 19.
 
 ### Photographic references for Series III
 
