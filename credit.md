@@ -147,4 +147,41 @@ Corrections are welcome: open an issue naming the file and the source.
 
 ## Terrain studies
 
-The [terrain collection](terrain/README.md) contains three series. The source audit above does not cover these 30 shaders. Per-study method and reference attribution is pending.
+### Field references for Series I and II
+
+The development notes identify seven studies whose landforms or vegetation patterns draw on the following field references. All render geometry is procedural.
+
+| Study | Feature informed by the source | Field reference |
+| --- | --- | --- |
+| [01 glacial trough](terrain/lib/01_glacial_trough.glsl) | Separate profiles for the main trough and hanging tributary | [NPS glacial-valley account](https://www.nps.gov/articles/ushapedvalleysfjordshangingvalleys.htm) |
+| [02 dune sea](terrain/lib/02_dune_sea.glsl) | Asymmetric dune cross-section | [NPS geological glossary](https://www.nps.gov/subjects/geology/gri-glossary-of-geologic-terms.htm) |
+| [08 tidal marsh](terrain/lib/08_tidal_marsh.glsl) | Vegetation zones set by flooding elevation | [NOAA salt-marsh and tidal-creek guide](https://repository.library.noaa.gov/view/noaa/42007/noaa_42007_DS1.pdf) |
+| [10 polygon tundra](terrain/lib/10_polygon_tundra.glsl) | Raised polygon rim around a ponded centre | [NSIDC low-centre polygon description](https://nsidc.org/learn/cryosphere-glossary/low-center-polygon) |
+| [13 scoria breach](terrain/lib/13_scoria_breach.glsl) | Cinder-cone slope and breached rim | [NPS cinder-cone description](https://www.nps.gov/articles/000/cinder-cones.htm) |
+| [14 reef pass](terrain/lib/14_reef_pass.glsl) | Atoll ring, lagoon and shelf | [reef types](https://oceanservice.noaa.gov/education/tutorial_corals/coral04_reefs.html) |
+| [18 sulfide vents](terrain/lib/18_sulfide_vents.glsl) | Mineral chimneys and particle-bearing discharge | [hydrothermal vent overview](https://oceanservice.noaa.gov/facts/vents.html) |
+
+The Series I and II notes give no individual field citation for studies 03–07, 09, 11–12, 15–17 or 19–20.
+
+### Photographic references for Series III
+
+The seasonal terrain studies used these photographs for visual comparison. Each link opens the original file record and its attribution details.
+
+| Study | Photographic reference | Credited creator or organization |
+| --- | --- | --- |
+| [21 chalk coombes](terrain/lib/21_chalk_coombes.glsl) | [Devil's Dyke, view towards Newtimber Hill](https://commons.wikimedia.org/wiki/File:Devil%27s_Dyke%2C_view_towards_Newtimber_Hill.jpg) | AndyScott |
+| [22 prairie potholes](terrain/lib/22_prairie_potholes.glsl) | [Prairie Pothole Landscape South Dakota - 53106527617](https://commons.wikimedia.org/wiki/File:Prairie_Pothole_Landscape_South_Dakota_-_53106527617.jpg) | USFWS Mountain-Prairie |
+| [23 redwood ravine](terrain/lib/23_redwood_ravine.glsl) | [US 199 Redwood Highway](https://commons.wikimedia.org/wiki/File:US_199_Redwood_Highway.jpg) | Acroterion |
+| [24 tepui cloud forest](terrain/lib/24_tepui_cloud_forest.glsl) | [Roraima3 (79)](https://commons.wikimedia.org/wiki/File:Roraima3_%2879%29.JPG) | Paolo Costa Baldi |
+| [25 lateritic savanna](terrain/lib/25_lateritic_savanna.glsl) | [Serengeti-Landscape-2012](https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG) | Bjørn Christian Tørrissen |
+| [26 autumn drumlins](terrain/lib/26_autumn_drumlins.glsl) | [Puerto Williams, Chili](https://commons.wikimedia.org/wiki/File:Puerto_Williams%2C_Chili.JPG) | M.P. Tillema |
+| [27 birch peat upland](terrain/lib/27_birch_peat_upland.glsl) | [Peatcuttingulsta](https://commons.wikimedia.org/wiki/File:Peatcuttingulsta.jpg) | Mike Pennington |
+| [28 corniced ridge](terrain/lib/28_corniced_ridge.glsl) | [Mount Windsor Cornice2](https://commons.wikimedia.org/wiki/File:Mount_Windsor_Cornice2.jpg) | Tim Gage |
+| [29 spruce ice lake](terrain/lib/29_spruce_ice_lake.glsl) | [Aebnistettenflue entlebuch 03](https://commons.wikimedia.org/wiki/File:Aebnistettenflue_entlebuch_03.JPG) | Simon Koopmann |
+| [30 pressure ice](terrain/lib/30_pressure_ice.glsl) | [Ridge MOSAiC](https://commons.wikimedia.org/wiki/File:Ridge_MOSAiC.jpg) | Evgenii Salganik |
+
+The series also used three photographs to compare tree stands and foliage.
+
+- Markus Säynevirta, [autumn foliage in Heinola](https://commons.wikimedia.org/wiki/File:Autumn_colours_in_Heinola%2C_Finland_%28October_2018%29.jpg).
+- Ximonic, Simo Räsänen, [boreal lake and snowy relief](https://commons.wikimedia.org/wiki/File:Skjomtinden_%26_Kongsbakktinden_from_Bogen%2C_2010_September.JPG).
+- kallerna, [mountain birch at Saana](https://commons.wikimedia.org/wiki/File:Betula_pubescens_subsp._tortuosa_Saana.jpg).
