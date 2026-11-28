@@ -33,6 +33,7 @@ float fbm(vec3 p) { float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a *
 mat2  rot2(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 float smin(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
 float smax(float a, float b, float k) { return -smin(-a, -b, k); }
+// Box and capped cylinder formulas by Inigo Quilez (MIT). See THIRD_PARTY_NOTICES.md.
 float sdBox(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.); }
 float sdCylinder(vec3 p, float r, float h) { vec2 d = vec2(length(p.xz) - r, abs(p.y) - h); return min(max(d.x, d.y), 0.) + length(max(d, 0.)); }
 
