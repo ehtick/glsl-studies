@@ -155,6 +155,8 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 | [Pine fascicle](leaves/lib/09_pine_fascicle.glsl) | Five-needle pines (*Pinus*) | Five tapered needles emerging from one sheath |
 | [Grass blade](leaves/lib/10_grass_blade.glsl) | Grass family (Poaceae) | Folded keel, parallel veins and a split tip |
 
+The ginkgo wind study draws on wind-tunnel studies by Tadrist and colleagues and broad-leaf drag measurements by Steven Vogel. The GLSL deformation and timing were developed for this study. [Research references and implementation details](leaves/GINKGO_WIND.md)
+
 Corrections are welcome: open an issue naming the file and the source.
 
 ## Terrain studies
