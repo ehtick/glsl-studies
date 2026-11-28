@@ -28,15 +28,13 @@ void main() {
 }
 ```
 
-## Verifying shaders
+## Compiler compatibility
 
-With Python 3, `glslangValidator` and a WebGL2-capable Chrome or Chromium installed, run `python3 scripts/check_shaders.py`. Use `--chrome /path/to/executable` to select a browser. The command compiles every study with the reference compiler, links each in WebGL2, and reads back a small test image for one study per collection. The module draws exercise their functions directly. Use the gallery previews for full-resolution visual review.
-
-Clay Strips exposes `ClayStripsSpec.length` by default. For glslang 16.6.0, define `CLAY_STRIPS_LENGTH_FIELD` as `stripLength` before assembling the module and use `s.stripLength` in that host. The check compiles this spelling with glslang, then compares its WebGL2 output pixel for pixel with a default caller using `s.length`.
+Clay Strips exposes `ClayStripsSpec.length` by default. For glslang 16.6.0, define `CLAY_STRIPS_LENGTH_FIELD` as `stripLength` before assembling the module and use `s.stripLength` in that host.
 
 ## Adding a study
 
-Keep existing IDs stable. Use `<collection>/lib/NN_name.glsl` and `previews/<collection>/NN_name.jpg` with the same stem. Add a gallery cell and update the counts above. Document dependencies or host controls in the shader header and record sources in [credit.md](credit.md). Run `python3 scripts/check_catalog.py` from the repository root to check the index.
+Keep existing IDs stable. Use `<collection>/lib/NN_name.glsl` and `previews/<collection>/NN_name.jpg` with the same stem. Add a gallery cell and update the counts above. Document dependencies or host controls in the shader header and record sources in [credit.md](credit.md). Check that the gallery links open the matching shader and preview.
 
 ## Sculpt studies
 
