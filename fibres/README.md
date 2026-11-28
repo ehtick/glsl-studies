@@ -103,3 +103,5 @@ Checks run (the render and QA tooling used for these checks is not part of the r
 - **No inter-fibre shadows between curve fibres.** Curve fibres are shadowed only by the solid parts (seed, paper, rope, tow body), not by each other. Crown or root occlusion is analytic.
 - **Droplet optics (02)** use one refracted lookup, not a two-interface trace. Glass TIR (05) is analytic transport, not traced.
 - **Performance.** Hero renders take about 0.1–0.4 s per frame at 2 Mpx on an M-series GPU. Interactive hosts should render at 1× device pixel ratio.
+
+For the hemp rope, set `uWindStrength` to 0–1 and `uTime` in seconds. The intact braid bends from the whipping collar. Beyond the unravel point, the individual yarns and free whisker tips gain additional motion. The optional local `uWindDirection`, world-space `uWindAnchorWorld`, `uWindWaveVector` and persistent `uWindID` use the [shared wind convention](../common/WIND.md).

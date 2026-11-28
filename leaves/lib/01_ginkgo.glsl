@@ -480,8 +480,105 @@ vec3 shadeLeaf(vec3 ro, vec3 rd, float t, float part, vec4 attr, float pxScale) 
     return amb + diff + spec + fill + sss;
 }
 
+// Pinned, axisymmetric cap. Profile and dielectric Fresnel are inlined
+// from materials/lib/18_dew.glsl so this shader can still run standalone.
+uniform float uDew; // 0 off, 0..1 scales the contact radius
+float dewClampTheta(float angle) { return clamp(angle, .05, PI - .05); }
+
+vec4 dewProfile(float a, float angle, float capLength) {
+    float th = dewClampTheta(angle), ct = cos(th), st = sin(th);
+    a = max(a, 1e-5);
+    float rho0 = a / st;
+    float h0 = rho0 * (1. - ct), h = h0;
+    if (capLength > 0.) {
+        float q = h0 / (2. * capLength * sin(.5 * th));
+        h = h0 / sqrt(sqrt(1. + q * q * q * q));
+    }
+    float rho = max(h / (1. - ct), 1e-5);
+    return vec4(rho, max(a - rho * st, 0.), h, -rho * ct);
+}
+
+float dewFresnel(float cosi, float eta) {
+    float c = clamp(cosi, 0., 1.);
+    float s2 = (1. - c * c) / (eta * eta);
+    if (s2 >= 1.) return 1.;
+    float ct = sqrt(1. - s2);
+    float rs = (c - eta * ct) / (c + eta * ct);
+    float rp = (eta * c - ct) / (eta * c + ct);
+    return .5 * (rs * rs + rp * rp);
+}
+
+
+vec4 pinnedProfile;
+const vec2 dewAnchor = vec2(.155,.25); // blade-local XZ in the rest pose
+
+float pinnedDew(vec3 world) {
+    vec3 p=ginkgoRestPoint(world);
+    float radial=length(p.xz-dewAnchor);
+    float reach=pinnedProfile.x+pinnedProfile.y;
+    if(radial>reach+.004) return .5*(radial-reach);
+    vec2 q=p.xz-vec2(0.,-.18);
+    vec3 vein=leafVeins(q,length(q),atan(q.x,q.y));
+    float thick;
+    float surface=leafHeight(q,vein.y,thick)+thick+.55*vein.y+.0022;
+    // Use the actual upper face as the contact surface, including vein relief.
+    float height=p.y-surface;
+    float shell=length(vec2(max(radial-pinnedProfile.y,0.),height-pinnedProfile.w))-pinnedProfile.x;
+    return .5*max(shell,-height-.001);
+}
+
+vec3 pinnedNormal(vec3 p) {
+    vec2 e=vec2(.00025,0.);
+    return normalize(vec3(pinnedDew(p+e.xyy)-pinnedDew(p-e.xyy),
+                          pinnedDew(p+e.yxy)-pinnedDew(p-e.yxy),
+                          pinnedDew(p+e.yyx)-pinnedDew(p-e.yyx)));
+}
+vec3 shadePinnedDew(vec3 p, vec3 rd, float pxScale) {
+    vec3 n=pinnedNormal(p);
+    n=faceforward(n,rd,n);
+    vec3 ray=refract(rd,n,1./1.333);
+    vec3 key,keyCol,fill,fillCol,back,backCol,sky,ground;
+    getLighting(key,keyCol,fill,fillCol,back,backCol,sky,ground);
+    vec3 reflected=reflect(rd,n);
+    // Finite angular extent of the studio key and overhead strip lights.
+    float keyPanel=smoothstep(.88,.97,dot(reflected,key));
+    float strip=smoothstep(.91,.98,dot(reflected,normalize(vec3(-.35,.86,-.37))));
+    vec3 reflection=mix(ground,sky,.5+.5*reflected.y)+keyCol*(4.*keyPanel+2.*strip);
+    vec3 transmitted=mix(ground,sky,.5+.5*ray.y);
+    vec4 attr;
+    bool inWater=true;
+    float t=.0015;
+    vec3 origin=p;
+    for(int i=0;i<192 && t<.40;i++) {
+        vec3 samplePoint=origin+t*ray;
+        vec2 hit=leafSDF(samplePoint,attr);
+        if(hit.x<.00025) {
+            transmitted=shadeLeaf(origin,ray,t,hit.y,attr,pxScale);
+            break;
+        }
+        float stepSize=hit.x;
+        if(inWater) {
+            float cap=pinnedDew(samplePoint);
+            if(cap>.00015) {
+                vec3 outward=pinnedNormal(samplePoint);
+                vec3 exitRay=refract(ray,-outward,1.333);
+                if(dot(exitRay,exitRay)<.01) ray=reflect(ray,outward);
+                else { ray=exitRay; inWater=false; }
+                origin=samplePoint;
+                t=.0015;
+                transmitted=mix(ground,sky,.5+.5*ray.y);
+                continue;
+            }
+            stepSize=min(stepSize,max(.0004,-cap));
+        }
+        t+=stepSize*windStep;
+    }
+    return mix(transmitted,reflection,dewFresnel(max(dot(-rd,n),0.),1.333));
+}
+
 void main() {
     prepareGinkgoWind();
+    if(uDew>0.) pinnedProfile=dewProfile(.083*clamp(uDew,0.,1.),1.33,.068);
     vec2 res = (uResolution.x > 1.0 && uResolution.y > 1.0) ? uResolution : vec2(960.0, 720.0);
     vec2 uv = (gl_FragCoord.xy - 0.5 * res) / res.y;
 
@@ -515,20 +612,24 @@ void main() {
         vec2 hit = vec2(1e5, 0.0);
         bool found = false;
 
-        for (int i = 0; i < (uWindStrength > 0. ? 480 : 128); i++) {
+        for (int i = 0; i < ((uWindStrength > 0. || uDew > 0.) ? 640 : 128); i++) {
             hit = leafSDF(camPos + rd * t, attr);
+            if (uDew>0.) {
+                float drop=pinnedDew(camPos+rd*t);
+                if(drop<hit.x) hit=vec2(drop,2.);
+            }
             if (hit.x < 0.00055) {
                 found = true;
                 break;
             }
             prevT = t;
-            t += uWindStrength > 0. ? hit.x * windStep : max(hit.x, .0025);
+            t += (uWindStrength > 0. || uDew > 0.) ? hit.x * windStep : max(hit.x, .0025);
             if (t > tMax) break;
         }
 
         // Bisection refinement if we stepped inside or near surface
         if (found) {
-            if (hit.x < 0.0) {
+            if (hit.x < 0.0 && hit.y < 1.5) {
                 float lo = prevT, hi = t;
                 for (int j = 0; j < 5; j++) {
                     float mid = 0.5 * (lo + hi);
@@ -539,7 +640,8 @@ void main() {
                 t = 0.5 * (lo + hi);
                 hit = leafSDF(camPos + rd * t, attr);
             }
-            col = shadeLeaf(camPos, rd, t, hit.y, attr, pxScale);
+            if(hit.y>1.5) col=uDebugMode==0 ? shadePinnedDew(camPos+rd*t,rd,pxScale) : vec3(.20,.86,.95);
+            else col = shadeLeaf(camPos, rd, t, hit.y, attr, pxScale);
         }
     }
 

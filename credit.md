@@ -201,3 +201,5 @@ The series also used three photographs to compare tree stands and foliage.
 - Markus Säynevirta, [autumn foliage in Heinola](https://commons.wikimedia.org/wiki/File:Autumn_colours_in_Heinola%2C_Finland_%28October_2018%29.jpg).
 - Ximonic, Simo Räsänen, [boreal lake and snowy relief](https://commons.wikimedia.org/wiki/File:Skjomtinden_%26_Kongsbakktinden_from_Bogen%2C_2010_September.JPG).
 - kallerna, [mountain birch at Saana](https://commons.wikimedia.org/wiki/File:Betula_pubescens_subsp._tortuosa_Saana.jpg).
+
+The moving ginkgo droplet reuses the profile and Fresnel functions from this repository’s [sessile dew study](materials/lib/18_dew.glsl). The hemp and birch integrations use the existing [wind model and its references](leaves/GINKGO_WIND.md). The cylindrical chart, coating operator and verification specimens were developed for this repository.

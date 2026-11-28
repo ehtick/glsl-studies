@@ -30,3 +30,7 @@ These measurements used WebGL2 in Chrome with ANGLE Metal on an Apple M4. The ba
 | Rendering cost | Twelve timed draws at 480 × 360 around the peak gust, after a warmup, synchronized by pixel readback | Median 1.20 ms for the original static shader and 1.95 ms for full wind, each using its default framing. These are local draw-and-readback timings. |
 
 The smaller-step reference shares the same underlying implicit leaf and hit tolerance as the production shader. It checks march behavior. It cannot validate the original leaf surface or botanical accuracy. Mobile GPU performance and species-specific motion remain unmeasured.
+
+## Pinned dew
+
+Set `uDew` to 1 to add a sessile drop to the upper fan. The control scales its contact radius up to 0.083 model units. The contact surface uses the vein relief and blade thickness at each sample in rest coordinates. The drop follows the same inverse deformation as the leaf. The renderer uses the capillary-limited profile and water Fresnel equations from the [dew material](../materials/lib/18_dew.glsl), then traces the refracted ray against the moving leaf. In diagnostic views the drop is cyan. This study covers a pinned drop; sliding and detachment require a separate contact model.
