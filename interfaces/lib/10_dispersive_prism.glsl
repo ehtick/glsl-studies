@@ -1,0 +1,12 @@
+// Dispersive Prism
+const float liquidIOR = 1.333, inclusionIOR = 1.0;
+const vec3 liquidAbsorption = vec3(0.01, 0.01, 0.01);
+const vec3 inclusionAbsorption = vec3(0.);
+const bool dispersive = true;
+Media regions(vec3 p) {
+    vec2 q = p.xy - vec2(0., .51);
+    float triangle =
+        max(-q.y - .50, max(.8660254 * q.x + .5 * q.y, -.8660254 * q.x + .5 * q.y) - .50);
+    float glass = capped(vec2(triangle, abs(p.z) - .47));
+    return Media(vec3(glass, miss, miss));
+}

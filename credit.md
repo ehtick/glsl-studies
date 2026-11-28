@@ -203,3 +203,11 @@ The series also used three photographs to compare tree stands and foliage.
 - kallerna, [mountain birch at Saana](https://commons.wikimedia.org/wiki/File:Betula_pubescens_subsp._tortuosa_Saana.jpg).
 
 The moving ginkgo droplet reuses the profile and Fresnel functions from this repository’s [sessile dew study](materials/lib/18_dew.glsl). The hemp and birch integrations use the existing [wind model and its references](leaves/GINKGO_WIND.md). The cylindrical chart, coating operator and verification specimens were developed for this repository.
+
+## Volume and interface studies
+
+The procedural scenes, boundary queries, density fields, lighting setups and GPU programs were written for this collection. The transport equations follow Pharr, Jakob and Humphreys. The two-pass caustic estimator draws on Henrik Wann Jensen’s photon-density estimation work. The wetting profile uses the linearized wall-meniscus model described by John W. M. Bush. Scene previews were rendered from the GLSL. [Volume research](volumes/README.md) · [Interface research](interfaces/README.md)
+
+## Volumes and glass–liquid interfaces
+
+Scene geometry, density functions, lighting setups, GLSL transport implementations and previews were created for these collections. The volume integrator uses Beer transmittance and the Henyey–Greenstein phase model. The interface studies use geometric refraction, dielectric Fresnel and absorption as described by Pharr, Jakob and Humphreys. The receiver pass uses light-path density estimation informed by Henrik Wann Jensen’s work. The meniscus form follows the linearized wall-meniscus treatment in John W. M. Bush’s lectures. See the linked research and numerical checks in the [volume notes](volumes/README.md) and [interface notes](interfaces/README.md).

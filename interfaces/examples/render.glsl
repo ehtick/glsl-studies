@@ -1,0 +1,74 @@
+uniform vec2 uResolution;
+uniform sampler2D uReceiver;
+uniform bool uHasReceiver;
+uniform int uDebug;
+out vec4 fragColor;
+vec3 studio(vec3 o, vec3 d) {
+    if (d.y >= -.0001)
+        return chartSky(d);
+    vec3 p = o - d * (o.y / d.y);
+    vec2 tile = floor(p.xz * 2.2);
+    float check = mix(mod(tile.x + tile.y, 2.), .5, smoothstep(4., 12., length(p.xz)));
+    vec3 stone = mix(vec3(.30, .28, .26), vec3(.44, .42, .39), check);
+    if (dispersive)
+        stone = mix(vec3(.12, .13, .14), vec3(.20, .21, .22), check);
+    float t;
+    int other;
+    vec3 n;
+    bool shade = crossing(p + vec3(0, .001, 0), sunDirection(), 0, t, other, n);
+    vec3 illum = vec3(.29, .35, .42) + (shade ? 0. : 1.) * vec3(1.22, 1.10, .91);
+    vec2 uv = p.xz / 5.6 + .5;
+    if (uHasReceiver && all(greaterThan(uv, vec2(0))) && all(lessThan(uv, vec2(1))))
+        illum += vec3(1.22, 1.10, .91) * texture(uReceiver, uv).rgb;
+    return mix(stone * illum, chartSky(d), smoothstep(3., 14., length(p.xz)));
+}
+vec3 cameraPath(vec3 o, vec3 d, int band, out int count) {
+    int medium = 0;
+    vec3 weight = vec3(1.), radiance = vec3(0.);
+    count = 0;
+    for (int i = 0; i < 18; i++) {
+        float t;
+        int next;
+        vec3 n;
+        if (!crossing(o, d, medium, t, next, n)) {
+            if (medium == 0)
+                radiance += weight * studio(o, d);
+            break;
+        }
+        count++;
+        weight *= exp(-absorption(medium) * t);
+        float ct, eta = ior(medium, band) / ior(next, band);
+        float F = fresnelPair(clamp(-dot(d, n), 0., 1.), eta, ct);
+        vec3 p = o + t * d;
+        if (F >= 1.) {
+            d = reflect(d, n);
+            o = p + .00075 * n;
+        } else {
+            vec3 r = reflect(d, n);
+            radiance += weight * F * chartSky(r);
+            weight *= 1. - F;
+            d = refract(d, n, eta);
+            medium = next;
+            o = p - .00075 * n;
+        }
+    }
+    return radiance;
+}
+void main() {
+    vec3 eye = vec3(1.82, 1.92, 3.30), f = normalize(vec3(0., .87, 0.) - eye);
+    vec3 right = normalize(cross(f, vec3(0, 1, 0)));
+    vec2 uv = (2. * gl_FragCoord.xy - uResolution) / uResolution.y;
+    vec3 d = normalize(uv.x * right + uv.y * cross(right, f) + 3.12 * f);
+    int count;
+    vec3 L = cameraPath(eye, d, 1, count);
+    if (dispersive) {
+        int nr, nb;
+        L.r = cameraPath(eye, d, 0, nr).r;
+        L.b = cameraPath(eye, d, 2, nb).b;
+    }
+    if (uDebug == 1) {
+        fragColor = vec4(vec3(float(count) / 18.), 1.);
+        return;
+    }
+    fragColor = vec4(pow(L / (1. + L), vec3(1. / 2.2)), 1.);
+}
