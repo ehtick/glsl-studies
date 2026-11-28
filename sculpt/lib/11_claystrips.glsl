@@ -81,9 +81,16 @@
 // add 1 hash33 and two dots; strips that touch p (typically 3-6) add the profile,
 // rake and an O(m^2) visibility product.
 
+// glslang 16.6.0 treats .length as the array method even on structs.
+// Hosts using that compiler can define CLAY_STRIPS_LENGTH_FIELD as stripLength
+// before this module. Existing WebGL callers keep the default field spelling.
+#ifndef CLAY_STRIPS_LENGTH_FIELD
+#define CLAY_STRIPS_LENGTH_FIELD length
+#endif
+
 struct ClayStripsSpec {
     float width;
-    float length;
+    float CLAY_STRIPS_LENGTH_FIELD;
     float thickness;
     float sizeVar;
     float angleVar;
@@ -105,7 +112,7 @@ struct ClayStripsSpec {
 ClayStripsSpec clayStripsSpec() {
     ClayStripsSpec s;
     s.width = .42;
-    s.length = 1.3;
+    s.CLAY_STRIPS_LENGTH_FIELD = 1.3;
     s.thickness = 1.;
     s.sizeVar = .3;
     s.angleVar = .35;
@@ -143,7 +150,7 @@ float clayStripsLip(ClayStripsSpec s) {
     float bead = 2. * s.bead * T / (.35 * ew * wMin * 2.);
     float teeth = s.teeth * (1.25 + .1);
     float rake = s.rake * T * PI * teeth / (2. * wMin / .55);
-    float ends = 1.6 * T * (1. + s.pile) / (.14 * max(.5 * s.length * (1. - s.sizeVar), .1));
+    float ends = 1.6 * T * (1. + s.pile) / (.14 * max(.5 * s.CLAY_STRIPS_LENGTH_FIELD * (1. - s.sizeVar), .1));
     return max(edge + bead + rake, ends);   // sum of the peaks; measured max ~.85 of this (tests/11_claystrips__flat)
 }
 
@@ -160,7 +167,7 @@ ClayStrips clayStrips(vec3 p, vec3 flow, vec3 nrm, ClayStripsSpec s) {
     vec3 side = cross(nrm, flow);
     float ew0 = clamp(s.edge, .05, 1.) * (1. + s.smudge);           // pressed edge band, share of half width
     float wMax = .5 * s.width * (1. + s.sizeVar) * CLAY_REACH_V;
-    float halfL = min(.5 * s.length, sqrt(max(1. - wMax * wMax - s.reach * s.reach, 0.)) / (1. + s.sizeVar));
+    float halfL = min(.5 * s.CLAY_STRIPS_LENGTH_FIELD, sqrt(max(1. - wMax * wMax - s.reach * s.reach, 0.)) / (1. + s.sizeVar));
     float soft = 1. - s.smudge;
     float cap = max(s.cap, 1.);
     ClayStrips r = ClayStrips(0., 0., 0., 0., 0., 0., 0.);

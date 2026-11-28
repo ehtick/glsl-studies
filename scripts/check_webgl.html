@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<canvas width="48" height="36"></canvas>
+<pre id="result"></pre>
+<script src="inputs.js"></script>
+<script>
+const canvas = document.querySelector("canvas");
+const gl = canvas.getContext("webgl2");
+const report = {linked: 0, drawn: 0, errors: []};
+const clayImages = [];
+
+function compile(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(shader));
+    }
+    return shader;
+}
+
+function draw(program, name) {
+    gl.useProgram(program);
+    const uniform = key => gl.getUniformLocation(program, key);
+    gl.uniform2f(uniform("uResolution"), canvas.width, canvas.height);
+    gl.uniform1i(uniform("uLightMask"), 7);
+    gl.uniform1f(uniform("uDensity"), 1);
+    gl.uniform1f(uniform("uLength"), 1);
+    if (name.startsWith("fibres/")) {
+        gl.uniform3f(uniform("uCamPos"), 0, .18, 2.55);
+        gl.uniform3f(uniform("uCamTarget"), 0, .12, 0);
+        gl.uniform1f(uniform("uCamFov"), 35);
+        gl.uniform1f(uniform("uInternalLight"), .65);
+    }
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+    gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    const error = gl.getError();
+    if (error || gl.isContextLost()) throw new Error("WebGL draw/readback error " + error);
+    if (!pixels.some((v, i) => i % 4 < 3 && v !== pixels[i % 4])) {
+        throw new Error("Uniform output across the frame");
+    }
+    if (name.includes("11_claystrips") || name === "portable Clay Strips") clayImages.push(pixels);
+}
+
+try {
+    if (!gl) throw new Error("WebGL2 unavailable");
+    const vertex = compile(gl.VERTEX_SHADER, `#version 300 es
+        void main() {
+            vec2 pos = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+            gl_Position = vec4(pos * 2. - 1., 0., 1.);
+        }`);
+    for (const [name, source] of Object.entries(programs)) {
+        const program = gl.createProgram();
+        let fragment;
+        try {
+            fragment = compile(gl.FRAGMENT_SHADER, source);
+            gl.attachShader(program, vertex);
+            gl.attachShader(program, fragment);
+            gl.linkProgram(program);
+            if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+            report.linked++;
+            if (draws.has(name)) {
+                draw(program, name);
+                report.drawn++;
+            }
+        } catch (error) {
+            report.errors.push(name + ": " + error.message);
+        } finally {
+            gl.deleteProgram(program);
+            if (fragment) gl.deleteShader(fragment);
+        }
+    }
+    if (clayImages.length !== 2 || clayImages[0].some((v, i) => v !== clayImages[1][i])) {
+        throw new Error("Default and portable Clay Strips readbacks must match");
+    }
+} catch (error) {
+    report.errors.push(error.message);
+}
+document.querySelector("#result").textContent = JSON.stringify(report);
+</script>
