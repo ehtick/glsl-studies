@@ -28,6 +28,8 @@ void main() {
 }
 ```
 
+The [curved engraving and enamel specimens](sculpt/TOOLS.md#cylinder-engraving-and-chipped-enamel) include a plate-to-cylinder comparison and coating cutaway. The [GLSL geometry check](common/checks/README.md) verifies dimensions, material IDs and wind transforms on the GPU.
+
 ## Compiler compatibility
 
 Clay Strips exposes `ClayStripsSpec.length` by default. For glslang 16.6.0, define `CLAY_STRIPS_LENGTH_FIELD` as `stripLength` before assembling the module and use `s.stripLength` in that host.

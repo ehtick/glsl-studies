@@ -9,6 +9,8 @@ precision highp int;
 // root along the heather-clad peat shoulders under low northern sun.
 // World coordinates in metres; +Y up. See terrain/README.md.
 uniform vec2 uResolution;
+uniform float uTime, uWindStrength;
+uniform vec2 uWindHeading; // world XZ; zero uses the prevailing west-to-east gust
 uniform int uView, uLight, uDebug;
 uniform float uSlide;    // lateral camera translation in metres
 uniform bool uReference; // finer primary traversal for intersection checks
@@ -291,7 +293,72 @@ float contact(vec2 q, float y) {
   return (1. - band(.12 * reach, reach, d)) * (.77 + .23 * n(q * 1.5));
 }
 
-void visitStand(vec3 o, vec3 v, vec2 id, inout float t, inout vec3 norm, inout vec3 pigment,
+// Inlined subset of common/wind.glsl for standalone shader hosts.
+float windSpringHarmonic(float phase, float n) {
+    float ratio = n / 3.35;
+    float realPart = 1. - ratio * ratio;
+    float loss = 2. * .24 * ratio;
+    return (realPart * cos(n * phase) + loss * sin(n * phase))
+           / (realPart * realPart + loss * loss);
+}
+
+// Returns dimensionless bend, axial roll (radians) and dimensionless edge flex.
+vec3 windResponse(float seconds, float period, float intensity, float flutterPhase) {
+    float strength = clamp(intensity, 0., 1.);
+    if (strength == 0. || period <= 0.) return vec3(0.);
+    float phase = 6.28318530718 * (mod(seconds, period) / period);
+    float gust = .5 - .5 * cos(phase);
+    gust *= gust;
+    gust *= gust;
+    // sin(phase/2)^8, expanded into four harmonics. Each harmonic gets
+    // its own amplitude and phase lag, so the stalk recoils on release.
+    float bend = (35. - 56.*windSpringHarmonic(phase,1.) + 28.*windSpringHarmonic(phase,2.)
+                  - 8.*windSpringHarmonic(phase,3.) + windSpringHarmonic(phase,4.)) / 128.;
+    float load = strength * gust;
+    float flutter = smoothstep(.18, .76, load);
+    return vec3(strength * bend,
+                    .16 * load + .43 * flutter * sin(8.*phase + flutterPhase - .55),
+                    flutter * sin(8.*phase + flutterPhase - 1.18));
+}
+
+// Deterministic [0,1) variate. Keep the same persistent ID through reordering/LOD.
+float windTrait(highp uint id, highp uint stream) {
+    highp uint x = id * 747796405u + stream * 2891336453u + 1u;
+    x ^= x >> 16u;
+    x *= 2246822519u;
+    x ^= x >> 13u;
+    x *= 3266489917u;
+    x ^= x >> 16u;
+    return float(x >> 8u) / 16777216.;
+}
+
+// waveVector points downwind, in gust cycles per world unit. Its reciprocal
+// magnitude is the distance between fronts. Use the same field for all leaves.
+// One period contains one main gust. The envelope repeats after three gusts.
+vec3 windInstanceSample(float seconds, float period, float intensity,
+                        vec3 restAnchorWorld, vec3 waveVector, highp uint persistentID) {
+    if (period <= 0. || intensity <= 0.) return vec3(0.);
+    float cycles = mod(seconds, 3. * period) / period - dot(restAnchorWorld, waveVector);
+    float envelope = .84 + .16*cos(2.09439510239 * cycles);
+    float lag = .035 * (windTrait(persistentID, 0u) - .5);
+    float flutterPhase = 6.28318530718 * windTrait(persistentID, 1u);
+    vec3 response = windResponse((cycles-lag)*period, period,
+                                 clamp(intensity, 0., 1.) * envelope, flutterPhase);
+    response.x *= mix(.82, 1.18, windTrait(persistentID, 2u));
+    response.yz *= mix(.75, 1.25, windTrait(persistentID, 3u));
+    return response;
+}
+
+vec2 birchCrownBend(vec2 root, vec2 id, float h) {
+  if (uWindStrength<=0.) return vec2(0.);
+  vec2 heading=any(notEqual(uWindHeading,vec2(0.)))?normalize(uWindHeading):normalize(vec2(1.,.35));
+  uint key=uint(int(id.x))*747796405u+uint(int(id.y));
+  vec3 gust=windInstanceSample(uTime,5.,uWindStrength,vec3(root.x,0.,root.y),
+                              vec3(heading.x,0.,heading.y)/48.,key);
+  return .075*h*(heading*gust.x+.28*vec2(-heading.y,heading.x)*gust.y);
+}
+
+void visitStandPose(bool moving, vec3 o, vec3 v, vec2 id, inout float t, inout vec3 norm, inout vec3 pigment,
                 inout int matId, inout float occl) {
   vec2 rand = hash2(id + 13.);
   float seed = hash(id + 31.);
@@ -338,6 +405,7 @@ void visitStand(vec3 o, vec3 v, vec2 id, inout float t, inout vec3 norm, inout v
       limb(o, v, join, twin, r * .52, r * .10, bark, base, t, norm, pigment, matId, occl);
     }
 
+    vec2 crownBend=moving ? birchCrownBend(root,id,h) : vec2(0.);
     int arms = start < 85. ? 9 : 6;
     for (int j = 0; j < 9; j++) {
       if (j >= arms)
@@ -353,6 +421,10 @@ void visitStand(vec3 o, vec3 v, vec2 id, inout float t, inout vec3 norm, inout v
       vec3 elbow =
           joint + vec3(side.x * arm * .58, (cy - joint.y + base) * .45, side.y * arm * .58);
       vec3 tip = origin + vec3(side.x * arm, cy, side.y * arm);
+      if(moving) {
+        tip.xz += crownBend*(.55+.45*u);
+        elbow.xz += crownBend*(.12+.12*u);
+      }
       if (start < 95.) {
         limb(o, v, joint, elbow, r * .46, r * .20, bark * .92, base - 5., t, norm, pigment, matId,
              occl);
@@ -387,11 +459,18 @@ void visitStand(vec3 o, vec3 v, vec2 id, inout float t, inout vec3 norm, inout v
         vec2 side = vec2(cos(z * 2.4 + seed), sin(z * 2.4 + seed));
         vec3 joint = mix(foot, top, .32 + .12 * z);
         vec3 endP = joint + vec3(side.x * (.48 + .10 * z), ht * .32, side.y * (.46 + .1 * z));
+        if(moving) endP.xz += crownBend*(ht/h)*(.4+.12*z);
         part(o, v, endP, vec3(.52 + .12 * rand.x, ht * .21, .50), side * .38,
              leaf * (.62 + .28 * rand.y), seed + z, t, norm, pigment, matId, occl);
       }
     }
   }
+}
+
+void visitStand(vec3 o, vec3 v, vec2 id, inout float t, inout vec3 norm, inout vec3 pigment,
+                inout int matId, inout float occl) {
+  if (uWindStrength>0.) visitStandPose(true,o,v,id,t,norm,pigment,matId,occl);
+  else visitStandPose(false,o,v,id,t,norm,pigment,matId,occl);
 }
 
 bool trees(vec3 o, vec3 v, float limit, out float t, out vec3 norm, out vec3 pigment,

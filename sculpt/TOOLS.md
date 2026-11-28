@@ -52,3 +52,11 @@ These examples use a planar support. Set optional rounding to zero when measurin
 | Inlay | Bed depth 0.08, top −0.02, clearance 0.01 | Insert thickness is 0.06, with a 0.01 side gap. Its bottom touches the seat. |
 | Pinch | Width 1, unit draw, constant envelope | The warped cross-section stays ordered, and the positive and negative relief areas balance. Both outputs vanish at the footprint edge. |
 | Gouge | Span 1, radius 0.1, depth 0.08, entry 0.2, lift 0.25 | The centreline reaches −0.08 between 0.2 and 0.75 along the stroke and returns to the face at the ends. |
+
+## Cylinder engraving and chipped enamel
+
+The [curved finish operators](operators/cylinder_coating.glsl) extend study 23. For cylindrical stock, transform samples into a local frame with the cylinder axis along Y. Specify stroke endpoints in model units as (unwrapped arc length, axial height). The cut follows the lateral surface across the angular seam. Set depth below the cylinder radius. Use successive segments for paths longer than one revolution. Doubly curved surfaces require a different chart.
+
+For enamel, supply the signed field of the **finished exterior**, a signed chip outline, thickness and bevel setback. The substrate is an inward offset of that exterior. A negative chip outline exposes it. Use the returned material ID at the surface to select the enamel or metal finish. Thickness should fit within the stock's local feature size.
+
+After the WebGL2 fragment header, concatenate study 23, the operators, and the [specimen renderer](examples/curved_finish.glsl). Set the drawing-buffer size in `uResolution` and sweep `uLightAzimuth` in radians. `uSpecimen` 0 and 1 compare the same 0.055-unit-deep chevron on brass cylinder and plate. Modes 2 and 3 show a chipped 0.052-unit enamel layer and a cutaway through its edge.

@@ -14,3 +14,5 @@ Draw a full-screen triangle in WebGL2 and set `uResolution` to the drawing-buffe
 | `uReference` | Enable finer traversal when checking intersections. |
 
 Some water studies expose additional controls. For example, [tidal marsh](lib/08_tidal_marsh.glsl) accepts both `uTide` and `uTime`.
+
+Birch peat upland supports `uWindStrength` (0–1), `uTime` (seconds), and `uWindHeading` (world XZ direction). A gust front travels 48 metres in five seconds, sampled at each tree root. The trunk and main fork keep their original geometry. Outer branches, foliage intersections and the shadows cast by those crowns follow the gust.
