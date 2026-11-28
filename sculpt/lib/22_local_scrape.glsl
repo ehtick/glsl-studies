@@ -14,3 +14,13 @@ float localScrape(float stock, vec3 toolPoint, float radius, float reach, float 
     float tool = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
     return max(stock, -tool);
 }
+
+// Translate the same cutter along its local X axis. halfTravel measures the
+// distance from the stroke centre to each cap centre. Its swept planar land
+// has straight sides, two round ends, and the same bounded axial reach.
+float localScrapeStroke(float stock, vec3 toolPoint, float halfTravel, float radius, float reach,
+                        float shoulder) {
+    float travel = max(halfTravel, 0.);
+    toolPoint.x -= clamp(toolPoint.x, -travel, travel);
+    return localScrape(stock, toolPoint, radius, reach, shoulder);
+}

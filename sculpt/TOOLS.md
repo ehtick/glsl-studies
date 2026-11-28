@@ -5,7 +5,7 @@ Studies 21–28 operate in model units. Stock fields are negative inside a solid
 | Study | Caller supplies | Example |
 | --- | --- | --- |
 | 21 · Selected-edge finish | Two signed plane distances, their normal dot product, and the setback or radius. The three-plane function supports orthogonal corners. | Matching chamfered brass and filleted steel gauge blocks. |
-| 22 · Local planar scrape | A point in a finite tool frame with its origin on the finished plane. Radius, reach, and shoulder control the footprint. | Separate flat lands cut into a limestone blank. |
+| 22 · Local planar scrape | A point in a finite tool frame with its origin on the finished plane. Radius, reach, and shoulder control the footprint. | Swept, rounded-end scrape tracks across a bedded limestone blank. |
 | 23 · Profiled engraving | Distance to a centreline, face height, depth, and a V, ball, or flat cutter. The V half-angle is in radians. | Three R cuts in one brass plate, with a finished edge and a local scrape at the corner. |
 | 24 · Outline emboss and deboss | A closed outline, signed relief, wall draft, cap rounding, and available backing. | A B with two counters on a domed seal, a raised rim, and a pressed inner ring. |
 | 25 · Stepped pocket | Outer outline, depth to the first ledge, total floor depth, and ledge width. | An aluminium housing with a recessed seat, milled slots, and counterbored mounting holes. |
@@ -16,6 +16,8 @@ Studies 21–28 operate in model units. Stock fields are negative inside a solid
 ## Applying the operators
 
 **Selecting an edge.** For a convex intersection of two planar faces, replace the sharp field `max(a,b)` with `edgeFinishPair(a,b,normalDot,width,roundness)` before combining other face constraints. Use `edgeFinishInside` for an inside corner of a union. For a box with all edges selected, pass `abs(p) - halfSize` to `edgeFinishCorner`. Keep the tool smaller than adjacent features. Automatic edge detection and arbitrary three-plane mitres are outside these functions’ contracts.
+
+**Sweeping a scrape.** Use `localScrapeStroke` with a half-travel distance to extend the footprint along the tool’s local X axis. At zero travel it evaluates the original circular cutter. Radius, shoulder and axial reach retain their original dimensions.
 
 **Selecting a face.** Supply a continuous local chart around the operation. For a planar surface, project the sample onto two unit tangent axes for the outline or path, and onto the outward normal for height. On a curved surface, use the local parameterization and account for its stretch. Restrict the chart to the intended piece of stock when another wall shares its projection. For a blind pocket or deboss, reserve the desired back-wall thickness when setting depth.
 
