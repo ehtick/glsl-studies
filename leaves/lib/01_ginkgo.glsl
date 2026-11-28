@@ -219,8 +219,9 @@ vec3 windPose = vec3(0.);
 float windStep = 1.;
 vec2 windPadding = vec2(0.);
 
+// Inlined from common/wind.glsl for standalone fragment shader hosts.
 // Steady periodic response of a damped spring to cos(n*phase).
-float springHarmonic(float phase, float n) {
+float windSpringHarmonic(float phase, float n) {
     float ratio = n / 3.35;
     float realPart = 1. - ratio * ratio;
     float loss = 2. * .24 * ratio;
@@ -228,23 +229,27 @@ float springHarmonic(float phase, float n) {
            / (realPart * realPart + loss * loss);
 }
 
-void prepareGinkgoWind() {
-    float strength = clamp(uWindStrength, 0., 1.);
-    if (strength == 0.) return;
-    float phase = TAU * (mod(uTime, 5.) / 5.);
+// Returns dimensionless bend, axial roll (radians) and dimensionless edge flex.
+vec3 windSample(float seconds, float period, float intensity) {
+    float strength = clamp(intensity, 0., 1.);
+    if (strength == 0. || period <= 0.) return vec3(0.);
+    float phase = 6.28318530718 * (mod(seconds, period) / period);
     float gust = .5 - .5 * cos(phase);
     gust *= gust;
     gust *= gust;
     // sin(phase/2)^8, expanded into four harmonics. Each harmonic gets
     // its own amplitude and phase lag, so the stalk recoils on release.
-    float bend = (35. - 56.*springHarmonic(phase,1.) + 28.*springHarmonic(phase,2.)
-                  - 8.*springHarmonic(phase,3.) + springHarmonic(phase,4.)) / 128.;
+    float bend = (35. - 56.*windSpringHarmonic(phase,1.) + 28.*windSpringHarmonic(phase,2.)
+                  - 8.*windSpringHarmonic(phase,3.) + windSpringHarmonic(phase,4.)) / 128.;
     float load = strength * gust;
     float flutter = smoothstep(.18, .76, load);
-    windPose = vec3(.115 * strength * bend,
+    return vec3(strength * bend,
                     .16 * load + .43 * flutter * sin(8.*phase - .55),
-                    .055 * flutter * sin(8.*phase - 1.18));
+                    flutter * sin(8.*phase - 1.18));
+}
 
+void prepareGinkgoWind() {
+    windPose = vec3(.115, 1., .055) * windSample(uTime, 5., uWindStrength);
     // Rest XY radius about the stalk centre < 1.25 in the original box.
     // Rotation moves a point by at most radius*abs(angle).
     float turn = 1.25 * abs(windPose.y) + abs(windPose.z);
