@@ -31,6 +31,11 @@ precision highp float;
 
 uniform vec2  uResolution;
 uniform float uTime;
+uniform float uWindStrength; // 0 = original still study, 1 = full gust
+uniform vec3 uWindDirection; // object-space direction; zero selects the showcase wind
+uniform vec3 uWindWaveVector; // world-space cycles per unit; zero = simultaneous arrival
+uniform vec3 uWindAnchorWorld; // world position of the planted blade
+uniform highp uint uWindID; // persistent instance ID
 uniform vec3  uCamPos;
 uniform vec3  uCamTarget;
 uniform float uCamFov;
@@ -111,9 +116,139 @@ float projectGrassS(vec3 p) {
     return s;
 }
 
+// Inlined subset of common/wind.glsl for standalone shader hosts.
+float windSpringHarmonic(float phase, float n) {
+    float ratio = n / 3.35;
+    float realPart = 1. - ratio * ratio;
+    float loss = 2. * .24 * ratio;
+    return (realPart * cos(n * phase) + loss * sin(n * phase))
+           / (realPart * realPart + loss * loss);
+}
+
+// Returns dimensionless bend, axial roll (radians) and dimensionless edge flex.
+vec3 windResponse(float seconds, float period, float intensity, float flutterPhase) {
+    float strength = clamp(intensity, 0., 1.);
+    if (strength == 0. || period <= 0.) return vec3(0.);
+    float phase = 6.28318530718 * (mod(seconds, period) / period);
+    float gust = .5 - .5 * cos(phase);
+    gust *= gust;
+    gust *= gust;
+    // sin(phase/2)^8, expanded into four harmonics. Each harmonic gets
+    // its own amplitude and phase lag, so the stalk recoils on release.
+    float bend = (35. - 56.*windSpringHarmonic(phase,1.) + 28.*windSpringHarmonic(phase,2.)
+                  - 8.*windSpringHarmonic(phase,3.) + windSpringHarmonic(phase,4.)) / 128.;
+    float load = strength * gust;
+    float flutter = smoothstep(.18, .76, load);
+    return vec3(strength * bend,
+                    .16 * load + .43 * flutter * sin(8.*phase + flutterPhase - .55),
+                    flutter * sin(8.*phase + flutterPhase - 1.18));
+}
+
+// Deterministic [0,1) variate. Keep the same persistent ID through reordering/LOD.
+float windTrait(highp uint id, highp uint stream) {
+    highp uint x = id * 747796405u + stream * 2891336453u + 1u;
+    x ^= x >> 16u;
+    x *= 2246822519u;
+    x ^= x >> 13u;
+    x *= 3266489917u;
+    x ^= x >> 16u;
+    return float(x >> 8u) / 16777216.;
+}
+
+// waveVector points downwind, in gust cycles per world unit. Its reciprocal
+// magnitude is the distance between fronts. Use the same field for all leaves.
+// One period contains one main gust. The envelope repeats after three gusts.
+vec3 windInstanceSample(float seconds, float period, float intensity,
+                        vec3 restAnchorWorld, vec3 waveVector, highp uint persistentID) {
+    if (period <= 0. || intensity <= 0.) return vec3(0.);
+    float cycles = mod(seconds, 3. * period) / period - dot(restAnchorWorld, waveVector);
+    float envelope = .84 + .16*cos(2.09439510239 * cycles);
+    float lag = .035 * (windTrait(persistentID, 0u) - .5);
+    float flutterPhase = 6.28318530718 * windTrait(persistentID, 1u);
+    vec3 response = windResponse((cycles-lag)*period, period,
+                                 clamp(intensity, 0., 1.) * envelope, flutterPhase);
+    response.x *= mix(.82, 1.18, windTrait(persistentID, 2u));
+    response.yz *= mix(.75, 1.25, windTrait(persistentID, 3u));
+    return response;
+}
+
+mat3 windFrame(vec3 axis, vec3 direction) {
+    float axisLength = length(axis);
+    vec3 z = axisLength > 0.0 ? axis / axisLength : vec3(0., 0., 1.);
+    vec3 y = direction - z * dot(direction, z);
+    if (dot(y, y) <= 1e-10 * dot(direction, direction)) {
+        vec3 ref = abs(z.y) < .9 ? vec3(0., 1., 0.) : vec3(1., 0., 0.);
+        y = ref - z * dot(ref, z);
+    }
+    y = normalize(y);
+    return mat3(cross(y, z), y, z);
+}
+
+float windTransverseLoad(mat3 frame, vec3 direction) {
+    float speed = length(direction);
+    if (speed == 0.) return 0.;
+    return min(1., length(cross(frame[2], direction / speed)));
+}
+
+// pose.x is tip displacement in object units, pose.y is tip twist in radians.
+// The two ends join constant poses with zero first derivative.
+vec2 windSection(float station, float span, vec2 pose) {
+    return span > 0. ? pose * smoothstep(0., span, station) : vec2(0.);
+}
+
+vec2 windRotate(vec2 p, float angle) {
+    float c = cos(angle), s = sin(angle);
+    return mat2(c, s, -s, c) * p;
+}
+
+vec3 windRestPoint(vec3 point, vec3 anchor, mat3 frame, float span, vec2 pose) {
+    if (span <= 0. || all(equal(pose, vec2(0.)))) return point;
+    vec3 p = transpose(frame) * (point - anchor);
+    if (p.z <= 0.) return point;
+    vec2 section = windSection(p.z, span, pose);
+    p.xy = windRotate(p.xy - vec2(0., section.x), -section.y);
+    return anchor + frame * p;
+}
+
+// queryRadius bounds transverse distance over the entire marched WORLD
+// region (in the same coordinate system as the anchor), including empty space.
+float windMarchScale(float queryRadius, float span, vec2 pose) {
+    if (span <= 0.) return 1.;
+    float shear = (1.5 / span) * (abs(pose.x)
+                + abs(pose.y) * (max(0., queryRadius) + abs(pose.x)));
+    return 2. / (sqrt(4. + shear * shear) + shear);
+}
+
+// Use the root-to-tip chord as the station axis. The complete sheath lies
+// behind this plane; spatial queries on the moving blade recover rest space.
+const vec3 grassBoxMin = vec3(-.34,-1.06,-.52);
+const vec3 grassBoxMax = vec3(.36,.54,.92);
+mat3 grassFrame;
+vec3 grassAnchor;
+float grassSpan;
+vec2 grassPose = vec2(0.);
+vec3 grassPadding = vec3(0.);
+float grassStep = 1.;
+
+void prepareGrassWind() {
+    if (uWindStrength <= 0.) return;
+    grassAnchor = grassCenter(.085);
+    vec3 chord = grassCenter(1.) - grassAnchor;
+    grassSpan = length(chord);
+    vec3 flow = any(notEqual(uWindDirection,vec3(0.))) ? uWindDirection : vec3(.88,.06,.47);
+    grassFrame = windFrame(chord,flow);
+    vec3 gust = windInstanceSample(uTime,5.,uWindStrength,uWindAnchorWorld,uWindWaveVector,uWindID);
+    grassPose = vec2(.24*grassSpan*gust.x,.64*gust.y)*windTransverseLoad(grassFrame,flow);
+    vec3 extent = max(abs(grassBoxMin-grassAnchor),abs(grassBoxMax-grassAnchor));
+    float radius = length(extent);
+    grassPadding = abs(grassFrame[1]*grassPose.x) + vec3(radius*min(2.,abs(grassPose.y)));
+    grassStep = windMarchScale(length(extent+grassPadding),grassSpan,grassPose);
+}
+
 // Returns vec2(dist, partID: 0=blade, 1=basal sheath)
 // attr = vec4(veinMask, sideSign, thick, sAlong)
 vec2 leafSDF(vec3 p, out vec4 attr) {
+    if (uWindStrength > 0.) p = windRestPoint(p,grassAnchor,grassFrame,grassSpan,grassPose);
     float s = projectGrassS(p);
     vec3 c = grassCenter(s);
     vec3 T = grassTangent(s);
@@ -202,11 +337,11 @@ float softShadow(vec3 ro, vec3 rd, float mint, float maxt) {
     float res = 1.0;
     float t = mint;
     vec4 a;
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < (uWindStrength > 0. ? 128 : 18); i++) {
         float h = leafSDF(ro + rd * t, a).x;
         if (h < 0.0005) return 0.0;
         res = min(res, 10.0 * h / t);
-        t += clamp(h, 0.007, 0.07);
+        t += uWindStrength > 0. ? min(h*grassStep,.07) : clamp(h, 0.007, 0.07);
         if (t > maxt) break;
     }
     return clamp(res, 0.0, 1.0);
@@ -329,6 +464,7 @@ vec3 shadeLeaf(vec3 ro, vec3 rd, float t, float part, vec4 attr, float pxScale) 
 }
 
 void main() {
+    prepareGrassWind();
     vec2 res = (uResolution.x > 1.0 && uResolution.y > 1.0) ? uResolution : vec2(960.0, 720.0);
     vec2 uv = (gl_FragCoord.xy - 0.5 * res) / res.y;
 
@@ -349,7 +485,7 @@ void main() {
     getLighting(keyDir, keyCol, fillDir, fillCol, backDir, backCol, bgTop, bgBot);
     vec3 col = mix(bgBot, bgTop, smoothstep(-0.45, 0.55, uv.y)) * (1.0 - 0.25 * dot(uv, uv));
 
-    vec2 box = boxIntersect(camPos, rd, vec3(-0.34, -1.06, -0.52), vec3(0.36, 0.54, 0.92));
+    vec2 box = boxIntersect(camPos, rd, grassBoxMin-grassPadding, grassBoxMax+grassPadding);
     if (box.y > max(box.x, 0.0)) {
         float t = max(box.x, 0.001);
         float tMax = box.y;
@@ -358,11 +494,14 @@ void main() {
         vec2 hit = vec2(1e5, 0.0);
         bool found = false;
 
-        for (int i = 0; i < 128; i++) {
+        for (int i = 0; i < (uWindStrength > 0. ? 1024 : 128); i++) {
             hit = leafSDF(camPos + rd * t, attr);
             if (hit.x < 0.00045) { found = true; break; }
             prevT = t;
-            t += max(hit.x, 0.0009);
+            // The curled halves approach edge-on below a pixel at the split.
+            // Limit strides locally where the closest ribbon can change sides.
+            float stride = (attr.w > .73 && hit.x < .045) ? .00075 : .025;
+            t += uWindStrength > 0. ? min(stride,hit.x*grassStep) : max(hit.x, 0.0009);
             if (t > tMax) break;
         }
         if (found) {

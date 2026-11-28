@@ -202,6 +202,8 @@ Standalone fragment shaders; no texture or mesh inputs. Set `uResolution` to the
 
 Ginkgo supports a five-second wind loop. Set `uWindStrength` between 0 and 1 and pass seconds to `uTime`. For a fixed camera while changing strength, set `uCamFov` to 46 degrees. [Model and validation](leaves/GINKGO_WIND.md)
 
+The grass blade accepts the same wind-strength and time controls. Its three-gust cycle lasts 15 seconds. For a patch, pass each blade’s planted world position to `uWindAnchorWorld`, assign a stable unsigned `uWindID`, and use one shared `uWindWaveVector` (downwind unit vector divided by gust wavelength). Set `uWindDirection` in blade-local coordinates when rotating instances. The basal sheath stays fixed. [Grass shader](leaves/lib/10_grass_blade.glsl) · [Wind field and units](common/WIND.md)
+
 <table>
   <tr>
     <td><a href="leaves/lib/01_ginkgo.glsl"><img src="previews/leaves/01_ginkgo.jpg" alt="Ginkgo render" width="300"><br>Ginkgo</a></td>
