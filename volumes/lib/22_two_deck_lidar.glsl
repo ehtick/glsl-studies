@@ -17,7 +17,13 @@ vec3 experiment(vec2 uv) {
         return vec3(.007, .017, .038) + cloud * vec3(.35, .47, .61) + beam * vec3(.13, 2., .82);
     }
     // Vertical coordinate spans round-trip times [0,8] in units with c=1.
-    float x = .12 + 1.65 * returned(z);
+    float signal = 0., norm = 0.;
+    for (int tap = -3; tap <= 3; tap++) {
+        float offset = .033 * float(tap), weight = bell(offset, .065);
+        signal += weight * returned(max(0., z + offset));
+        norm += weight;
+    }
+    float x = .12 + 1.65 * signal / norm;
     float trace = bell(uv.x - x, .014);
     return vec3(.006, .018, .026) + vec3(.20, 1.7, 1.) * trace +
            vec3(.07, .21, .18) * bell(z - pulse, .018);

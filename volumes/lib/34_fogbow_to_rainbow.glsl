@@ -482,14 +482,22 @@ const vec3 largeDrops[241] = vec3[241](vec3(8.4442203e-03, 1.0127516e-02, 8.6602
                                        vec3(2.1909172e-03, 1.4582955e-03, 1.2078870e-03),
                                        vec3(4.2117881e-03, 2.6421629e-03, 1.1296286e-03));
 
-vec3 experiment(vec2 uv) {
-    float angle = degrees(scatteringAngle(vec2(uv.x * .47, uv.y * .30 + .78)));
+vec3 dropletPhase(float angle) {
     float index = (angle - 26.) * 10.;
     float i = clamp(index, 0., 240.);
     int k = min(int(i), 239);
     float largeFraction = .5 - .5 * cos(.69 * uTime);
-    vec3 p = mix(mix(smallDrops[k], smallDrops[k + 1], i - float(k)),
-                 mix(largeDrops[k], largeDrops[k + 1], i - float(k)), largeFraction);
+    return mix(mix(smallDrops[k], smallDrops[k + 1], i - float(k)),
+               mix(largeDrops[k], largeDrops[k + 1], i - float(k)), largeFraction);
+}
+vec3 experiment(vec2 uv) {
+    vec2 slope = vec2(uv.x * .47, uv.y * .30 + .78);
+    float angle = degrees(scatteringAngle(slope));
+    vec3 p = vec3(0.);
+    for (int j = 0; j < 5; j++) {
+        float sampleAngle = degrees(diskSampleAngle(slope, j, .00465));
+        p += dropletPhase(sampleAngle) * .2;
+    }
     float range = smoothstep(26., 27., angle) * (1. - smoothstep(49., 50., angle));
     float rain = .6 + .65 * billow(vec3(uv * 3., 1.));
     return vec3(.055, .080, .10) * rain + 4.3 * p * range * rain;

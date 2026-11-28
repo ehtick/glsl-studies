@@ -151,17 +151,27 @@ const vec3 gloryPhase[151] = vec3[151](vec3(1.1522892e-01, 1.9263496e-02, 3.9638
                                        vec3(7.4191706e-03, 1.0578869e-02, 1.0612288e-02),
                                        vec3(8.0419224e-03, 1.0704032e-02, 1.0686335e-02));
 
-vec3 experiment(vec2 uv) {
-    vec2 center = vec2(.14 * sin(.48 * uTime), .05);
-    vec2 q = uv - center;
-    float angle = degrees(scatteringAngle(.16 * q));
+vec3 dropletPhase(float angle) {
     float index = angle * 10.;
     float i = clamp(index, 0., 150.);
     int k = min(int(i), 149);
-    vec3 phase = mix(gloryPhase[k], gloryPhase[k + 1], i - float(k));
+    return mix(gloryPhase[k], gloryPhase[k + 1], i - float(k));
+}
+vec3 experiment(vec2 uv) {
+    vec2 center = vec2(.14 * sin(.48 * uTime), .05);
+    vec2 q = uv - center;
+
+    vec2 slope = .16 * q;
+    vec3 phase = vec3(0.);
+    for (int j = 0; j < 5; j++) {
+        float sampleAngle = degrees(diskSampleAngle(slope, j, .00465));
+        phase += dropletPhase(sampleAngle) * .2;
+    }
     float fog = .30 + .85 * billow(vec3(uv * 4. + vec2(.05 * uTime, 0.), 1.));
     vec2 shadow = q - vec2(.025 * sin(uTime), 0.);
     float plane = max(bell(shadow.x, .015) * bell(shadow.y, .105),
                       bell(shadow.x, .11) * bell(shadow.y, .014));
+    float tail = bell(shadow.x, .047) * bell(shadow.y + .068, .010);
+    plane = max(plane, tail);
     return fog * (vec3(.045, .058, .075) + phase * 6.) * (1. - .79 * plane);
 }

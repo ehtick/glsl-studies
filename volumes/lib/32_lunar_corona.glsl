@@ -19,14 +19,18 @@ float airy(float x) {
     return amplitude * amplitude;
 }
 vec3 experiment(vec2 uv) {
-    float angle = scatteringAngle(.105 * (uv - vec2(.03, .08)));
+    vec2 slope = .105 * (uv - vec2(.03, .08));
+    float angle = scatteringAngle(slope);
     float radius = 9. + 3. * sin(.54 * uTime), spread = .05 + .085 * (1. - cos(.32 * uTime));
     vec3 L = vec3(0.);
     vec3 wavelengths = wavelengthMicrons();
     for (int j = 0; j < 5; j++) {
         float a = radius * (1. + spread * float(j - 2));
-        vec3 x = (2. * pi * a * sin(angle)) / wavelengths;
-        L += vec3(airy(x.r), airy(x.g), airy(x.b)) / 5.;
+        for (int k = 0; k < 5; k++) {
+            float theta = diskSampleAngle(slope, k, .00445);
+            vec3 x = (2. * pi * a * sin(theta)) / wavelengths;
+            L += vec3(airy(x.r), airy(x.g), airy(x.b)) / 25.;
+        }
     }
     float cloud = .23 + .80 * billow(vec3(3. * uv, .065 * uTime));
     return nightSky(uv) * .5 + cloud * (vec3(.031, .040, .069) + 15. * L) +

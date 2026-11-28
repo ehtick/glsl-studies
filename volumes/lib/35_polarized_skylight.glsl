@@ -14,5 +14,8 @@ vec3 experiment(vec2 uv) {
     vec3 haze = horizon * vec3(.13, .11, .10);
     vec3 filtered = transmitted * sky + .5 * haze;
     vec3 image = mix((1. + mu * mu) * sky + haze, filtered, glass);
+    float rim = bell(length(uv) - .745, .006);
+    float notch = pow(abs(dot(normalize(uv + vec2(1.e-7)), vec2(sin(axis), cos(axis)))), 90.);
+    image += rim * notch * vec3(.72, .55, .31);
     return mix(image, vec3(.024, .027, .031), bell(length(uv) - .77, .009));
 }

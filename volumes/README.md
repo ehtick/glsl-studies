@@ -61,26 +61,26 @@ Append [the emission check](checks/emission.glsl) to the common functions and dr
 
 ## Studies 21–40
 
-Set `uResolution` to the framebuffer size and `uTime` in seconds. Time scrubs the experimental parameter described below. Scenes return linear RGB radiance before a shared display transform. Some show an instrument trace, a material cross-section or an angular sky view. All have fixed integration settings. The nebula pair also accepts `uDebug=2` for scattered light and `3` for emitted light.
+Set `uResolution` to the framebuffer size and `uTime` in seconds. Time scrubs the experimental parameter described below. Scenes return linear RGB radiance before a shared display transform. Some show an instrument trace, a material cross-section or an angular sky view. Set `uReference=1` for finer integration in 21, 23–25, 28, 31 and 38–40. The nebula pair also accepts `uDebug=2` for scattered light and `3` for emitted light.
 
 | Study | What to inspect |
 | --- | --- |
 | [Dust sheet echo](lib/21_dust_sheet_echo.glsl) | An isolated pulse illuminates a stationary, tilted dust sheet. The delay is the excess path length relative to the direct flash, with a distant observer and light speed set to one. |
-| [Two deck lidar](lib/22_two_deck_lidar.glsl) | The two peaks on the right are the expected monostatic return profile. The ordinate represents twice the range in light-travel units. The upper deck moves while the nearer peak stays fixed. |
-| [Range gated fog](lib/23_range_gated_fog.glsl) | Two plates lie at different ranges in homogeneous fog. The temporal gate weights the targets and each fog sample by round-trip travel time. |
+| [Two deck lidar](lib/22_two_deck_lidar.glsl) | The two peaks on the right show the monostatic return after convolution with a finite Gaussian pulse. The ordinate represents twice the range in light-travel units. The upper deck moves while the nearer peak stays fixed. |
+| [Range gated fog](lib/23_range_gated_fog.glsl) | A square and a disk lie at different ranges in a fog bank with uneven backscatter. The temporal gate weights the targets and each fog sample by round-trip travel time. |
 | [Pulsating dust cavity](lib/24_pulsating_dust_cavity.glsl) | A periodic source illuminates different depths of a corrugated shell at different phases. Front and rear material have different illustrative tints. |
 | [Fluorescent dye](lib/25_fluorescent_dye.glsl) | The blue pump decays along each chord of a dye ellipsoid. Absorbed excitation supplies a green emission term integrated towards the viewer. Time modulates the pump down to zero. |
-| [Bioluminescent wake](lib/26_bioluminescent_wake.glsl) | Pairs of decaying, spreading patches follow the historical track of a moving hull. Time integration models wake persistence. |
-| [Diver colour chart](lib/27_diver_colour_chart.glsl) | Increasing depth filters ambient daylight. A local lamp sweeps over eighteen patches and switches off during part of the cycle. |
+| [Bioluminescent wake](lib/26_bioluminescent_wake.glsl) | Pairs of decaying, spreading patches leave the stern perpendicular to the heading at each point on the hull’s track. Time integration models wake persistence. |
+| [Diver colour chart](lib/27_diver_colour_chart.glsl) | Increasing depth filters ambient daylight. A local lamp sweeps over twelve coloured patches and six neutral reference patches, then switches off during part of the cycle. |
 | [Off axis strobe](lib/28_off_axis_strobe.glsl) | The strobe moves sideways while aiming at a fixed ring. Only particles inside both its cone and the view ray contribute backscatter. |
 | [Cirrus ice halo](lib/29_cirrus_ice_halo.glsl) | A three-band geometric-optics quadrature samples a 60° ice prism over incident impact parameters. Its minimum deviation determines the inner edge of the halo. |
 | [Plate crystal sundogs](lib/30_plate_crystal_sundogs.glsl) | The same prism distribution acts in azimuth. A varying elevation spread approximates a distribution of plate tilts for a low sun. |
 | [Ice plate light pillar](lib/31_ice_plate_light_pillar.glsl) | Integrate plate orientations along the camera ray. The half-vector between the light and observer selects the reflecting plates. |
-| [Lunar corona](lib/32_lunar_corona.glsl) | Five droplet radii contribute circular-aperture diffraction patterns. Radius changes ring spacing and size spread softens the rings. |
+| [Lunar corona](lib/32_lunar_corona.glsl) | Five droplet radii contribute circular-aperture diffraction patterns integrated over a finite lunar disk. Radius changes ring spacing and size spread softens the rings. |
 | [Aircraft glory](lib/33_aircraft_glory.glsl) | Look around the moving aircraft shadow for the backscatter structure in the tabulated water-droplet phase function. |
 | [Fogbow to rainbow](lib/34_fogbow_to_rainbow.glsl) | An animated mixture changes the optical fractions of two populations of water droplets. Both lookup tables sample scattering angle relative to the antisolar point. |
 | [Polarized skylight](lib/35_polarized_skylight.glsl) | A rotating circular analyzer covers part of a single-scattered Rayleigh sky. The uncovered sky provides a simultaneous comparison. |
-| [Milk pencil beam](lib/36_milk_pencil_beam.glsl) | Look down on the entry spot in an optically thick dish. A dipole diffusion profile predicts diffuse exitance versus radial offset from the point of illumination. |
+| [Milk pencil beam](lib/36_milk_pencil_beam.glsl) | Look down on a finite illuminated spot in an optically thick dish. A dipole diffusion profile predicts diffuse exitance versus radial offset from the point of illumination. |
 | [Marble relief](lib/37_marble_relief.glsl) | A thickness wedge and curved ridge attenuate a moving backlight. A finite lateral blur approximates diffusion across nearby points. |
 | [Nebula pair](lib/38_nebula_pair.glsl) | Dust scatters a nearby star’s light and an ionized shell emits red light. Use the component selector to separate the two along the same ray. |
 | [Zodiacal dust disk](lib/39_zodiacal_dust_disk.glsl) | An observer at one astronomical unit looks through a flattened dust disk. The integral includes solar falloff, dust density and a scattering phase function. |
@@ -92,6 +92,26 @@ The glory and fogbow tables were calculated with Scott Prahl’s miepython 3.0.2
 
 The milk experiment uses a homogeneous half-space dipole with illustrative coefficients. The marble relief uses thickness-dependent attenuation and a finite disk filter. The ice halo and sundogs use geometrical prism deviation and prescribed orientation statistics. Exposure, time and length scales are chosen for inspection. [Jensen et al., subsurface transport](https://graphics.stanford.edu/~srm/publications/SG01-subsurf-abstract.html) · [National Weather Service, ice optics](https://www.weather.gov/arx/why_halos_sundogs_pillars)
 
-To run the [numerical checks](checks/experiments.glsl), assemble the selected experiment and substitute the check for the renderer. Define `STUDY` to the scene number and set the time given in the check. The six cases test two lidar peaks, near-target gating, fluorescence with the pump off, halo contrast, the first diffraction zero and milk’s radial falloff.
+To run the [numerical checks](checks/experiments.glsl), assemble the selected experiment and substitute the check for the renderer. Define `STUDY` to the scene number and set the time given in the check. The seven checks cover the two lidar peaks, near-target gating, dye path lengths and extinction with the pump off, halo contrast, the first diffraction zero, the disk quadrature’s radial second moment and milk’s radial falloff.
 
 Observational references include [Hubble light echoes](https://science.nasa.gov/mission/hubble/science/science-highlights/seeing-light-echoes/), [NASA cloud lidar](https://espo.nasa.gov/casie/content/Statistics_of_Cloud_Optical_Properties_from_Airborne_Lidar_Measurements), [NOAA on ocean colour](https://oceanservice.noaa.gov/facts/oceanblue.html), [NOAA on bioluminescence](https://oceanservice.noaa.gov/facts/biolum.html), [ESO reflection and emission nebulae](https://www.eso.org/public/images/potw2340a/) and [ESO zodiacal light and airglow](https://www.hq.eso.org/public/images/potw1614a/).
+
+### Optical detail and sampling
+
+In the dye study, the pump ray intersects the ellipsoid along its tilted axis. The green emission samples that incoming path, then attenuates along the separate path to the viewer. The ice halo and sundogs apply unpolarized Fresnel transmission at both prism faces. The glory, fogbow and lunar corona use five directions across a uniform source disk, with offsets chosen to reproduce its radial second moment. These five samples approximate the finite source and retain the original three wavelength bands.
+
+The nebula integrates attenuation from its embedded star to each scattering sample and again from the sample to the camera. The cavity and nebula attenuate their visible stars only through foreground material. In the marble relief, raking surface illumination reveals the carved ridge alongside the light transmitted through the wedge.
+
+The table reports the larger of the two image differences at times 1.4 and 5.6 for each scene. Each comparison uses the same 240 × 180 framebuffer and display transform. Mean and 99th percentile are absolute 8-bit channel differences. They measure spatial integration for these two frames.
+
+| Study | Mean | 99th percentile |
+| --- | ---: | ---: |
+| Dust sheet echo | 0.002 | 0 |
+| Range gated fog | 0.016 | 1 |
+| Pulsating dust cavity | 0.120 | 1 |
+| Fluorescent dye | 0.002 | 0 |
+| Off axis strobe | 0.076 | 2 |
+| Ice plate light pillar | 0.001 | 0 |
+| Nebula pair | 0.067 | 1 |
+| Zodiacal dust disk | 0.007 | 0 |
+| Night limb airglow | 0.000 | 0 |
