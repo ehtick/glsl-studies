@@ -2,7 +2,7 @@
 precision highp float;
 precision highp int;
 
-// A failed cone flank feeds several superposed tongues of block lava.
+// A breached volcanic cinder cone feeding overlapping tongues of blocky basaltic lava.
 // World coordinates in metres; +Y up. See terrain/SECOND_SERIES.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
@@ -10,7 +10,11 @@ uniform float uSlide;    // lateral camera translation in metres
 uniform bool uReference; // finer primary traversal for intersection checks
 uniform vec3 uEye, uTarget;
 out vec4 fragColor;
+
 float sat(float x) { return clamp(x, 0., 1.); }
+float sq(float x) { return x * x; }
+float band(float a, float b, float x) { return smoothstep(a, b, x); }
+
 float hash(vec2 p) {
   vec3 a = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
   a += dot(a, a.yzx + 33.33);
@@ -19,23 +23,26 @@ float hash(vec2 p) {
 float n(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x),
-             f.y);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+             mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
 }
 const mat2 R = mat2(.8, .6, -.6, .8);
 float fb(vec2 p) {
-  return .54 * n(p) + .27 * n(R * p * 2.03 + 17.) + .13 * n(p * 4.19 - 8.) + .06 * n(R * p * 8.37);
+  return .54 * n(p) + .27 * n(R * p * 2.03 + 17.) + .13 * n(p * 4.19 - 8.) +
+         .06 * n(R * p * 8.37);
 }
 float ridge(vec2 p) { return 1. - abs(2. * fb(p) - 1.); }
-// Jittered sites: nearest distance, distance contrast at a boundary, cell key.
+
+// Fast 2x2 jittered Voronoi for blocky aa basalt plates.
 vec3 cells(vec2 p) {
-  vec2 b = floor(p);
+  vec2 b = floor(p), f = fract(p);
   float a = 8., c = 9., k = 0.;
-  for (int j = -1; j <= 1; j++)
-    for (int i = -1; i <= 1; i++) {
-      vec2 id = b + vec2(i, j);
+  for (int j = 0; j <= 1; j++)
+    for (int i = 0; i <= 1; i++) {
+      vec2 o = vec2(float(i), float(j)) - step(f, vec2(.5));
+      vec2 id = b + o;
       float h = hash(id);
-      vec2 v = id + .12 + .76 * vec2(h, hash(id + 37.)) - p;
+      vec2 v = o + .14 + .72 * vec2(h, hash(id + 37.)) - f;
       float d = dot(v, v);
       if (d < a) {
         c = a;
@@ -46,80 +53,111 @@ vec3 cells(vec2 p) {
     }
   return vec3(sqrt(a), sqrt(c) - sqrt(a), k);
 }
-float band(float a, float b, float x) { return smoothstep(a, b, x); }
-const float UNIT = 30.0, FAR = 2300.0, SLOPE = 4.0, HAZE = 3400.0;
+
+const float UNIT = 30.0, FAR = 2300.0, SLOPE = 4.1, HAZE = 3200.0;
 const vec3 EYE = vec3(-155.0, 79.0399933, -275.0);
 const vec3 LOOK = vec3(9.0, 32.1023941, -26.0);
 const vec3 CLOSE = vec3(36.0, 14.1584702, -131.0);
 const vec3 CLOOK = vec3(13.0, 64.0889893, -7.0);
 const vec3 REVERSE = vec3(190.0, 117.2795105, 148.0);
 const vec3 RLOOK = vec3(30.0, 20.8087711, -110.0);
-const vec3 SUN = vec3(-0.74, 0.56, -0.37);
+const vec3 SUN = vec3(-0.80, 0.34, -0.49);
 
 vec2 cone(vec2 p) {
   vec2 a = p * vec2(.95, 1.);
   float r = length(a);
   vec2 dir = a / max(r, .01);
-  float breach = band(.58, .98, dot(dir, normalize(vec2(.26, -1.))));
-  return vec2(r + 4. * sin(dir.x * 5.) + 5. * dir.x, breach);
+  float breach = band(.56, .98, dot(dir, normalize(vec2(.26, -1.))));
+  return vec2(r + 5. * sin(dir.x * 5.) + 6. * dir.x + 7. * (n(dir * 6.5 + 3.) - .5), breach);
 }
 float tongue(vec2 p, vec2 c, vec2 radii) {
   vec2 d = (p - c) / radii;
-  return 1. - band(.86, 1.02, length(d));
+  return 1. - band(.84, 1.02, length(d));
 }
 float lava(vec2 p) {
   p.x -= .21 * (-p.y) + 12. * sin(.037 * p.y) + 3. * sin(.12 * p.y);
   p += 11. * (vec2(n(p * .078), n(p * .068 + 23.)) - .5);
   float feeder = tongue(p, vec2(0, -107), vec2(18, 102));
   float mid = tongue(p, vec2(15, -159), vec2(26, 78));
-  float toes =
-      max(tongue(p, vec2(-14, -179), vec2(21, 52)), tongue(p, vec2(36, -217), vec2(29, 57)));
+  float toes = max(tongue(p, vec2(-14, -179), vec2(21, 52)),
+                   tongue(p, vec2(36, -217), vec2(29, 57)));
   return max(feeder, max(mid, toes));
 }
+
 float height(vec2 p) {
   vec2 c = cone(p);
   float r = c.x;
   vec2 dir = p / max(length(p), .1);
-  float chute = band(.45, .73, n(dir * 24. + .12 * sin(r * .062)));
-  float apron = (9. + 18. * n(dir * 8.)) * exp(-abs(r - 164.) / 34.);
-  float flank = max(0., (174. + 10. * n(dir * 7.) - r) * .56) + .34 * apron -
-                1.45 * chute * band(48., 106., r) * (1. - band(152., 190., r));
+  float chute = band(.42, .74, n(dir * 26. + .14 * sin(r * .062)));
+  float apron = (10. + 18. * n(dir * 8.)) * exp(-abs(r - 164.) / 34.);
+  float flank = max(0., (176. + 12. * n(dir * 7.) - r) * .56) + .34 * apron -
+                1.75 * chute * band(44., 106., r) * (1. - band(152., 190., r));
   float crater = 34. + .86 * max(0., r - 9.);
-  float pile = min(flank, crater) * (1. - .65 * c.y);
+  float pile = min(flank, crater) * (1. - .66 * c.y);
+
   float cover = lava(p), crust = 0.;
   if (cover > .001) {
-    vec3 block = cells(R * p * vec2(.55, .39));
-    float plate = min(1., block.y * 5.3);
-    crust = 1.15 * plate + .76 * plate * (n(p * .85) - .5) + 2.2 * fb(p * .081) +
-            .47 * abs(sin(p.x * .81 + p.y * .43)) * plate;
+    vec3 block = cells(R * p * vec2(.52, .38));
+    float plate = min(1., block.y * 5.2);
+    // Arcuate flow pressure ridges + raised jagged clinker plates
+    float pressureRidge = .85 * sin(p.y * .22 + 3.5 * fb(p * .045)) * cover;
+    crust = 1.35 * plate + .85 * plate * (n(p * .85) - .5) + 2.4 * fb(p * .081) +
+            .52 * abs(sin(p.x * .81 + p.y * .43)) * plate + pressureRidge;
   }
   float mantle = band(3., 42., pile);
-  float gutter = n(p / max(.1, length(p)) * 15.);
-  return pile + cover * (2.4 + crust) + cover * (1. - cover) * 2.7 + 2.4 * fb(p * .062) +
-         mantle * (3.8 * gutter + 1.6 * ridge(p * .095)) + .017 * p.y +
-         band(300., 680., length(p)) * 60. * fb(p * .008);
+  float gutter = n(p / max(.1, length(p)) * 16.);
+  // Raised lateral flow levees along lava edges
+  float levee = cover * (1. - cover) * 3.8;
+  return pile + cover * (2.6 + crust) + levee + 2.4 * fb(p * .062) +
+         mantle * (4.0 * gutter + 1.8 * ridge(p * .095)) + .017 * p.y +
+         band(300., 680., length(p)) * 68. * fb(p * .0075);
 }
+
 vec3 material(vec3 p, vec3 N, float px) {
   vec2 c = cone(p.xz);
-  float oxide = band(95., 38. + 95., 158. - c.x + 18. * fb(p.xz * .07));
-  vec3 scoria =
-      mix(vec3(.132, .10, .083), vec3(.36, .126, .064), oxide * (.5 + .43 * fb(p.xz * .19)));
-  float crust = fb(p.xz * .9);
-  vec3 basalt = mix(vec3(.032, .032, .032), vec3(.177, .155, .123), crust);
+  // Oxidized iron-rich red scoria around the warm summit vent grading into charcoal-black cinders
+  float oxide = band(80., 145., 165. - c.x + 22. * fb(p.xz * .065));
+  float fine = fb(p.xz * .22);
+  vec3 charcoal = vec3(.052, .048, .046);
+  vec3 rustScoria = vec3(.38, .115, .052);
+  vec3 ochreDust = vec3(.34, .21, .11);
+  vec3 scoria = mix(charcoal, rustScoria, oxide * (.45 + .55 * fine));
+  // Windblown pale desert tephra/dust settling in lower flatter aprons
+  float dustMask = (1. - band(6., 38., p.y)) * band(.80, .96, N.y) * band(.32, .72, fb(p.xz * .04));
+  scoria = mix(scoria, ochreDust, dustMask * .55);
+
+  // Dark glassy charcoal-black basaltic aa lava with subtle oxidized crevices & sparse pale lichen
+  float crust = fb(p.xz * .85);
+  vec3 basalt = mix(vec3(.024, .025, .027), vec3(.115, .102, .088), crust);
   float l = lava(p.xz);
-  return mix(scoria, basalt, l) * (.81 + .36 * n(p.xz * 3.2));
+  return mix(scoria, basalt, l) * (.82 + .34 * n(p.xz * 3.2));
 }
 
 vec3 sky(vec3 v, vec3 sun) {
   float y = max(.001, v.y);
-  vec3 c = mix(vec3(.71, .79, .84), vec3(.115, .297, .56), pow(sat(y), .48));
-  vec2 q = v.xz / (y + .048);
-  q = R * q * vec2(.73, 1.42) + vec2(39., 13.);
-  float cloud = .72 * fb(q * .76) + .20 * fb(q * 3.2) + .08 * fb(q * 12.);
-  float vapor = band(.49, .69, cloud) * band(.008, .14, y);
-  c = mix(c, mix(vec3(.66, .72, .78), vec3(.97, .955, .91), band(.48, .64, cloud)), vapor * .94);
   float s = max(dot(v, sun), 0.);
-  return c + vec3(.28, .19, .09) * pow(s, 14.) + vec3(1., .86, .65) * band(.99991, .99999, s);
+  vec3 zenith = vec3(.065, .20, .48);
+  vec3 horizon = vec3(.66, .71, .74);
+  vec3 c = mix(horizon, zenith, pow(sat(y), .48));
+  c += vec3(.50, .29, .13) * pow(s, 7.) * (1. - .55 * sat(y));
+  vec2 q = v.xz / (y + .055);
+  q = R * q * vec2(.72, 1.42) + vec2(39., 13.);
+  float cloud = .64 * fb(q * .78) + .26 * fb(q * 3.0) + .10 * n(q * 11.);
+  float vapor = band(.48, .72, cloud) * band(.01, .16, y);
+  vec3 cDark = mix(vec3(.48, .54, .64), vec3(.72, .60, .48), pow(s, 2.5));
+  vec3 cLit = vec3(1.16, 1.04, .88);
+  c = mix(c, mix(cDark, cLit, band(.46, .68, cloud) * (.55 + .45 * s)), vapor * .88);
+  c += vec3(.62, .38, .18) * pow(s, 28.) + vec3(3.0, 2.4, 1.6) * band(.9997, .99996, s);
+  return c;
+}
+
+vec3 aces(vec3 x) {
+  const mat3 m1 = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777);
+  const mat3 m2 = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602);
+  vec3 v = m1 * x;
+  vec3 a = v * (v + .0245786) - .000090537;
+  vec3 b = v * (.983729 * v + .4329510) + .238081;
+  return clamp(m2 * (a / b), 0., 1.);
 }
 
 void main() {
@@ -142,12 +180,13 @@ void main() {
   eye += uSlide * right;
   vec2 uv = (2. * gl_FragCoord.xy - uResolution) / uResolution.y;
   vec3 v = normalize(f + .50 * (uv.x * right + uv.y * up));
-  vec3 sun = normalize(uLight == 1 ? vec3(.32, .94, -.34) : uLight == 2 ? vec3(.8, .17, .4) : SUN);
+  vec3 sun = normalize(uLight == 1 ? vec3(.32, .94, -.34)
+                                   : uLight == 2 ? vec3(.84, .18, .42) : SUN);
+
   float t = 0., lo = 0., gap = 0.;
   bool hit = false;
   int steps = 0;
-  // No terrain crosses this ceiling, measured above the regional grade.
-  float grade = 0.017, ceiling = 180.0;
+  float grade = 0.017, ceiling = 190.0;
   float rise = v.y - grade * v.z;
   float above = eye.y - grade * eye.z - ceiling;
   if (above > 0.)
@@ -175,7 +214,10 @@ void main() {
       break;
   }
 
-  // Refine the first crossed interval before evaluating masks and normals.
+  vec3 sunCol = uLight == 1 ? vec3(1.62, 1.56, 1.44) : vec3(2.35, 1.62, 1.02);
+  vec3 skyAmb = vec3(.22, .34, .52);
+  vec3 bounceCol = vec3(.24, .12, .07);
+
   vec3 color = sky(v, sun);
   if (hit) {
     for (int i = 0; i < 7; i++) {
@@ -195,17 +237,16 @@ void main() {
     float hx = height(q + dx) - height(q - dx), hz = height(q + dx.yx) - height(q - dx.yx);
     vec3 normal = normalize(vec3(-hx, 2. * e, -hz));
     vec3 albedo = material(vec3(q.x, ground, q.y), normal, footprint);
-    float grain = fb(q / (UNIT * .027));
-    float bumpScale = UNIT * .025;
+
+    float grain = fb(q / (UNIT * .026));
+    float bumpScale = UNIT * .024;
     vec2 b = q / bumpScale + vec2(p.y / bumpScale * .65, 0.);
     float fade = 1. - band(.12, .8, footprint / bumpScale);
     normal = normalize(
         normal +
-        fade * .22 * vec3(n(b + .1) - n(b - .1), 0., n(b + vec2(.1, -.1)) - n(b - vec2(.1, -.1))));
-    albedo *=
-        .88 + .19 * grain + .12 * (n(b * 6.) - .5) * (1. - band(.03, .18, footprint / bumpScale));
+        fade * .28 * vec3(n(b + .1) - n(b - .1), 0., n(b + vec2(.1, -.1)) - n(b - vec2(.1, -.1))));
+    albedo *= .86 + .24 * grain + .12 * (n(b * 6.) - .5) * (1. - band(.03, .18, footprint / bumpScale));
 
-    // Bound the shadow query; stay near the surface while clearance is small.
     float vis = 1.;
     float reach = UNIT * .015;
     for (int i = 0; i < 64; i++) {
@@ -217,16 +258,28 @@ void main() {
       reach += clamp(g * .57, reach * .095 + UNIT * .004, reach * .25 + UNIT * .032);
     }
     float nd = max(dot(normal, sun), 0.);
-    vec3 illum = vec3(.29, .36, .46) * (.53 + .47 * normal.y) + vec3(1.32, 1.15, .93) * nd * vis;
+    vec3 illum = skyAmb * (.45 + .55 * normal.y) + bounceCol * (.45 + .55 * (1. - normal.y)) * .6 +
+                 sunCol * nd * vis;
     color = albedo * illum;
 
+    // Subtle glassy specular sheen on fresh fractured basalt lava crusts
+    float isLava = lava(q);
+    vec3 halfV = normalize(sun - v);
+    float spec = pow(max(dot(normal, halfV), 0.), 28.) * vis * isLava * .28;
+    color += sunCol * spec;
+
     float haze = 1. - exp(-t / HAZE);
-    color = mix(color, sky(vec3(v.x, .025, v.z), sun) * .89, haze);
+    vec3 fogCol = mix(vec3(.50, .54, .60), sky(vec3(v.x, .03, v.z), sun) * .85, .65);
+    color = mix(color, fogCol, haze);
+
     if (uDebug == 1)
       color = normal * .5 + .5;
     if (uDebug == 2)
       color = vec3(float(steps) / (uReference ? 2200. : 1500.), 0., t / FAR);
   } else if (uDebug == 2)
     color = t < FAR ? vec3(1, 0, 1) : vec3(0);
+
+  if (uDebug == 0)
+    color = aces(color * 1.18);
   fragColor = vec4(pow(max(color, 0.), vec3(1. / 2.2)), 1.);
 }

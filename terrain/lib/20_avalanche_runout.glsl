@@ -2,7 +2,7 @@
 precision highp float;
 precision highp int;
 
-// An arcuate detachment scar feeds a confined track and a spreading hummocky debris tongue.
+// Alpine rock-avalanche (sturzstrom): fresh arcuate headwall scar, chute, and blocky debris tongue.
 // World coordinates in metres; +Y up. See terrain/SECOND_SERIES.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
@@ -10,7 +10,10 @@ uniform float uSlide;    // lateral camera translation in metres
 uniform bool uReference; // finer primary traversal for intersection checks
 uniform vec3 uEye, uTarget;
 out vec4 fragColor;
+
 float sat(float x) { return clamp(x, 0., 1.); }
+float sq(float x) { return x * x; }
+float band(float a, float b, float x) { return smoothstep(a, b, x); }
 float hash(vec2 p) {
   vec3 a = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
   a += dot(a, a.yzx + 33.33);
@@ -27,16 +30,16 @@ float fb(vec2 p) {
   return .54 * n(p) + .27 * n(R * p * 2.03 + 17.) + .13 * n(p * 4.19 - 8.) + .06 * n(R * p * 8.37);
 }
 float ridge(vec2 p) { return 1. - abs(2. * fb(p) - 1.); }
-float sq(float x) { return x * x; }
-float band(float a, float b, float x) { return smoothstep(a, b, x); }
-const float UNIT = 30.0, FAR = 1500.0, SLOPE = 4.9, HAZE = 2050.0;
+
+const float UNIT = 30.0, FAR = 1500.0, SLOPE = 4.9, HAZE = 1550.0;
 const vec3 EYE = vec3(-162.0, 135.9224243, -223.0);
 const vec3 LOOK = vec3(0.0, 39.2449646, 24.0);
 const vec3 CLOSE = vec3(20.0, 19.4010239, -119.0);
 const vec3 CLOOK = vec3(0.0, 26.6856632, -68.0);
 const vec3 REVERSE = vec3(42.0, 137.9784393, 137.0);
 const vec3 RLOOK = vec3(-14.0, 22.3183231, -100.0);
-const vec3 SUN = vec3(0.71, 0.56, -0.42);
+// Crisp alpine side-sun highlighting the blocky runout tongue and fresh fractured headwall scar
+const vec3 SUN = vec3(0.74, 0.48, -0.47);
 
 float axis(float z) { return 12. * sin(.017 * z) + .095 * z; }
 float mass(vec2 p) {
@@ -90,24 +93,52 @@ vec3 material(vec3 p, vec3 N, float px) {
   vec2 q = p.xz;
   float m = mass(q), fresh = scar(q);
   float slab = clast(R * q / 8.1) * band(.22, .67, n(vec2(q.x - axis(q.y), q.y) * .044));
-  vec3 parent = mix(vec3(.165, .157, .151), vec3(.43, .407, .353),
-                    fb(vec2(p.y * .14 + p.x * .038, p.z * .062)));
-  vec3 matrix = mix(vec3(.21, .186, .145), vec3(.39, .35, .279), fb(q * .55));
-  vec3 debris = mix(matrix, parent, band(.05, .23, slab));
-  vec3 slope = mix(vec3(.09, .142, .077), vec3(.28, .275, .158), fb(q * .16));
-  return mix(mix(slope, parent, sat(.93 * fresh + band(.11, .37, 1. - N.y))), debris, m);
+  // Freshly fractured pale limestone/granite bedrock in the detachment scar & megaclasts
+  float rockBed = fb(vec2(p.y * .14 + p.x * .038, p.z * .062));
+  vec3 weatheredRock = mix(vec3(.14, .145, .155), vec3(.34, .33, .31), rockBed);
+  vec3 freshRock = mix(vec3(.38, .35, .30), vec3(.62, .57, .48), rockBed);
+  vec3 parent = mix(weatheredRock, freshRock, sat(fresh * 1.15));
+
+  // Dusty crushed rock-flour matrix + angular pale fractured boulders in the debris tongue
+  vec3 matrix = mix(vec3(.24, .21, .17), vec3(.44, .39, .32), fb(q * .55));
+  vec3 debris = mix(matrix, freshRock * .92, band(.05, .26, slab));
+
+  // Undisturbed alpine meadow & dark conifer-krummholz patches on valley flanks
+  float krumm = band(.48, .78, fb(q * .12 + 4.2)) * band(.55, .88, N.y) * (1. - band(95., 145., p.y));
+  vec3 meadow = mix(vec3(.075, .135, .048), vec3(.22, .25, .095), fb(q * .18));
+  vec3 pine = vec3(.028, .062, .028);
+  vec3 slope = mix(meadow, pine, krumm * .75);
+
+  vec3 col = mix(mix(slope, parent, sat(.95 * fresh + band(.12, .38, 1. - N.y))), debris, m);
+  // Sheltered alpine snow patches high on the upper ridges above the detachment scar
+  float snow = band(118., 158., p.y) * band(.52, .82, N.y) * band(.32, .65, fb(q * .06 + 2.));
+  col = mix(col, vec3(.86, .90, .95), snow * (1. - .8 * m));
+  return col;
 }
 
 vec3 sky(vec3 v, vec3 sun) {
   float y = max(.001, v.y);
-  vec3 c = mix(vec3(.71, .79, .84), vec3(.115, .297, .56), pow(sat(y), .48));
-  vec2 q = v.xz / (y + .048);
-  q = R * q * vec2(.73, 1.42) + vec2(60., 20.);
-  float cloud = .72 * fb(q * .76) + .20 * fb(q * 3.2) + .08 * fb(q * 12.);
-  float vapor = band(.49, .69, cloud) * band(.008, .14, y);
-  c = mix(c, mix(vec3(.66, .72, .78), vec3(.97, .955, .91), band(.48, .64, cloud)), vapor * .94);
   float s = max(dot(v, sun), 0.);
-  return c + vec3(.28, .19, .09) * pow(s, 14.) + vec3(1., .86, .65) * band(.99991, .99999, s);
+  vec3 zenith = vec3(.08, .23, .52);
+  vec3 horizon = vec3(.72, .80, .86);
+  vec3 c = mix(horizon, zenith, pow(sat(y), .50));
+  c += vec3(.42, .29, .14) * pow(s, 7.) * (1. - .55 * sat(y));
+  vec2 q = v.xz / (y + .055);
+  q = R * q * vec2(.72, 1.40) + vec2(60., 20.);
+  float cloud = .68 * fb(q * .76) + .22 * fb(q * 3.1) + .10 * n(q * 11.);
+  float vapor = band(.46, .70, cloud) * band(.01, .16, y);
+  vec3 cCol = mix(vec3(.64, .70, .78), vec3(1.12, 1.06, .96), band(.46, .68, cloud));
+  c = mix(c, cCol, vapor * .86);
+  return c + vec3(.48, .33, .16) * pow(s, 28.) + vec3(2.9, 2.3, 1.65) * band(.9996, .99995, s);
+}
+
+vec3 aces(vec3 x) {
+  const mat3 m1 = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777);
+  const mat3 m2 = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602);
+  vec3 v = m1 * x;
+  vec3 a = v * (v + .0245786) - .000090537;
+  vec3 b = v * (.983729 * v + .4329510) + .238081;
+  return clamp(m2 * (a / b), 0., 1.);
 }
 
 void main() {
@@ -130,12 +161,12 @@ void main() {
   eye += uSlide * right;
   vec2 uv = (2. * gl_FragCoord.xy - uResolution) / uResolution.y;
   vec3 v = normalize(f + .50 * (uv.x * right + uv.y * up));
-  vec3 sun = normalize(uLight == 1 ? vec3(.32, .94, -.34) : uLight == 2 ? vec3(.8, .17, .4) : SUN);
+  vec3 sun = normalize(uLight == 1 ? vec3(.32, .94, -.34) : uLight == 2 ? vec3(.82, .18, .42) : SUN);
+
   float t = 0., lo = 0., gap = 0.;
   bool hit = false;
   int steps = 0;
-  // No terrain crosses this ceiling, measured above the regional grade.
-  float grade = 0.0, ceiling = 218.0;
+  float grade = 0.0, ceiling = 225.0;
   float rise = v.y - grade * v.z;
   float above = eye.y - grade * eye.z - ceiling;
   if (above > 0.)
@@ -163,7 +194,10 @@ void main() {
       break;
   }
 
-  // Refine the first crossed interval before evaluating masks and normals.
+  vec3 sunCol = uLight == 1 ? vec3(1.52, 1.48, 1.38) : vec3(2.15, 1.72, 1.24);
+  vec3 skyAmb = vec3(.24, .36, .56);
+  vec3 bounceCol = vec3(.28, .24, .18);
+
   vec3 color = sky(v, sun);
   if (hit) {
     for (int i = 0; i < 7; i++) {
@@ -183,17 +217,16 @@ void main() {
     float hx = height(q + dx) - height(q - dx), hz = height(q + dx.yx) - height(q - dx.yx);
     vec3 normal = normalize(vec3(-hx, 2. * e, -hz));
     vec3 albedo = material(vec3(q.x, ground, q.y), normal, footprint);
+
     float grain = fb(q / (UNIT * .027));
     float bumpScale = UNIT * .025;
     vec2 b = q / bumpScale + vec2(p.y / bumpScale * .65, 0.);
     float fade = 1. - band(.12, .8, footprint / bumpScale);
     normal = normalize(
         normal +
-        fade * .22 * vec3(n(b + .1) - n(b - .1), 0., n(b + vec2(.1, -.1)) - n(b - vec2(.1, -.1))));
-    albedo *=
-        .88 + .19 * grain + .12 * (n(b * 6.) - .5) * (1. - band(.03, .18, footprint / bumpScale));
+        fade * .24 * vec3(n(b + .1) - n(b - .1), 0., n(b + vec2(.1, -.1)) - n(b - vec2(.1, -.1))));
+    albedo *= .88 + .20 * grain + .12 * (n(b * 6.) - .5) * (1. - band(.03, .18, footprint / bumpScale));
 
-    // Bound the shadow query; stay near the surface while clearance is small.
     float vis = 1.;
     float reach = UNIT * .015;
     for (int i = 0; i < 64; i++) {
@@ -205,16 +238,22 @@ void main() {
       reach += clamp(g * .57, reach * .095 + UNIT * .004, reach * .25 + UNIT * .032);
     }
     float nd = max(dot(normal, sun), 0.);
-    vec3 illum = vec3(.29, .36, .46) * (.53 + .47 * normal.y) + vec3(1.32, 1.15, .93) * nd * vis;
+    vec3 illum = skyAmb * (.45 + .55 * normal.y) +
+                 bounceCol * (.55 - .45 * normal.y) * (.55 + .45 * vis) + sunCol * nd * vis;
     color = albedo * illum;
 
     float haze = 1. - exp(-t / HAZE);
-    color = mix(color, sky(vec3(v.x, .025, v.z), sun) * .89, haze);
+    vec3 fogCol = mix(vec3(.62, .70, .80), sky(vec3(v.x, .03, v.z), sun) * .90, .55);
+    color = mix(color, fogCol, haze);
+
     if (uDebug == 1)
       color = normal * .5 + .5;
     if (uDebug == 2)
       color = vec3(float(steps) / (uReference ? 2200. : 1500.), 0., t / FAR);
   } else if (uDebug == 2)
     color = t < FAR ? vec3(1, 0, 1) : vec3(0);
+
+  if (uDebug == 0)
+    color = aces(color * 1.10);
   fragColor = vec4(pow(max(color, 0.), vec3(1. / 2.2)), 1.);
 }

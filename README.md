@@ -215,3 +215,26 @@ Ten standalone WebGL2 fragment shaders.
     <td><a href="terrain/lib/20_avalanche_runout.glsl"><img src="previews/terrain/20_avalanche_runout.jpg" alt="Rock-avalanche runout" width="300"><br>Rock-avalanche runout</a></td>
   </tr>
 </table>
+
+## Procedural terrain studies III — four seasons
+
+<table>
+  <tr>
+    <td><a href="terrain/lib/21_chalk_coombes.glsl"><img src="previews/terrain/21_chalk_coombes.jpg" alt="Spring chalk downs" width="300"><br>Spring chalk downs</a></td>
+    <td><a href="terrain/lib/22_prairie_potholes.glsl"><img src="previews/terrain/22_prairie_potholes.jpg" alt="Spring prairie potholes" width="300"><br>Spring prairie potholes</a></td>
+  </tr>
+  <tr>
+    <td><a href="terrain/lib/23_redwood_ravine.glsl"><img src="previews/terrain/23_redwood_ravine.jpg" alt="Summer coastal redwood ravine" width="300"><br>Summer coastal redwood ravine</a></td>
+    <td><a href="terrain/lib/24_tepui_cloud_forest.glsl"><img src="previews/terrain/24_tepui_cloud_forest.jpg" alt="Summer tepui cloud forest" width="300"><br>Summer tepui cloud forest</a></td>
+    <td><a href="terrain/lib/25_lateritic_savanna.glsl"><img src="previews/terrain/25_lateritic_savanna.jpg" alt="Summer lateritic savanna" width="300"><br>Summer lateritic savanna</a></td>
+  </tr>
+  <tr>
+    <td><a href="terrain/lib/26_autumn_drumlins.glsl"><img src="previews/terrain/26_autumn_drumlins.jpg" alt="Autumn drumlin country" width="300"><br>Autumn drumlin country</a></td>
+    <td><a href="terrain/lib/27_birch_peat_upland.glsl"><img src="previews/terrain/27_birch_peat_upland.jpg" alt="Autumn birch and peat upland" width="300"><br>Autumn birch and peat upland</a></td>
+  </tr>
+  <tr>
+    <td><a href="terrain/lib/28_corniced_ridge.glsl"><img src="previews/terrain/28_corniced_ridge.jpg" alt="Winter corniced ridge" width="300"><br>Winter corniced ridge</a></td>
+    <td><a href="terrain/lib/29_spruce_ice_lake.glsl"><img src="previews/terrain/29_spruce_ice_lake.jpg" alt="Winter spruce basin and frozen lake" width="300"><br>Winter spruce basin and frozen lake</a></td>
+    <td><a href="terrain/lib/30_pressure_ice.glsl"><img src="previews/terrain/30_pressure_ice.jpg" alt="Winter sea-ice pressure ridge" width="300"><br>Winter sea-ice pressure ridge</a></td>
+  </tr>
+</table>

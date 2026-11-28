@@ -2,7 +2,7 @@
 precision highp float;
 precision highp int;
 
-// Flood frequency follows platform elevation; tide moves the waterline, not the vegetation mask.
+// Coastal salt marsh at golden low tide: sinuous tidal creeks, glossy mudflats, golden Spartina sward.
 // World coordinates in metres; +Y up. See terrain/README.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
@@ -11,7 +11,10 @@ uniform float uSlide;    // lateral camera translation in metres
 uniform bool uReference; // finer primary traversal for intersection checks
 uniform vec3 uEye, uTarget;
 out vec4 fragColor;
+
 float sat(float x) { return clamp(x, 0., 1.); }
+float band(float a, float b, float x) { return smoothstep(a, b, x); }
+
 float hash(vec2 p) {
   vec3 a = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
   a += dot(a, a.yzx + 33.33);
@@ -20,24 +23,26 @@ float hash(vec2 p) {
 float n(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x),
-             f.y);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+             mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
 }
 const mat2 R = mat2(.8, .6, -.6, .8);
 float fb(vec2 p) {
-  return .54 * n(p) + .27 * n(R * p * 2.03 + 17.) + .13 * n(p * 4.19 - 8.) + .06 * n(R * p * 8.37);
+  return .54 * n(p) + .27 * n(R * p * 2.03 + 17.) + .13 * n(p * 4.19 - 8.) +
+         .06 * n(R * p * 8.37);
 }
 float ridge(vec2 p) { return 1. - abs(2. * fb(p) - 1.); }
-float band(float a, float b, float x) { return smoothstep(a, b, x); }
-const float UNIT = 23., FAR = 1300., SLOPE = 3.6, HAZE = 2300., WAVE = 0.85, WDEPTH = 0.43;
-const vec3 WATERC = vec3(.085, .146, .127);
+
+const float UNIT = 23., FAR = 1300., SLOPE = 3.6, HAZE = 1650., WAVE = 0.85, WDEPTH = 0.43;
+const vec3 WATERC = vec3(.048, .098, .092);
 const vec3 EYE = vec3(-15, 12, -22);
 const vec3 LOOK = vec3(1, 0, 35);
 const vec3 CLOSE = vec3(3, 1.4, -5);
 const vec3 CLOOK = vec3(-2, 0, 19);
 const vec3 REVERSE = vec3(15, 5, 94);
 const vec3 RLOOK = vec3(-3, 0, -30);
-const vec3 SUN = vec3(-.8, .38, -.4);
+const vec3 SUN = vec3(-.82, .26, .51);
+
 float creek(vec2 p) {
   p.x += 2.2 * (fb(p * .042) - .5);
   p.y += 2.8 * (fb(p * .037 + 8.) - .5);
@@ -58,35 +63,56 @@ float creek(vec2 p) {
 }
 float height(vec2 p) {
   float d = creek(p);
-  return -.86 + 1.65 * band(0., 1.85, d) + .22 * band(1., 3., d) * fb(p * .87) + .13 * fb(p * .19) +
-         band(1.1, 2.2, d) * .17 * ridge(p * vec2(3.4, 1.9));
+  return -.86 + 1.65 * band(0., 1.85, d) + .22 * band(1., 3., d) * fb(p * .87) +
+         .13 * fb(p * .19) + band(1.1, 2.2, d) * .17 * ridge(p * vec2(3.4, 1.9));
 }
 float water(vec2 p) { return .08 + .64 * clamp(uTide, -1., 1.); }
+
 vec3 material(vec3 p, vec3 N, float px) {
   float f = fb(p.xz * 1.9);
-  float grass = band(.52, .87, p.y + .20 * (f - .5));
-  float wrack = fb(p.xz * .17);
-  vec3 sward = mix(vec3(.115, .143, .044), vec3(.41, .322, .108), wrack + .33 * (f - .5));
-  vec3 mud = mix(vec3(.115, .092, .067), vec3(.245, .198, .128), f) *
-             (.57 + .43 * band(.04, .53, p.y - water(p.xz)));
+  float grass = band(.50, .86, p.y + .20 * (f - .5));
+  float wrack = fb(p.xz * .15);
+  // Rich golden-olive cordgrass (Spartina) & russet glasswort patches
+  vec3 cordgrass = mix(vec3(.085, .135, .036), vec3(.36, .27, .078), wrack + .32 * (f - .5));
+  vec3 glasswort = vec3(.24, .105, .052);
+  vec3 sward = mix(cordgrass, glasswort, band(.58, .82, fb(p.xz * .09 + 4.)) * .45);
+  vec3 mud = mix(vec3(.078, .064, .048), vec3(.19, .155, .105), f) *
+             (.52 + .48 * band(.04, .55, p.y - water(p.xz)));
   return mix(mud, sward, grass);
 }
-// Shelter and local density modulate the amount of resolved leaf litter or grass.
+
 float blades(vec2 q, float px) {
   float clump = fb(q * 2.3);
   vec2 blade = vec2(q.x + .43 * q.y, q.y) * vec2(41., 9.);
   return (n(blade + 3. * clump) - .5) * (.4 + clump) * (1. - band(.007, .085, px));
 }
+
 vec3 sky(vec3 v, vec3 sun) {
   float y = max(.001, v.y);
-  vec3 c = mix(vec3(.71, .79, .84), vec3(.115, .297, .56), pow(sat(y), .48));
-  vec2 q = v.xz / (y + .048);
-  q = R * q * vec2(.73, 1.42) + vec2(32., 9.);
-  float cloud = .72 * fb(q * .76) + .20 * fb(q * 3.2) + .08 * fb(q * 12.);
-  float vapor = band(.49, .69, cloud) * band(.008, .14, y);
-  c = mix(c, mix(vec3(.66, .72, .78), vec3(.97, .955, .91), band(.48, .64, cloud)), vapor * .94);
   float s = max(dot(v, sun), 0.);
-  return c + vec3(.28, .19, .09) * pow(s, 14.) + vec3(1., .86, .65) * band(.99991, .99999, s);
+  // Warm coastal late-afternoon estuary sky
+  vec3 zenith = vec3(.09, .22, .44);
+  vec3 horizon = mix(vec3(.68, .76, .82), vec3(1.02, .80, .56), pow(s, 2.4));
+  vec3 c = mix(horizon, zenith, pow(sat(y), .46));
+  c += vec3(.58, .36, .16) * pow(s, 6.) * (1. - .55 * sat(y));
+  vec2 q = v.xz / (y + .055);
+  q = R * q * vec2(.72, 1.40) + vec2(32., 9.);
+  float cloud = .68 * fb(q * .74) + .22 * fb(q * 3.1) + .10 * n(q * 11.);
+  float vapor = band(.46, .69, cloud) * band(.01, .16, y);
+  vec3 cDark = mix(vec3(.42, .48, .58), vec3(.74, .64, .56), pow(s, 2.5));
+  vec3 cLit = vec3(1.30, 1.08, .82);
+  c = mix(c, mix(cDark, cLit, band(.45, .68, cloud) * (.55 + .45 * pow(s, 2.))), vapor * .90);
+  c += vec3(.70, .48, .22) * pow(s, 24.) + vec3(3.2, 2.5, 1.7) * band(.99965, .99995, s);
+  return c;
+}
+
+vec3 aces(vec3 x) {
+  const mat3 m1 = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777);
+  const mat3 m2 = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602);
+  vec3 v = m1 * x;
+  vec3 a = v * (v + .0245786) - .000090537;
+  vec3 b = v * (.983729 * v + .4329510) + .238081;
+  return clamp(m2 * (a / b), 0., 1.);
 }
 
 void main() {
@@ -112,12 +138,13 @@ void main() {
   eye += uSlide * right;
   vec2 uv = (2. * gl_FragCoord.xy - uResolution) / uResolution.y;
   vec3 v = normalize(f + .50 * (uv.x * right + uv.y * up));
-  vec3 sun = normalize(uLight == 1 ? vec3(.32, .94, -.34) : uLight == 2 ? vec3(.8, .17, .4) : SUN);
+  vec3 sun = normalize(uLight == 1 ? vec3(.32, .94, -.34)
+                                   : uLight == 2 ? vec3(.8, .17, .4) : SUN);
+
   float t = 0., lo = 0., gap = 0.;
   bool hit = false;
   int steps = 0;
-  // No terrain crosses this ceiling, measured above the regional grade.
-  float grade = 0., ceiling = 1.6;
+  float grade = 0., ceiling = 1.65;
   float rise = v.y - grade * v.z;
   float above = eye.y - grade * eye.z - ceiling;
   if (above > 0.)
@@ -145,8 +172,10 @@ void main() {
       break;
   }
 
-  // Refine the first crossed interval before evaluating masks and normals.
+  vec3 sunCol = uLight == 1 ? vec3(1.55, 1.50, 1.38) : vec3(2.35, 1.58, .92);
+  vec3 skyAmb = vec3(.22, .32, .46);
   vec3 color = sky(v, sun);
+
   if (hit) {
     for (int i = 0; i < 7; i++) {
       float m = (t + lo) * .5;
@@ -171,12 +200,11 @@ void main() {
     float fade = 1. - band(.12, .8, footprint / bumpScale);
     normal = normalize(
         normal +
-        fade * .22 * vec3(n(b + .1) - n(b - .1), 0., n(b + vec2(.1, -.1)) - n(b - vec2(.1, -.1))));
+        fade * .24 * vec3(n(b + .1) - n(b - .1), 0., n(b + vec2(.1, -.1)) - n(b - vec2(.1, -.1))));
     albedo *=
         .88 + .19 * grain + .12 * (n(b * 6.) - .5) * (1. - band(.03, .18, footprint / bumpScale));
     albedo *= 1. + .8 * blades(q, footprint) * band(.55, .82, p.y);
 
-    // Bound the shadow query; stay near the surface while clearance is small.
     float vis = 1.;
     float reach = UNIT * .015;
     for (int i = 0; i < 64; i++) {
@@ -188,30 +216,39 @@ void main() {
       reach += clamp(g * .57, reach * .095 + UNIT * .004, reach * .25 + UNIT * .032);
     }
     float nd = max(dot(normal, sun), 0.);
-    vec3 illum = vec3(.29, .36, .46) * (.53 + .47 * normal.y) + vec3(1.32, 1.15, .93) * nd * vis;
+    vec3 illum = skyAmb * (.45 + .55 * normal.y) + sunCol * nd * vis;
     color = albedo * illum;
+    // Glossy wet intertidal mudbank sheen + backlit golden grass glow
+    float wetMud = (1. - band(.50, .82, ground)) * (1. - band(.04, .65, ground - level));
+    vec3 hv = normalize(sun - v);
+    color += sunCol * pow(max(dot(normal, hv), 0.), 48.) * wetMud * vis * .55;
+    float swardBack = band(.55, .85, ground) * pow(sat(dot(v, sun)), 3.2) * vis;
+    color += albedo * vec3(1.5, 1.3, .5) * swardBack * .55;
+
     if (depth > 0.) {
       vec2 w = q / WAVE;
       float phase = w.x + 1.7 * w.y + 4. * n(w * .12) - uTime;
-      float amp = .30 * (1. - band(.12, .75, footprint / WAVE));
-      vec3 wn = normalize(vec3(.032 * cos(phase) + .035 * (n(w * 2.) - .5), 1.,
-                               .046 * cos(phase) + .026 * sin(w.y * 3.1 + uTime)) *
+      float amp = .22 * (1. - band(.12, .75, footprint / WAVE));
+      vec3 wn = normalize(vec3(.028 * cos(phase) + .030 * (n(w * 2.) - .5), 1.,
+                               .040 * cos(phase) + .022 * sin(w.y * 3.1 + uTime)) *
                           vec3(amp, 1., amp));
       vec3 refl = reflect(v, wn);
       vec3 reflected = sky(refl, sun);
-      float fres = .035 + .90 * pow(1. - sat(dot(-v, wn)), 5.);
-      color = mix(mix(albedo * .50, WATERC, 1. - exp(-depth / WDEPTH)),
-                  reflected * (.62 + .38 * vis), fres) +
-              vec3(.9, .78, .56) * pow(max(dot(refl, sun), 0.), 1000.) * vis;
-      color = mix(albedo * illum * .73, color, band(0., WDEPTH * .12, depth));
+      float fres = .04 + .92 * pow(1. - sat(dot(-v, wn)), 5.);
+      color = mix(mix(color * .50, WATERC * (skyAmb + sunCol * .35), 1. - exp(-depth / WDEPTH)),
+                  reflected * (.72 + .28 * vis), fres) +
+              sunCol * pow(max(dot(refl, sun), 0.), 650.) * vis * 1.4;
+      color = mix(albedo * illum * .68, color, band(0., WDEPTH * .10, depth));
     }
     float haze = 1. - exp(-t / HAZE);
-    color = mix(color, sky(vec3(v.x, .025, v.z), sun) * .89, haze);
+    color = mix(color, sky(vec3(v.x, .035, v.z), sun) * .90, haze);
     if (uDebug == 1)
       color = normal * .5 + .5;
     if (uDebug == 2)
       color = vec3(float(steps) / (uReference ? 2200. : 900.), sat(depth / WDEPTH), t / FAR);
   } else if (uDebug == 2)
     color = t < FAR ? vec3(1, 0, 1) : vec3(0);
+  if (uDebug == 0)
+    color = aces(color * 1.05);
   fragColor = vec4(pow(max(color, 0.), vec3(1. / 2.2)), 1.);
 }
