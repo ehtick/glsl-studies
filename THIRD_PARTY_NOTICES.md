@@ -62,7 +62,7 @@ The ten fibre studies, ten leaf studies and fur studies 01–09 use Narkowicz’
 
 ## Inigo Quilez — box and capped-cylinder distance functions
 
-The sculpt and material common layers use the box and capped-cylinder formulas credited to Quilez. Microsoft’s DirectX sample preserves the following upstream notice alongside the matching functions. [Source and notice](https://github.com/microsoft/DirectX-Graphics-Samples/blob/35f6060f2e1884c9807a965a265fa5c6b0326995/Samples/Desktop/D3D12Raytracing/src/D3D12RaytracingProceduralGeometry/SignedDistancePrimitives.hlsli)
+The sculpt and material common layers use the box and capped-cylinder formulas credited to Quilez. Sculpt tools 21, 22 and 25 use this distance construction in their rounded corner, cutter and pocket sections. Microsoft’s DirectX sample preserves the following upstream notice alongside the matching functions. [Source and notice](https://github.com/microsoft/DirectX-Graphics-Samples/blob/35f6060f2e1884c9807a965a265fa5c6b0326995/Samples/Desktop/D3D12Raytracing/src/D3D12RaytracingProceduralGeometry/SignedDistancePrimitives.hlsli)
 
 ```text
 MIT License

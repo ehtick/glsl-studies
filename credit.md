@@ -93,6 +93,16 @@ Several imitate a sculpting or procedural tool. The tool is a look reference onl
 | [18 peellayer](sculpt/lib/18_peellayer.glsl) | none found | Paint failing over rust |
 | [19 gyroidinfill](sculpt/lib/19_gyroidinfill.glsl) | The gyroid of Alan Schoen, 1970, in its usual trigonometric level-set approximation | FDM slicer output |
 | [20 wrinkle](sculpt/lib/20_wrinkle.glsl) | fibre layer after Cocoon (shared layer) | Gathered satin |
+| [21 selected-edge chamfer and fillet](sculpt/lib/21_edge_finish.glsl) | Two supporting planes and a tangent arc, with orthogonal three-face corner construction | Brass and steel gauge blocks |
+| [22 local planar scrape](sculpt/lib/22_local_scrape.glsl) | Finite flat-ended cutter with a rounded shoulder | A dressed limestone blank |
+| [23 profiled engraving](sculpt/lib/23_profile_engrave.glsl) | V-bit, ball-nose and flat-bottom cutter sweeps along a specified path | Engraved brass lettering |
+| [24 outline emboss and deboss](sculpt/lib/24_outline_stamp.glsl) | Drafted signed-outline extrusion and subtraction on a supporting surface | A domed enamel seal |
+| [25 stepped pocket and rebate](sculpt/lib/25_stepped_pocket.glsl) | Nested offset outlines and independently set cutting depths | A milled aluminium housing |
+| [26 fitted inlay](sculpt/lib/26_fitted_inlay.glsl) | Matched cavity and insert with clearance, seating and material classification | Walnut and brass marquetry |
+| [27 pinch and crease](sculpt/lib/27_pinch_crease.glsl) | Compact inverse coordinate warp with balanced transverse relief | Pinched modelling wax |
+| [28 directional scallop gouge](sculpt/lib/28_scallop_gouge.glsl) | Circular tool nose and independent quintic entry and lift ramps | A gouged wooden tray |
+
+The tool-study scenes are rendered from [the GLSL example](sculpt/examples/tool_studies.glsl). The example reuses the repository’s common noise and box distance helpers and study 16’s paths. Rounded corner and cutter sections in 21, 22 and 25 use the same box/cylinder distance construction credited to Inigo Quilez above. The closed-outline emboss was informed by the operation documented in the [Autodesk Fusion emboss reference](https://help.autodesk.com/cloudhelp/ENU/Fusion-Model/files/SLD-REF-EMBOSS.htm).
 
 ## Fur studies
 
