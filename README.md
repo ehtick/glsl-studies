@@ -191,3 +191,27 @@ Ten standalone WebGL2 fragment shaders.
     <td><a href="terrain/lib/10_polygon_tundra.glsl"><img src="previews/terrain/10_polygon_tundra.jpg" alt="Polygon rims and thaw ponds" width="300"><br>Periglacial tundra</a></td>
   </tr>
 </table>
+
+## Procedural terrain studies II
+
+
+<table>
+  <tr>
+    <td><a href="terrain/lib/11_impact_crater.glsl"><img src="previews/terrain/11_impact_crater.jpg" alt="Meteorite impact crater" width="300"><br>Meteorite impact crater</a></td>
+    <td><a href="terrain/lib/12_folded_hogbacks.glsl"><img src="previews/terrain/12_folded_hogbacks.jpg" alt="Folded sedimentary hogbacks" width="300"><br>Folded sedimentary hogbacks</a></td>
+    <td><a href="terrain/lib/13_scoria_breach.glsl"><img src="previews/terrain/13_scoria_breach.jpg" alt="Breached cinder cone and lava field" width="300"><br>Breached cinder cone and lava field</a></td>
+  </tr>
+  <tr>
+    <td><a href="terrain/lib/14_reef_pass.glsl"><img src="previews/terrain/14_reef_pass.jpg" alt="Tropical coral atoll" width="300"><br>Tropical coral atoll</a></td>
+    <td><a href="terrain/lib/15_evaporite_salar.glsl"><img src="previews/terrain/15_evaporite_salar.jpg" alt="Evaporite salar" width="300"><br>Evaporite salar</a></td>
+    <td><a href="terrain/lib/16_yardang_corridor.glsl"><img src="previews/terrain/16_yardang_corridor.jpg" alt="Wind-eroded yardangs" width="300"><br>Wind-eroded yardangs</a></td>
+  </tr>
+  <tr>
+    <td><a href="terrain/lib/17_sinter_steps.glsl"><img src="previews/terrain/17_sinter_steps.jpg" alt="Geothermal sinter terraces" width="300"><br>Geothermal sinter terraces</a></td>
+    <td><a href="terrain/lib/18_sulfide_vents.glsl"><img src="previews/terrain/18_sulfide_vents.jpg" alt="Submarine hydrothermal vents" width="300"><br>Submarine hydrothermal vents</a></td>
+    <td><a href="terrain/lib/19_rift_front.glsl"><img src="previews/terrain/19_rift_front.jpg" alt="Faulted rift escarpment" width="300"><br>Faulted rift escarpment</a></td>
+  </tr>
+  <tr>
+    <td><a href="terrain/lib/20_avalanche_runout.glsl"><img src="previews/terrain/20_avalanche_runout.jpg" alt="Rock-avalanche runout" width="300"><br>Rock-avalanche runout</a></td>
+  </tr>
+</table>
