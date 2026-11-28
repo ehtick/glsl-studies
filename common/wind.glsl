@@ -68,12 +68,63 @@ mat3 windFrame(vec3 axis, vec3 direction) {
     float axisLength = length(axis);
     vec3 z = axisLength > 0.0 ? axis / axisLength : vec3(0., 0., 1.);
     vec3 y = direction - z * dot(direction, z);
-    if (dot(y, y) <= 1e-10 * max(1., dot(direction, direction))) {
+    if (dot(y, y) <= 1e-10 * dot(direction, direction)) {
         vec3 ref = abs(z.y) < .9 ? vec3(0., 1., 0.) : vec3(1., 0., 0.);
         y = ref - z * dot(ref, z);
     }
     y = normalize(y);
     return mat3(cross(y, z), y, z);
+}
+
+// Scene-wide flow in world units/second, independent of any object response.
+// gustiness and eddies are normalized artistic controls. The temporal mean at
+// a fixed point is meanVelocity. Wavelength and world positions share units.
+struct WindField {
+    vec3 meanVelocity;
+    vec3 up;
+    float period;
+    float wavelength;
+    float gustiness;
+    float eddies;
+};
+
+vec3 windVelocity(WindField field, vec3 worldPoint, float seconds) {
+    float speed = length(field.meanVelocity);
+    if (speed == 0. || field.period <= 0. || field.wavelength <= 0.
+        || (field.gustiness <= 0. && field.eddies <= 0.))
+        return field.meanVelocity;
+    mat3 basis = windFrame(field.meanVelocity, field.up);
+    vec3 position = transpose(basis) * worldPoint / field.wavelength;
+    float time = mod(seconds, 3. * field.period) / field.period;
+    const float tau = 6.28318530718;
+    float front = tau * (time - position.z);
+    float crest = .5 - .5*cos(front);
+    crest *= crest;
+    crest *= crest;
+    float along = 1. + clamp(field.gustiness, 0., 1.) * (crest - 35./128.);
+    // Two transverse waves at different spatial scales. Time harmonics close
+    // after three gusts. Sampling in world space keeps their phases coherent.
+    float lateral = .32*sin(front/3. + tau*.45*position.y)
+                  + .13*sin(2.*front + tau*1.7*position.y);
+    float lift = .12*sin(2.*front/3. + tau*.8*position.x)
+               + .05*sin(3.*front - tau*1.4*position.x);
+    return field.meanVelocity * along + speed * clamp(field.eddies, 0., 1.)
+           * (basis[0]*lateral + basis[1]*lift);
+}
+
+// Midpoint integration of a passive tracer. A positive dt advances a point;
+// negative dt backtraces a density sample. Subdivide large time intervals.
+vec3 windAdvect(WindField field, vec3 point, float seconds, float dt) {
+    vec3 midpoint = point + (.5*dt) * windVelocity(field, point, seconds);
+    return point + dt * windVelocity(field, midpoint, seconds + .5*dt);
+}
+
+// Fraction of flow transverse to the attachment axis. Multiply the pose by
+// this to fade out transverse bending and twist as flow becomes axial.
+float windTransverseLoad(mat3 frame, vec3 direction) {
+    float speed = length(direction);
+    if (speed == 0.) return 0.;
+    return min(1., length(cross(frame[2], direction / speed)));
 }
 
 // pose.x is tip displacement in object units, pose.y is tip twist in radians.
@@ -94,6 +145,24 @@ vec3 windDeform(vec3 point, vec3 anchor, mat3 frame, float span, vec2 pose) {
     vec2 section = windSection(p.z, span, pose);
     p.xy = windRotate(p.xy, section.y) + vec2(0., section.x);
     return anchor + frame * p;
+}
+
+// Apply the inverse-transpose Jacobian to a unit rest normal. Position and
+// normal must be sampled before this deformation, in the same space as frame.
+vec3 windDeformNormal(vec3 point, vec3 normal, vec3 anchor, mat3 frame,
+                      float span, vec2 pose) {
+    if (span <= 0. || all(equal(pose, vec2(0.)))) return normal;
+    vec3 p = transpose(frame) * (point - anchor);
+    if (p.z <= 0.) return normal;
+    float u = clamp(p.z / span, 0., 1.);
+    float slope = 6. * u * (1. - u) / span;
+    float angle = windSection(p.z, span, pose).y;
+    vec2 radial = windRotate(p.xy, angle);
+    vec2 shear = slope * (pose.y * vec2(-radial.y, radial.x) + vec2(0., pose.x));
+    vec3 n = transpose(frame) * normal;
+    n.xy = windRotate(n.xy, angle);
+    n.z -= dot(n.xy, shear);
+    return normalize(frame * n);
 }
 
 vec3 windRestPoint(vec3 point, vec3 anchor, mat3 frame, float span, vec2 pose) {

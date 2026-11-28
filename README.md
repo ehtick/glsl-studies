@@ -194,7 +194,7 @@ Ten fibre architectures with analytic fibre shading and matched-camera relightin
 
 ## Shared wind deformation
 
-The [wind functions](common/wind.glsl) work on points in any object-space coordinate system. Supply an attachment, axis, flexible length and wind direction. Mesh vertices use the forward map. Procedural surfaces, volumes and material lookups can use the inverse map. [Integration examples and marching bounds](common/WIND.md)
+The [wind functions](common/wind.glsl) provide a shared world-space velocity field, passive particle advection and anchored deformation in any object-space coordinate system. Supply an attachment, axis, flexible length and wind direction. Mesh vertices use the forward map. Procedural surfaces, volumes and material lookups can use the inverse map. [Integration examples and marching bounds](common/WIND.md)
 
 ## Leaf studies
 
