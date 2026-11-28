@@ -32,7 +32,8 @@ precision highp float;
 // =============================================================================
 
 uniform vec2  uResolution;
-uniform float uTime;
+uniform float uTime;         // seconds; wind loop repeats every five seconds
+uniform float uWindStrength; // normalized broadside gust, 0 (default) to 1
 uniform vec3  uCamPos;
 uniform vec3  uCamTarget;
 uniform float uCamFov;
@@ -212,9 +213,80 @@ float petioleSDF(vec3 p, out float tPet) {
     return d;
 }
 
+// See leaves/GINKGO_WIND.md for the model, source papers and numerical checks.
+// x = stalk-tip deflection, y = axial roll in radians, z = residual lobe flex.
+vec3 windPose = vec3(0.);
+float windStep = 1.;
+vec2 windPadding = vec2(0.);
+
+// Inlined from common/wind.glsl for standalone fragment shader hosts.
+// Steady periodic response of a damped spring to cos(n*phase).
+float windSpringHarmonic(float phase, float n) {
+    float ratio = n / 3.35;
+    float realPart = 1. - ratio * ratio;
+    float loss = 2. * .24 * ratio;
+    return (realPart * cos(n * phase) + loss * sin(n * phase))
+           / (realPart * realPart + loss * loss);
+}
+
+// Returns dimensionless bend, axial roll (radians) and dimensionless edge flex.
+vec3 windSample(float seconds, float period, float intensity) {
+    float strength = clamp(intensity, 0., 1.);
+    if (strength == 0. || period <= 0.) return vec3(0.);
+    float phase = 6.28318530718 * (mod(seconds, period) / period);
+    float gust = .5 - .5 * cos(phase);
+    gust *= gust;
+    gust *= gust;
+    // sin(phase/2)^8, expanded into four harmonics. Each harmonic gets
+    // its own amplitude and phase lag, so the stalk recoils on release.
+    float bend = (35. - 56.*windSpringHarmonic(phase,1.) + 28.*windSpringHarmonic(phase,2.)
+                  - 8.*windSpringHarmonic(phase,3.) + windSpringHarmonic(phase,4.)) / 128.;
+    float load = strength * gust;
+    float flutter = smoothstep(.18, .76, load);
+    return vec3(strength * bend,
+                    .16 * load + .43 * flutter * sin(8.*phase - .55),
+                    flutter * sin(8.*phase - 1.18));
+}
+
+void prepareGinkgoWind() {
+    windPose = vec3(.115, 1., .055) * windSample(uTime, 5., uWindStrength);
+    // Rest XY radius about the stalk centre < 1.25 in the original box.
+    // Rotation moves a point by at most radius*abs(angle).
+    float turn = 1.25 * abs(windPose.y) + abs(windPose.z);
+    windPadding = vec2(turn, turn + 3.1 * abs(windPose.x));
+
+    // Bound the inverse map along any ray inside the inflated box. Twisting
+    // cross sections have |centre'| < .44 and |angle'| <= 1.5*abs(roll)/.72.
+    vec2 extent = vec2(1.07,.50) + windPadding + vec2(0.,3.1*abs(windPose.x));
+    float shear = (1.5/.72)*abs(windPose.x)
+                + ((1.5/.72)*length(extent) + .44)*abs(windPose.y);
+    float stretch = .5 * (sqrt(4. + shear*shear) + shear);
+    windStep = 1. / (stretch * (1. + 4.3*abs(windPose.z)));
+}
+
+// Explicit inverse: z is unchanged, so the stalk station is known before
+// undoing translation, rotation and lobe flex. Every surface lookup shares it.
+vec3 ginkgoRestPoint(vec3 p) {
+    if (uWindStrength <= 0.) return p;
+    float station = (p.z + .90) / .72;
+    float u = clamp(station, 0., 1.);
+    float bendShape = .5*u*u*(3.-u) + 1.5*max(station-1.,0.);
+    p.y -= windPose.x * bendShape;
+    float sc = 1.-u;
+    vec2 centre = vec2(.045*sc*sc, -.14*sc*sc-.012*sc);
+    float angle = windPose.y * u*u*(3.-2.*u);
+    float c = cos(angle), s = sin(angle);
+    p.xy = centre + mat2(c,-s,s,c)*(p.xy-centre);
+    float x = clamp(p.x,-1.,1.);
+    float tip = smoothstep(0.,.50,p.z+.18);
+    p.y -= windPose.z * x*x*(.7+.3*x)*tip;
+    return p;
+}
+
 // Returns vec2(signedDistance, partID: 0=blade, 1=petiole)
 // attr = vec4(veinMask, sideSign, halfThick, rNorm)
 vec2 leafSDF(vec3 p, out vec4 attr) {
+    p = ginkgoRestPoint(p);
     vec2 q = p.xz - vec2(0.0, -0.18);
     float r = length(q);
     float ang = atan(q.x, q.y);
@@ -259,13 +331,20 @@ vec3 leafNormal(vec3 p, float eps) {
 
 float softShadow(vec3 ro, vec3 rd, float mint, float maxt) {
     float res = 1.0;
+    if (uWindStrength > 0.) {
+        vec2 span = boxIntersect(ro,rd,vec3(-1.02,-.32,-.96)-vec3(windPadding,0.),
+                                vec3(1.02,.34,.82)+vec3(windPadding,0.));
+        mint = max(mint,span.x);
+        maxt = min(maxt,span.y);
+        if (maxt <= mint) return 1.;
+    }
     float t = mint;
     vec4 a;
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < (uWindStrength > 0. ? 96 : 20); i++) {
         float h = leafSDF(ro + rd * t, a).x;
         if (h < 0.0006) return 0.0;
         res = min(res, 10.0 * h / t);
-        t += clamp(h, 0.008, 0.08);
+        t += uWindStrength > 0. ? min(h * windStep, .08) : clamp(h, .008, .08);
         if (t > maxt) break;
     }
     return clamp(res, 0.0, 1.0);
@@ -334,7 +413,7 @@ vec3 shadeLeaf(vec3 ro, vec3 rd, float t, float part, vec4 attr, float pxScale) 
 
     // Resolution-aware microdetail damping
     float detailFade = clamp(1.0 - pxScale * t * 180.0, 0.0, 1.0);
-    float micro = (vnoise(p.xz * 75.0) - 0.5) * detailFade;
+    float micro = (vnoise(ginkgoRestPoint(p).xz * 75.0) - 0.5) * detailFade;
 
     if (uDebugMode == 1) return Nf * 0.5 + 0.5;
     if (uDebugMode == 2) {
@@ -402,12 +481,14 @@ vec3 shadeLeaf(vec3 ro, vec3 rd, float t, float part, vec4 attr, float pxScale) 
 }
 
 void main() {
+    prepareGinkgoWind();
     vec2 res = (uResolution.x > 1.0 && uResolution.y > 1.0) ? uResolution : vec2(960.0, 720.0);
     vec2 uv = (gl_FragCoord.xy - 0.5 * res) / res.y;
 
     vec3 camPos = (length(uCamPos) > 0.001) ? uCamPos : vec3(0.62, 1.95, -1.62);
     vec3 camTar = (length(uCamPos) > 0.001) ? uCamTarget : vec3(0.0, -0.01, -0.22);
-    float fov   = (uCamFov > 1.0) ? uCamFov : 40.0;
+    // Allow room for the moving lobes throughout the gust.
+    float fov = (uCamFov > 1.0) ? uCamFov : 40.0 + 6.0 * clamp(uWindStrength, 0., 1.);
 
     vec3 ww = normalize(camTar - camPos);
     vec3 up = abs(ww.y) > 0.98 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
@@ -424,7 +505,8 @@ void main() {
     col *= 1.0 - 0.25 * dot(uv, uv);
 
     // Tight world bounding box around ginkgo blade + petiole
-    vec2 box = boxIntersect(camPos, rd, vec3(-1.02, -0.32, -0.96), vec3(1.02, 0.34, 0.82));
+    vec2 box = boxIntersect(camPos, rd, vec3(-1.02, -0.32, -0.96) - vec3(windPadding,0.),
+                           vec3(1.02, 0.34, 0.82) + vec3(windPadding,0.));
     if (box.y > max(box.x, 0.0)) {
         float t = max(box.x, 0.001);
         float tMax = box.y;
@@ -433,14 +515,14 @@ void main() {
         vec2 hit = vec2(1e5, 0.0);
         bool found = false;
 
-        for (int i = 0; i < 128; i++) {
+        for (int i = 0; i < (uWindStrength > 0. ? 480 : 128); i++) {
             hit = leafSDF(camPos + rd * t, attr);
             if (hit.x < 0.00055) {
                 found = true;
                 break;
             }
             prevT = t;
-            t += max(hit.x, 0.0025);
+            t += uWindStrength > 0. ? hit.x * windStep : max(hit.x, .0025);
             if (t > tMax) break;
         }
 

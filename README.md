@@ -192,9 +192,15 @@ Ten fibre architectures with analytic fibre shading and matched-camera relightin
   </tr>
 </table>
 
+## Shared wind deformation
+
+The [wind functions](common/wind.glsl) work on points in any object-space coordinate system. Supply an attachment, axis, flexible length and wind direction. Mesh vertices use the forward map. Procedural surfaces, volumes and material lookups can use the inverse map. [Integration examples and marching bounds](common/WIND.md)
+
 ## Leaf studies
 
 Standalone fragment shaders; no texture or mesh inputs. Set `uResolution` to the drawing-buffer size. The default camera and light reproduce the hero; `uLightPreset` 1–3 selects backlight, raking light or underside lighting. Move `uCamPos` below the blade to see its underside.
+
+Ginkgo supports a five-second wind loop. Set `uWindStrength` between 0 and 1 and pass seconds to `uTime`. For a fixed camera while changing strength, set `uCamFov` to 46 degrees. [Model and validation](leaves/GINKGO_WIND.md)
 
 <table>
   <tr>
