@@ -208,6 +208,4 @@ The moving ginkgo droplet reuses the profile and Fresnel functions from this rep
 
 The procedural scenes, boundary queries, density fields, lighting setups and GPU programs were written for this collection. The transport equations follow Pharr, Jakob and Humphreys. The two-pass caustic estimator draws on Henrik Wann Jensen’s photon-density estimation work. The wetting profile uses the linearized wall-meniscus model described by John W. M. Bush. Scene previews were rendered from the GLSL. [Volume research](volumes/README.md) · [Interface research](interfaces/README.md)
 
-## Volumes and glass–liquid interfaces
-
-Scene geometry, density functions, lighting setups, GLSL transport implementations and previews were created for these collections. The volume integrator uses Beer transmittance and the Henyey–Greenstein phase model. The interface studies use geometric refraction, dielectric Fresnel and absorption as described by Pharr, Jakob and Humphreys. The receiver pass uses light-path density estimation informed by Henrik Wann Jensen’s work. The meniscus form follows the linearized wall-meniscus treatment in John W. M. Bush’s lectures. See the linked research and numerical checks in the [volume notes](volumes/README.md) and [interface notes](interfaces/README.md).
+Studies 11–20 extend the volume collection with RGB extinction, emission and a bounded second scattering integral. The shared glass renderer follows the first reflected branch at each split using the same dielectric transport references.

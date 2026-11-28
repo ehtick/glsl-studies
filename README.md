@@ -1,6 +1,6 @@
 # GLSL Studies
 
-127 procedural 3D studies for GLSL ES 3.00 and WebGL2.
+137 procedural 3D studies for GLSL ES 3.00 and WebGL2.
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -10,7 +10,7 @@
 | [Fibres](#fibre-rendering-and-relighting-studies) | 10 | Standalone fragment shaders |
 | [Leaves](#leaf-studies) | 10 | Standalone fragment shaders |
 | [Terrain](#procedural-terrain-studies) | 30 | Standalone fragment shaders |
-| [Volumes](#volume-studies) | 10 | Scene modules with a shared fragment renderer |
+| [Volumes](#volume-studies) | 20 | Scene modules for single scattering, emission and second-order transport |
 | [Interfaces](#interface-studies) | 10 | Scene modules with camera and caustic passes |
 
 ## Running a study
@@ -328,6 +328,22 @@ Thirty standalone WebGL2 fragment shaders across three series. See the [terrain 
   </tr>
   <tr>
     <td><a href="volumes/lib/10_eclipse_shadow.glsl"><img src="previews/volumes/10_eclipse_shadow.jpg" alt="Eclipse shadow render" width="300"><br>Eclipse shadow</a></td>
+    <td><a href="volumes/lib/11_crossed_aerosol_beams.glsl"><img src="previews/volumes/11_crossed_aerosol_beams.jpg" alt="Crossed aerosol beams render" width="300"><br>Crossed aerosol beams</a></td>
+    <td><a href="volumes/lib/12_chromatic_extinction_cells.glsl"><img src="previews/volumes/12_chromatic_extinction_cells.jpg" alt="Chromatic extinction cells render" width="300"><br>Chromatic extinction cells</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/13_auroral_curtain.glsl"><img src="previews/volumes/13_auroral_curtain.jpg" alt="Auroral curtain render" width="300"><br>Auroral curtain</a></td>
+    <td><a href="volumes/lib/14_soot_flame.glsl"><img src="previews/volumes/14_soot_flame.jpg" alt="Soot flame render" width="300"><br>Soot flame</a></td>
+    <td><a href="volumes/lib/15_twilight_limb.glsl"><img src="previews/volumes/15_twilight_limb.jpg" alt="Twilight limb render" width="300"><br>Twilight limb</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/16_laser_sheet_billows.glsl"><img src="previews/volumes/16_laser_sheet_billows.jpg" alt="Laser sheet billows render" width="300"><br>Laser sheet billows</a></td>
+    <td><a href="volumes/lib/17_embedded_lantern.glsl"><img src="previews/volumes/17_embedded_lantern.jpg" alt="Embedded lantern render" width="300"><br>Embedded lantern</a></td>
+    <td><a href="volumes/lib/18_mist_against_backdrop.glsl"><img src="previews/volumes/18_mist_against_backdrop.jpg" alt="Mist against backdrop render" width="300"><br>Mist against backdrop</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/19_shock_cells.glsl"><img src="previews/volumes/19_shock_cells.jpg" alt="Shock cells render" width="300"><br>Shock cells</a></td>
+    <td><a href="volumes/lib/20_second_scatter_cloud.glsl"><img src="previews/volumes/20_second_scatter_cloud.jpg" alt="Second scatter cloud render" width="300"><br>Second scatter cloud</a></td>
   </tr>
 </table>
 

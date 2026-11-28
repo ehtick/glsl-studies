@@ -22,6 +22,38 @@ vec3 studio(vec3 o, vec3 d) {
         illum += vec3(1.22, 1.10, .91) * texture(uReceiver, uv).rgb;
     return mix(stone * illum, chartSky(d), smoothstep(3., 14., length(p.xz)));
 }
+// Follow a first-generation reflected branch through the actual specimen.
+// Later ordinary reflections in this secondary path use the studio environment;
+// total internal reflections continue on the same path without losing energy.
+uniform bool uFastReflection;
+vec3 reflectedPath(vec3 o, vec3 d, int medium, int band) {
+    vec3 throughput = vec3(1.), result = vec3(0.);
+    for (int j = 0; j < 12; j++) {
+        float t;
+        int next;
+        vec3 n;
+        if (!crossing(o, d, medium, t, next, n)) {
+            if (medium == 0)
+                result += throughput * studio(o, d);
+            break;
+        }
+        throughput *= exp(-absorption(medium) * t);
+        float ct, eta = ior(medium, band) / ior(next, band);
+        float F = fresnelPair(clamp(-dot(d, n), 0., 1.), eta, ct);
+        vec3 p = o + t * d;
+        if (F >= 1.) {
+            d = reflect(d, n);
+            o = p + n * .00075;
+        } else {
+            result += throughput * F * chartSky(reflect(d, n));
+            throughput *= 1. - F;
+            d = refract(d, n, eta);
+            medium = next;
+            o = p - n * .00075;
+        }
+    }
+    return result;
+}
 vec3 cameraPath(vec3 o, vec3 d, int band, out int count) {
     int medium = 0;
     vec3 weight = vec3(1.), radiance = vec3(0.);
@@ -31,7 +63,7 @@ vec3 cameraPath(vec3 o, vec3 d, int band, out int count) {
         int next;
         vec3 n;
         if (!crossing(o, d, medium, t, next, n)) {
-            if (medium == 0)
+            if (medium == 0 && uDebug != 2)
                 radiance += weight * studio(o, d);
             break;
         }
@@ -45,7 +77,11 @@ vec3 cameraPath(vec3 o, vec3 d, int band, out int count) {
             o = p + .00075 * n;
         } else {
             vec3 r = reflect(d, n);
-            radiance += weight * F * chartSky(r);
+            if (F > 0.) {
+                vec3 reflected =
+                    uFastReflection ? chartSky(r) : reflectedPath(p + .00075 * n, r, medium, band);
+                radiance += weight * F * reflected;
+            }
             weight *= 1. - F;
             d = refract(d, n, eta);
             medium = next;

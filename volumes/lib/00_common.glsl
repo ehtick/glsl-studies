@@ -51,3 +51,21 @@ vec2 volumeSpan(vec3 o, vec3 d) {
 float envelope(vec3 p) {
     return 1. - smoothstep(.77, 1., length(p / domainExtent()));
 }
+
+// Coefficients per unit length for the component-resolved studies.
+struct Medium {
+    vec3 extinction;
+    vec3 scattering;
+    vec3 emission;
+    float g;
+};
+// Integral of exp(-sigma*x) over a constant segment, including the vacuum limit.
+vec3 segmentWeight(vec3 sigma, float ds) {
+    vec3 x = sigma * ds;
+    vec3 exact = (1. - exp(-x)) / max(sigma, vec3(1.e-20));
+    return mix(exact, ds * (1. - .5 * x + x * x / 6.), lessThan(x, vec3(.002)));
+}
+
+float gaussianProfile(float offset) {
+    return exp(-offset * offset);
+}
