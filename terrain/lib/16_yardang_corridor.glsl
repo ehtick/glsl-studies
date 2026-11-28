@@ -3,7 +3,7 @@ precision highp float;
 precision highp int;
 
 // Wind-sculpted yardang corridors in lacustrine claystone with rippled sand lanes.
-// World coordinates in metres; +Y up. See terrain/SECOND_SERIES.md.
+// World coordinates in metres; +Y up. See terrain/README.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
 uniform float uSlide;    // lateral camera translation in metres

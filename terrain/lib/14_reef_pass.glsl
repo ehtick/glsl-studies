@@ -3,7 +3,7 @@ precision highp float;
 precision highp int;
 
 // A breached Pacific coral atoll surrounding a turquoise lagoon, with a vegetated sand cay.
-// World coordinates in metres; +Y up. See terrain/SECOND_SERIES.md.
+// World coordinates in metres; +Y up. See terrain/README.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
 uniform float uTime;

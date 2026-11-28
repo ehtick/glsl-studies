@@ -4,7 +4,7 @@ precision highp int;
 
 // Blanket peat slumps into dark incised hags with tannin bog pools; golden autumn silver birches
 // root along the heather-clad peat shoulders under low northern sun.
-// World coordinates in metres; +Y up. See terrain/THIRD_SERIES.md.
+// World coordinates in metres; +Y up. See terrain/README.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
 uniform float uSlide;    // lateral camera translation in metres

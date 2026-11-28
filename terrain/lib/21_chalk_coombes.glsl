@@ -4,7 +4,7 @@ precision highp int;
 
 // Spring English chalk downs: convergent dry coombes, weathered chalk scree scars,
 // grazing lynchet terraces, cloud-dappled turf, and wildflower-strewn hollows.
-// World coordinates in metres; +Y up. See terrain/THIRD_SERIES.md.
+// World coordinates in metres; +Y up. See terrain/README.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
 uniform float uSlide;    // lateral camera translation in metres

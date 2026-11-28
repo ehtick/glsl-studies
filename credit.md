@@ -144,3 +144,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 | [Grass blade](leaves/lib/10_grass_blade.glsl) | Grass family (Poaceae) | Folded keel, parallel veins and a split tip |
 
 Corrections are welcome: open an issue naming the file and the source.
+
+## Terrain studies
+
+The [terrain collection](terrain/README.md) contains three series. The source audit above does not cover these 30 shaders. Per-study method and reference attribution is pending.

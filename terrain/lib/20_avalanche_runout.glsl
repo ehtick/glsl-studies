@@ -3,7 +3,7 @@ precision highp float;
 precision highp int;
 
 // Alpine rock-avalanche (sturzstrom): fresh arcuate headwall scar, chute, and blocky debris tongue.
-// World coordinates in metres; +Y up. See terrain/SECOND_SERIES.md.
+// World coordinates in metres; +Y up. See terrain/README.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
 uniform float uSlide;    // lateral camera translation in metres

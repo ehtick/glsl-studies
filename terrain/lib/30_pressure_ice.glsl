@@ -4,7 +4,7 @@ precision highp int;
 
 // Arctic pack-ice pressure ridge beside a dark tidal lead under low polar twilight sun:
 // translucent turquoise fractured ice blocks, wind-drifted sastrugi snow, brash-ice margin, and sea smoke.
-// World coordinates in metres; +Y up. See terrain/THIRD_SERIES.md.
+// World coordinates in metres; +Y up. See terrain/README.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
 uniform float uSlide;    // lateral camera translation in metres

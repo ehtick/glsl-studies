@@ -4,7 +4,7 @@ precision highp int;
 
 // High-alpine corniced divide: wind-sculpted overhanging snow lip with backlit glacial-blue SSS,
 // sastrugi wind ripples, fractured lee wind-slab runnels, exposed granite ribs, and spindrift veil.
-// World coordinates in metres; +Y up. See terrain/THIRD_SERIES.md.
+// World coordinates in metres; +Y up. See terrain/README.md.
 uniform vec2 uResolution;
 uniform int uView, uLight, uDebug;
 uniform float uSlide;    // lateral camera translation in metres
