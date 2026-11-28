@@ -38,8 +38,6 @@ Keep existing IDs stable. Use `<collection>/lib/NN_name.glsl` and `previews/<col
 
 ## Sculpt studies
 
-[Using the local sculpt tools (21–28)](sculpt/TOOLS.md)
-
 <table>
   <tr>
     <td><a href="sculpt/lib/01_terrace.glsl"><img src="previews/sculpt/01_terrace.jpg" alt="Terraced terrain render" width="300"><br>Terraced terrain</a></td>
@@ -74,21 +72,6 @@ Keep existing IDs stable. Use `<collection>/lib/NN_name.glsl` and `previews/<col
   <tr>
     <td><a href="sculpt/lib/19_gyroidinfill.glsl"><img src="previews/sculpt/19_gyroidinfill.jpg" alt="Gyroid infill render" width="300"><br>Gyroid infill</a></td>
     <td><a href="sculpt/lib/20_wrinkle.glsl"><img src="previews/sculpt/20_wrinkle.jpg" alt="Gathered satin render" width="300"><br>Gathered satin</a></td>
-    <td><a href="sculpt/lib/21_edge_finish.glsl"><img src="previews/sculpt/21_edge_finish.jpg" alt="Selected-edge chamfer and fillet render" width="300"><br>Selected-edge chamfer and fillet</a></td>
-  </tr>
-  <tr>
-    <td><a href="sculpt/lib/22_local_scrape.glsl"><img src="previews/sculpt/22_local_scrape.jpg" alt="Local planar scrape render" width="300"><br>Local planar scrape</a></td>
-    <td><a href="sculpt/lib/23_profile_engrave.glsl"><img src="previews/sculpt/23_profile_engrave.jpg" alt="Profiled engraving render" width="300"><br>Profiled engraving</a></td>
-    <td><a href="sculpt/lib/24_outline_stamp.glsl"><img src="previews/sculpt/24_outline_stamp.jpg" alt="Outline emboss and deboss render" width="300"><br>Outline emboss and deboss</a></td>
-  </tr>
-  <tr>
-    <td><a href="sculpt/lib/25_stepped_pocket.glsl"><img src="previews/sculpt/25_stepped_pocket.jpg" alt="Stepped pocket and rebate render" width="300"><br>Stepped pocket and rebate</a></td>
-    <td><a href="sculpt/lib/26_fitted_inlay.glsl"><img src="previews/sculpt/26_fitted_inlay.jpg" alt="Fitted inlay render" width="300"><br>Fitted inlay</a></td>
-    <td><a href="sculpt/lib/27_pinch_crease.glsl"><img src="previews/sculpt/27_pinch_crease.jpg" alt="Pinch and crease render" width="300"><br>Pinch and crease</a></td>
-  </tr>
-  <tr>
-    <td><a href="sculpt/lib/28_scallop_gouge.glsl"><img src="previews/sculpt/28_scallop_gouge.jpg" alt="Directional scallop gouge render" width="300"><br>Directional scallop gouge</a></td>
-    <td></td>
     <td></td>
   </tr>
 </table>
@@ -129,6 +112,28 @@ Keep existing IDs stable. Use `<collection>/lib/NN_name.glsl` and `previews/<col
   <tr>
     <td><a href="materials/lib/20_gills.glsl"><img src="previews/materials/20_gills.jpg" alt="Mushroom gills render" width="300"><br>Mushroom gills</a></td>
     <td></td>
+    <td></td>
+  </tr>
+</table>
+
+## Local sculpt tools
+
+[Using sculpt tools 21–28](sculpt/TOOLS.md)
+
+<table>
+  <tr>
+    <td><a href="sculpt/lib/21_edge_finish.glsl"><img src="previews/sculpt/21_edge_finish.jpg" alt="Selected-edge chamfer and fillet render" width="300"><br>Selected-edge chamfer and fillet</a></td>
+    <td><a href="sculpt/lib/22_local_scrape.glsl"><img src="previews/sculpt/22_local_scrape.jpg" alt="Local planar scrape render" width="300"><br>Local planar scrape</a></td>
+    <td><a href="sculpt/lib/23_profile_engrave.glsl"><img src="previews/sculpt/23_profile_engrave.jpg" alt="Profiled engraving render" width="300"><br>Profiled engraving</a></td>
+  </tr>
+  <tr>
+    <td><a href="sculpt/lib/24_outline_stamp.glsl"><img src="previews/sculpt/24_outline_stamp.jpg" alt="Outline emboss and deboss render" width="300"><br>Outline emboss and deboss</a></td>
+    <td><a href="sculpt/lib/25_stepped_pocket.glsl"><img src="previews/sculpt/25_stepped_pocket.jpg" alt="Stepped pocket and rebate render" width="300"><br>Stepped pocket and rebate</a></td>
+    <td><a href="sculpt/lib/26_fitted_inlay.glsl"><img src="previews/sculpt/26_fitted_inlay.jpg" alt="Fitted inlay render" width="300"><br>Fitted inlay</a></td>
+  </tr>
+  <tr>
+    <td><a href="sculpt/lib/27_pinch_crease.glsl"><img src="previews/sculpt/27_pinch_crease.jpg" alt="Pinch and crease render" width="300"><br>Pinch and crease</a></td>
+    <td><a href="sculpt/lib/28_scallop_gouge.glsl"><img src="previews/sculpt/28_scallop_gouge.jpg" alt="Directional scallop gouge render" width="300"><br>Directional scallop gouge</a></td>
     <td></td>
   </tr>
 </table>
