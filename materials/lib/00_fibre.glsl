@@ -1,7 +1,7 @@
 // =============================================================================
 // 00 · fibre layer — curves, ribbon coverage and an analytic strand light model
 // =============================================================================
-// Shared by the strand-driven studies (01 feather, 02 brocade, 03 braid; sculpt
+// Shared by the strand-driven studies (01 feather, 02 brocade; sculpt
 // 10 weave, 20 wrinkle). Technique reference: Yuri Artiukh, "Cocoon"
 // (codevember 2026, day 20): a supporting surface carries many independent
 // curves of several kinds; each is drawn as a ribbon turned to the eye that is

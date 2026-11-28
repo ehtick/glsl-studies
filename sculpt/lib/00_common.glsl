@@ -1,3 +1,5 @@
+// Hash functions adapted from David Hoskins, Hash without Sine (MIT).
+// See THIRD_PARTY_NOTICES.md in the repository for source links and notices.
 // sculpt.glsl common layer — constants, hashes, noise, Voronoi, SDF basics.
 // Every lib/NN_*.glsl file depends on this one and on nothing else unless it
 // says so in its header.

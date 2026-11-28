@@ -1,4 +1,7 @@
 #version 300 es
+// Hash functions adapted from David Hoskins, Hash without Sine (MIT).
+// Filmic curve by Krzysztof Narkowicz (CC0 or MIT).
+// See THIRD_PARTY_NOTICES.md in the repository for source links and notices.
 precision highp float;
 
 // =============================================================================

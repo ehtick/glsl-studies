@@ -1,43 +1,73 @@
 # GLSL Studies
 
-69 procedural 3D studies for GLSL ES 3.00 and WebGL2 (20 sculpt, 19 material, 10 animal fur, 10 fibre relighting, 10 botanical). Select a study name to open its shader source.
+99 procedural 3D studies for GLSL ES 3.00 and WebGL2.
+
+| Collection | Studies | Integration |
+| --- | ---: | --- |
+| [Sculpt](#sculpt-studies) | 20 | Function modules |
+| [Materials](#material-studies) | 19 | Function modules |
+| [Fur](#fur-studies) | 10 | Standalone fragment shaders |
+| [Fibres](#fibre-rendering-and-relighting-studies) | 10 | Standalone fragment shaders |
+| [Leaves](#leaf-studies) | 10 | Standalone fragment shaders |
+| [Terrain](#procedural-terrain-studies) | 30 | Standalone fragment shaders |
+
+## Running a study
+
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+
+**Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
+
+```glsl
+uniform vec2 uResolution;
+out vec4 fragColor;
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / uResolution;
+    Terrace surface = terrace(uv.y, uv, terraceSpec());
+    fragColor = vec4(vec3(surface.h), 1.0);
+}
+```
+
+## Adding a study
+
+Keep existing IDs stable. Use `<collection>/lib/NN_name.glsl` and `previews/<collection>/NN_name.jpg` with the same stem. Add a gallery cell and update the counts above. Document dependencies or host controls in the shader header and record sources in [credit.md](credit.md). Run `python3 scripts/check_catalog.py` from the repository root to check the index.
 
 ## Sculpt studies
 
 <table>
   <tr>
-    <td><img src="previews/sculpt/01_terrace.jpg" alt="Terraced terrain render" width="300"><br><a href="sculpt/lib/01_terrace.glsl">Terraced terrain</a></td>
-    <td><img src="previews/sculpt/02_polish.jpg" alt="Polished terrazzo render" width="300"><br><a href="sculpt/lib/02_polish.glsl">Polished terrazzo</a></td>
-    <td><img src="previews/sculpt/03_crater.jpg" alt="Impact crater render" width="300"><br><a href="sculpt/lib/03_crater.glsl">Impact crater</a></td>
+    <td><a href="sculpt/lib/01_terrace.glsl"><img src="previews/sculpt/01_terrace.jpg" alt="Terraced terrain render" width="300"><br>Terraced terrain</a></td>
+    <td><a href="sculpt/lib/02_polish.glsl"><img src="previews/sculpt/02_polish.jpg" alt="Polished terrazzo render" width="300"><br>Polished terrazzo</a></td>
+    <td><a href="sculpt/lib/03_crater.glsl"><img src="previews/sculpt/03_crater.jpg" alt="Impact crater render" width="300"><br>Impact crater</a></td>
   </tr>
   <tr>
-    <td><img src="previews/sculpt/04_mudcrack.jpg" alt="Mud cracks render" width="300"><br><a href="sculpt/lib/04_mudcrack.glsl">Mud cracks</a></td>
-    <td><img src="previews/sculpt/05_hammered.jpg" alt="Hammered copper render" width="300"><br><a href="sculpt/lib/05_hammered.glsl">Hammered copper</a></td>
-    <td><img src="previews/sculpt/06_scales.jpg" alt="Overlapping scales render" width="300"><br><a href="sculpt/lib/06_scales.glsl">Overlapping scales</a></td>
+    <td><a href="sculpt/lib/04_mudcrack.glsl"><img src="previews/sculpt/04_mudcrack.jpg" alt="Mud cracks render" width="300"><br>Mud cracks</a></td>
+    <td><a href="sculpt/lib/05_hammered.glsl"><img src="previews/sculpt/05_hammered.jpg" alt="Hammered copper render" width="300"><br>Hammered copper</a></td>
+    <td><a href="sculpt/lib/06_scales.glsl"><img src="previews/sculpt/06_scales.jpg" alt="Overlapping scales render" width="300"><br>Overlapping scales</a></td>
   </tr>
   <tr>
-    <td><img src="previews/sculpt/07_knurl.jpg" alt="Diamond knurling render" width="300"><br><a href="sculpt/lib/07_knurl.glsl">Diamond knurling</a></td>
-    <td><img src="previews/sculpt/08_panels.jpg" alt="Panel seams render" width="300"><br><a href="sculpt/lib/08_panels.glsl">Panel seams</a></td>
-    <td><img src="previews/sculpt/09_strata.jpg" alt="Layered stone render" width="300"><br><a href="sculpt/lib/09_strata.glsl">Layered stone</a></td>
+    <td><a href="sculpt/lib/07_knurl.glsl"><img src="previews/sculpt/07_knurl.jpg" alt="Diamond knurling render" width="300"><br>Diamond knurling</a></td>
+    <td><a href="sculpt/lib/08_panels.glsl"><img src="previews/sculpt/08_panels.jpg" alt="Panel seams render" width="300"><br>Panel seams</a></td>
+    <td><a href="sculpt/lib/09_strata.glsl"><img src="previews/sculpt/09_strata.jpg" alt="Layered stone render" width="300"><br>Layered stone</a></td>
   </tr>
   <tr>
-    <td><img src="previews/sculpt/10_weave.jpg" alt="Woven denim render" width="300"><br><a href="sculpt/lib/10_weave.glsl">Woven denim</a></td>
-    <td><img src="previews/sculpt/11_claystrips.jpg" alt="Clay strips render" width="300"><br><a href="sculpt/lib/11_claystrips.glsl">Clay strips</a></td>
-    <td><img src="previews/sculpt/12_facetnoise.jpg" alt="Faceted gold render" width="300"><br><a href="sculpt/lib/12_facetnoise.glsl">Faceted gold</a></td>
+    <td><a href="sculpt/lib/10_weave.glsl"><img src="previews/sculpt/10_weave.jpg" alt="Woven denim render" width="300"><br>Woven denim</a></td>
+    <td><a href="sculpt/lib/11_claystrips.glsl"><img src="previews/sculpt/11_claystrips.jpg" alt="Clay strips render" width="300"><br>Clay strips</a></td>
+    <td><a href="sculpt/lib/12_facetnoise.glsl"><img src="previews/sculpt/12_facetnoise.jpg" alt="Faceted gold render" width="300"><br>Faceted gold</a></td>
   </tr>
   <tr>
-    <td><img src="previews/sculpt/13_chiseledge.jpg" alt="Chiseled edges render" width="300"><br><a href="sculpt/lib/13_chiseledge.glsl">Chiseled edges</a></td>
-    <td><img src="previews/sculpt/14_trimfacet.jpg" alt="Trimmed facets render" width="300"><br><a href="sculpt/lib/14_trimfacet.glsl">Trimmed facets</a></td>
-    <td><img src="previews/sculpt/15_fracture.jpg" alt="Fracture render" width="300"><br><a href="sculpt/lib/15_fracture.glsl">Fracture</a></td>
+    <td><a href="sculpt/lib/13_chiseledge.glsl"><img src="previews/sculpt/13_chiseledge.jpg" alt="Chiseled edges render" width="300"><br>Chiseled edges</a></td>
+    <td><a href="sculpt/lib/14_trimfacet.glsl"><img src="previews/sculpt/14_trimfacet.jpg" alt="Trimmed facets render" width="300"><br>Trimmed facets</a></td>
+    <td><a href="sculpt/lib/15_fracture.glsl"><img src="previews/sculpt/15_fracture.jpg" alt="Fracture render" width="300"><br>Fracture</a></td>
   </tr>
   <tr>
-    <td><img src="previews/sculpt/16_damgroove.jpg" alt="Engraved grooves render" width="300"><br><a href="sculpt/lib/16_damgroove.glsl">Engraved grooves</a></td>
-    <td><img src="previews/sculpt/17_weldbead.jpg" alt="Weld bead render" width="300"><br><a href="sculpt/lib/17_weldbead.glsl">Weld bead</a></td>
-    <td><img src="previews/sculpt/18_peellayer.jpg" alt="Peeling paint render" width="300"><br><a href="sculpt/lib/18_peellayer.glsl">Peeling paint</a></td>
+    <td><a href="sculpt/lib/16_damgroove.glsl"><img src="previews/sculpt/16_damgroove.jpg" alt="Engraved grooves render" width="300"><br>Engraved grooves</a></td>
+    <td><a href="sculpt/lib/17_weldbead.glsl"><img src="previews/sculpt/17_weldbead.jpg" alt="Weld bead render" width="300"><br>Weld bead</a></td>
+    <td><a href="sculpt/lib/18_peellayer.glsl"><img src="previews/sculpt/18_peellayer.jpg" alt="Peeling paint render" width="300"><br>Peeling paint</a></td>
   </tr>
   <tr>
-    <td><img src="previews/sculpt/19_gyroidinfill.jpg" alt="Gyroid infill render" width="300"><br><a href="sculpt/lib/19_gyroidinfill.glsl">Gyroid infill</a></td>
-    <td><img src="previews/sculpt/20_wrinkle.jpg" alt="Gathered satin render" width="300"><br><a href="sculpt/lib/20_wrinkle.glsl">Gathered satin</a></td>
+    <td><a href="sculpt/lib/19_gyroidinfill.glsl"><img src="previews/sculpt/19_gyroidinfill.jpg" alt="Gyroid infill render" width="300"><br>Gyroid infill</a></td>
+    <td><a href="sculpt/lib/20_wrinkle.glsl"><img src="previews/sculpt/20_wrinkle.jpg" alt="Gathered satin render" width="300"><br>Gathered satin</a></td>
     <td></td>
   </tr>
 </table>
@@ -46,37 +76,37 @@
 
 <table>
   <tr>
-    <td><img src="previews/materials/01_feather.jpg" alt="Jay feather render" width="300"><br><a href="materials/lib/01_feather.glsl">Jay feather</a></td>
-    <td><img src="previews/materials/02_brocade.jpg" alt="Silk brocade render" width="300"><br><a href="materials/lib/02_brocade.glsl">Silk brocade</a></td>
-    <td><img src="previews/materials/04_jelly.jpg" alt="Gelatin mould render" width="300"><br><a href="materials/lib/04_jelly.glsl">Gelatin mould</a></td>
+    <td><a href="materials/lib/01_feather.glsl"><img src="previews/materials/01_feather.jpg" alt="Jay feather render" width="300"><br>Jay feather</a></td>
+    <td><a href="materials/lib/02_brocade.glsl"><img src="previews/materials/02_brocade.jpg" alt="Silk brocade render" width="300"><br>Silk brocade</a></td>
+    <td><a href="materials/lib/04_jelly.glsl"><img src="previews/materials/04_jelly.jpg" alt="Gelatin mould render" width="300"><br>Gelatin mould</a></td>
   </tr>
   <tr>
-    <td><img src="previews/materials/05_citrus.jpg" alt="Ruby grapefruit render" width="300"><br><a href="materials/lib/05_citrus.glsl">Ruby grapefruit</a></td>
-    <td><img src="previews/materials/06_thinfilm.jpg" alt="Soap film render" width="300"><br><a href="materials/lib/06_thinfilm.glsl">Soap film</a></td>
-    <td><img src="previews/materials/07_endgrain.jpg" alt="Wood end grain render" width="300"><br><a href="materials/lib/07_endgrain.glsl">Wood end grain</a></td>
+    <td><a href="materials/lib/05_citrus.glsl"><img src="previews/materials/05_citrus.jpg" alt="Ruby grapefruit render" width="300"><br>Ruby grapefruit</a></td>
+    <td><a href="materials/lib/06_thinfilm.glsl"><img src="previews/materials/06_thinfilm.jpg" alt="Soap film render" width="300"><br>Soap film</a></td>
+    <td><a href="materials/lib/07_endgrain.glsl"><img src="previews/materials/07_endgrain.jpg" alt="Wood end grain render" width="300"><br>Wood end grain</a></td>
   </tr>
   <tr>
-    <td><img src="previews/materials/08_ferrofluid.jpg" alt="Ferrofluid render" width="300"><br><a href="materials/lib/08_ferrofluid.glsl">Ferrofluid</a></td>
-    <td><img src="previews/materials/09_frost.jpg" alt="Frost dendrite render" width="300"><br><a href="materials/lib/09_frost.glsl">Frost dendrite</a></td>
-    <td><img src="previews/materials/10_opal.jpg" alt="Opal render" width="300"><br><a href="materials/lib/10_opal.glsl">Opal</a></td>
+    <td><a href="materials/lib/08_ferrofluid.glsl"><img src="previews/materials/08_ferrofluid.jpg" alt="Ferrofluid render" width="300"><br>Ferrofluid</a></td>
+    <td><a href="materials/lib/09_frost.glsl"><img src="previews/materials/09_frost.jpg" alt="Frost dendrite render" width="300"><br>Frost dendrite</a></td>
+    <td><a href="materials/lib/10_opal.glsl"><img src="previews/materials/10_opal.jpg" alt="Opal render" width="300"><br>Opal</a></td>
   </tr>
   <tr>
-    <td><img src="previews/materials/11_honeycomb.jpg" alt="Paper honeycomb render" width="300"><br><a href="materials/lib/11_honeycomb.glsl">Paper honeycomb</a></td>
-    <td><img src="previews/materials/12_kelp.jpg" alt="Kelp ribbon render" width="300"><br><a href="materials/lib/12_kelp.glsl">Kelp ribbon</a></td>
-    <td><img src="previews/materials/13_coral.jpg" alt="Staghorn coral render" width="300"><br><a href="materials/lib/13_coral.glsl">Staghorn coral</a></td>
+    <td><a href="materials/lib/11_honeycomb.glsl"><img src="previews/materials/11_honeycomb.jpg" alt="Paper honeycomb render" width="300"><br>Paper honeycomb</a></td>
+    <td><a href="materials/lib/12_kelp.glsl"><img src="previews/materials/12_kelp.jpg" alt="Kelp ribbon render" width="300"><br>Kelp ribbon</a></td>
+    <td><a href="materials/lib/13_coral.glsl"><img src="previews/materials/13_coral.jpg" alt="Staghorn coral render" width="300"><br>Staghorn coral</a></td>
   </tr>
   <tr>
-    <td><img src="previews/materials/14_wax.jpg" alt="Candle wax render" width="300"><br><a href="materials/lib/14_wax.glsl">Candle wax</a></td>
-    <td><img src="previews/materials/15_leather.jpg" alt="Tooled leather render" width="300"><br><a href="materials/lib/15_leather.glsl">Tooled leather</a></td>
-    <td><img src="previews/materials/16_rosette.jpg" alt="Succulent rosette render" width="300"><br><a href="materials/lib/16_rosette.glsl">Succulent rosette</a></td>
+    <td><a href="materials/lib/14_wax.glsl"><img src="previews/materials/14_wax.jpg" alt="Candle wax render" width="300"><br>Candle wax</a></td>
+    <td><a href="materials/lib/15_leather.glsl"><img src="previews/materials/15_leather.jpg" alt="Tooled leather render" width="300"><br>Tooled leather</a></td>
+    <td><a href="materials/lib/16_rosette.glsl"><img src="previews/materials/16_rosette.jpg" alt="Succulent rosette render" width="300"><br>Succulent rosette</a></td>
   </tr>
   <tr>
-    <td><img src="previews/materials/17_coiling.jpg" alt="Amber syrup coil render" width="300"><br><a href="materials/lib/17_coiling.glsl">Amber syrup coil</a></td>
-    <td><img src="previews/materials/18_dew.jpg" alt="Dew on lotus render" width="300"><br><a href="materials/lib/18_dew.glsl">Dew on lotus</a></td>
-    <td><img src="previews/materials/19_damascus.jpg" alt="Damascus steel render" width="300"><br><a href="materials/lib/19_damascus.glsl">Damascus steel</a></td>
+    <td><a href="materials/lib/17_coiling.glsl"><img src="previews/materials/17_coiling.jpg" alt="Amber syrup coil render" width="300"><br>Amber syrup coil</a></td>
+    <td><a href="materials/lib/18_dew.glsl"><img src="previews/materials/18_dew.jpg" alt="Dew on lotus render" width="300"><br>Dew on lotus</a></td>
+    <td><a href="materials/lib/19_damascus.glsl"><img src="previews/materials/19_damascus.jpg" alt="Damascus steel render" width="300"><br>Damascus steel</a></td>
   </tr>
   <tr>
-    <td><img src="previews/materials/20_gills.jpg" alt="Mushroom gills render" width="300"><br><a href="materials/lib/20_gills.glsl">Mushroom gills</a></td>
+    <td><a href="materials/lib/20_gills.glsl"><img src="previews/materials/20_gills.jpg" alt="Mushroom gills render" width="300"><br>Mushroom gills</a></td>
     <td></td>
     <td></td>
   </tr>
@@ -88,22 +118,22 @@
 
 <table>
   <tr>
-    <td><img src="previews/fur/01_zebra_flank.jpg" alt="Zebra flank render" width="300"><br><a href="fur/lib/01_zebra_flank.glsl">Zebra flank</a></td>
-    <td><img src="previews/fur/02_rex_rabbit_flank.jpg" alt="Rex rabbit flank render" width="300"><br><a href="fur/lib/02_rex_rabbit_flank.glsl">Rex rabbit flank</a></td>
-    <td><img src="previews/fur/03_merino_sheep_fleece.jpg" alt="Merino sheep fleece render" width="300"><br><a href="fur/lib/03_merino_sheep_fleece.glsl">Merino sheep fleece</a></td>
+    <td><a href="fur/lib/01_zebra_flank.glsl"><img src="previews/fur/01_zebra_flank.jpg" alt="Zebra flank render" width="300"><br>Zebra flank</a></td>
+    <td><a href="fur/lib/02_rex_rabbit_flank.glsl"><img src="previews/fur/02_rex_rabbit_flank.jpg" alt="Rex rabbit flank render" width="300"><br>Rex rabbit flank</a></td>
+    <td><a href="fur/lib/03_merino_sheep_fleece.glsl"><img src="previews/fur/03_merino_sheep_fleece.jpg" alt="Merino sheep fleece render" width="300"><br>Merino sheep fleece</a></td>
   </tr>
   <tr>
-    <td><img src="previews/fur/04_red_fox_brush.jpg" alt="Red fox brush render" width="300"><br><a href="fur/lib/04_red_fox_brush.glsl">Red fox brush</a></td>
-    <td><img src="previews/fur/05_lion_mane.jpg" alt="Lion mane render" width="300"><br><a href="fur/lib/05_lion_mane.glsl">Lion mane</a></td>
-    <td><img src="previews/fur/06_musk_ox_skirt.jpg" alt="Musk ox skirt render" width="300"><br><a href="fur/lib/06_musk_ox_skirt.glsl">Musk ox skirt</a></td>
+    <td><a href="fur/lib/04_red_fox_brush.glsl"><img src="previews/fur/04_red_fox_brush.jpg" alt="Red fox brush render" width="300"><br>Red fox brush</a></td>
+    <td><a href="fur/lib/05_lion_mane.glsl"><img src="previews/fur/05_lion_mane.jpg" alt="Lion mane render" width="300"><br>Lion mane</a></td>
+    <td><a href="fur/lib/06_musk_ox_skirt.glsl"><img src="previews/fur/06_musk_ox_skirt.jpg" alt="Musk ox skirt render" width="300"><br>Musk ox skirt</a></td>
   </tr>
   <tr>
-    <td><img src="previews/fur/07_wild_boar_shoulder.jpg" alt="Wild boar shoulder render" width="300"><br><a href="fur/lib/07_wild_boar_shoulder.glsl">Wild boar shoulder</a></td>
-    <td><img src="previews/fur/08_sea_otter_coat.jpg" alt="Sea otter coat render" width="300"><br><a href="fur/lib/08_sea_otter_coat.glsl">Sea otter coat</a></td>
-    <td><img src="previews/fur/09_polar_bear_coat.jpg" alt="Polar bear coat render" width="300"><br><a href="fur/lib/09_polar_bear_coat.glsl">Polar bear coat</a></td>
+    <td><a href="fur/lib/07_wild_boar_shoulder.glsl"><img src="previews/fur/07_wild_boar_shoulder.jpg" alt="Wild boar shoulder render" width="300"><br>Wild boar shoulder</a></td>
+    <td><a href="fur/lib/08_sea_otter_coat.glsl"><img src="previews/fur/08_sea_otter_coat.jpg" alt="Sea otter coat render" width="300"><br>Sea otter coat</a></td>
+    <td><a href="fur/lib/09_polar_bear_coat.glsl"><img src="previews/fur/09_polar_bear_coat.jpg" alt="Polar bear coat render" width="300"><br>Polar bear coat</a></td>
   </tr>
   <tr>
-    <td><img src="previews/fur/10_porcupine_quills_fur.jpg" alt="North American porcupine render" width="300"><br><a href="fur/lib/10_porcupine_quills_fur.glsl">North American porcupine</a></td>
+    <td><a href="fur/lib/10_porcupine_quills_fur.glsl"><img src="previews/fur/10_porcupine_quills_fur.jpg" alt="North American porcupine render" width="300"><br>North American porcupine</a></td>
     <td></td>
     <td></td>
   </tr>
@@ -115,30 +145,26 @@ Ten fibre architectures with analytic fibre shading and matched-camera relightin
 
 <table>
   <tr>
-    <td><img src="previews/fibres/01_milkweed_seed.jpg" alt="Milkweed seed tuft render" width="300"><br><a href="fibres/lib/01_milkweed_seed.glsl">Milkweed seed tuft</a></td>
-    <td><img src="previews/fibres/02_spider_web_dew.jpg" alt="Dew on spider web render" width="300"><br><a href="fibres/lib/02_spider_web_dew.glsl">Dew on spider web</a></td>
-    <td><img src="previews/fibres/03_silk_membrane.jpg" alt="Translucent silk membrane render" width="300"><br><a href="fibres/lib/03_silk_membrane.glsl">Translucent silk membrane</a></td>
+    <td><a href="fibres/lib/01_milkweed_seed.glsl"><img src="previews/fibres/01_milkweed_seed.jpg" alt="Milkweed seed tuft render" width="300"><br>Milkweed seed tuft</a></td>
+    <td><a href="fibres/lib/02_spider_web_dew.glsl"><img src="previews/fibres/02_spider_web_dew.jpg" alt="Dew on spider web render" width="300"><br>Dew on spider web</a></td>
+    <td><a href="fibres/lib/03_silk_membrane.glsl"><img src="previews/fibres/03_silk_membrane.jpg" alt="Translucent silk membrane render" width="300"><br>Translucent silk membrane</a></td>
   </tr>
   <tr>
-    <td><img src="previews/fibres/04_torn_paper_edge.jpg" alt="Torn paper edge render" width="300"><br><a href="fibres/lib/04_torn_paper_edge.glsl">Torn paper edge</a></td>
-    <td><img src="previews/fibres/05_glass_fibre_bundle.jpg" alt="Bent glass-fibre bundle render" width="300"><br><a href="fibres/lib/05_glass_fibre_bundle.glsl">Bent glass-fibre bundle</a></td>
-    <td><img src="previews/fibres/06_copper_wire_wool.jpg" alt="Copper wire wool render" width="300"><br><a href="fibres/lib/06_copper_wire_wool.glsl">Copper wire wool</a></td>
+    <td><a href="fibres/lib/04_torn_paper_edge.glsl"><img src="previews/fibres/04_torn_paper_edge.jpg" alt="Torn paper edge render" width="300"><br>Torn paper edge</a></td>
+    <td><a href="fibres/lib/05_glass_fibre_bundle.glsl"><img src="previews/fibres/05_glass_fibre_bundle.jpg" alt="Bent glass-fibre bundle render" width="300"><br>Bent glass-fibre bundle</a></td>
+    <td><a href="fibres/lib/06_copper_wire_wool.glsl"><img src="previews/fibres/06_copper_wire_wool.jpg" alt="Copper wire wool render" width="300"><br>Copper wire wool</a></td>
   </tr>
   <tr>
-    <td><img src="previews/fibres/07_carbon_fibre_tow.jpg" alt="Splayed carbon-fibre tow render" width="300"><br><a href="fibres/lib/07_carbon_fibre_tow.glsl">Splayed carbon-fibre tow</a></td>
-    <td><img src="previews/fibres/08_dry_grass_awns.jpg" alt="Dry grass awns render" width="300"><br><a href="fibres/lib/08_dry_grass_awns.glsl">Dry grass awns</a></td>
-    <td><img src="previews/fibres/09_hemp_rope_end.jpg" alt="Frayed hemp rope end render" width="300"><br><a href="fibres/lib/09_hemp_rope_end.glsl">Frayed hemp rope end</a></td>
+    <td><a href="fibres/lib/07_carbon_fibre_tow.glsl"><img src="previews/fibres/07_carbon_fibre_tow.jpg" alt="Splayed carbon-fibre tow render" width="300"><br>Splayed carbon-fibre tow</a></td>
+    <td><a href="fibres/lib/08_dry_grass_awns.glsl"><img src="previews/fibres/08_dry_grass_awns.jpg" alt="Dry grass awns render" width="300"><br>Dry grass awns</a></td>
+    <td><a href="fibres/lib/09_hemp_rope_end.glsl"><img src="previews/fibres/09_hemp_rope_end.jpg" alt="Frayed hemp rope end render" width="300"><br>Frayed hemp rope end</a></td>
   </tr>
   <tr>
-    <td><img src="previews/fibres/10_hyphal_mat.jpg" alt="Hyphal mat render" width="300"><br><a href="fibres/lib/10_hyphal_mat.glsl">Hyphal mat</a></td>
+    <td><a href="fibres/lib/10_hyphal_mat.glsl"><img src="previews/fibres/10_hyphal_mat.jpg" alt="Hyphal mat render" width="300"><br>Hyphal mat</a></td>
     <td></td>
     <td></td>
   </tr>
 </table>
-
-## Credits
-
-Sources, methods and look references for every study are listed in [credit.md](credit.md).
 
 ## Leaf studies
 
@@ -169,7 +195,9 @@ Standalone fragment shaders; no texture or mesh inputs. Set `uResolution` to the
 
 ## Procedural terrain studies
 
-Ten standalone WebGL2 fragment shaders.
+Thirty standalone WebGL2 fragment shaders across three series. See the [terrain guide](terrain/README.md) for controls.
+
+### Series I
 
 <table>
   <tr>
@@ -192,8 +220,7 @@ Ten standalone WebGL2 fragment shaders.
   </tr>
 </table>
 
-## Procedural terrain studies II
-
+### Series II
 
 <table>
   <tr>
@@ -216,7 +243,7 @@ Ten standalone WebGL2 fragment shaders.
   </tr>
 </table>
 
-## Procedural terrain studies III — four seasons
+### Series III — Four seasons
 
 <table>
   <tr>
@@ -238,3 +265,7 @@ Ten standalone WebGL2 fragment shaders.
     <td><a href="terrain/lib/30_pressure_ice.glsl"><img src="previews/terrain/30_pressure_ice.jpg" alt="Winter sea-ice pressure ridge" width="300"><br>Winter sea-ice pressure ridge</a></td>
   </tr>
 </table>
+
+## Credits
+
+See [credit.md](credit.md) for sources and attribution coverage.

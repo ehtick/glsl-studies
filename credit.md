@@ -5,10 +5,10 @@ Whose work each shader in this repository stands on.
 ## What this file can and cannot say
 
 - **Checked against** `main` at `534f909` (the merged optimisation pass). Every file under `materials/lib/` and `sculpt/lib/` was searched for citations, for functions that follow a published snippet, and for named models.
-- **Provenance in this repository.** All shader files first appear in commit [`9371b5e`](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8) ("Add procedural GLSL material and sculpt studies"), were refreshed in [`df8a1c6`](https://github.com/gokayfem/glsl-studies/commit/df8a1c6a63e86f4f7a6b215e9f787c6503d19104) and optimised in [`b0dd0b4`](https://github.com/gokayfem/glsl-studies/commit/b0dd0b474acf0d2da860b21696abb55196cf2259). The history and the files record no upstream shader that any study was ported from.
+- **Provenance in this repository.** The sculpt and material shader files first appear in commit [`9371b5e`](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8) ("Add procedural GLSL material and sculpt studies"), were refreshed in [`df8a1c6`](https://github.com/gokayfem/glsl-studies/commit/df8a1c6a63e86f4f7a6b215e9f787c6503d19104) and optimised in [`b0dd0b4`](https://github.com/gokayfem/glsl-studies/commit/b0dd0b474acf0d2da860b21696abb55196cf2259). The history and the files record no upstream shader that any study was ported from.
 - **Authorship before that first commit is not verified here.** This audit found no third-party shader source for any study. It cannot prove there is none: the files were searched by citation, function name and recognisable structure, not compared line by line against outside shader collections.
 - **Three kinds of credit are kept apart:** *code adapted* (a function that follows a published snippet closely), *method* (a published model implemented in the file's own code), and *look reference* (a tool, artwork or natural subject that is imitated; no code or data taken).
-- **Licences are not stated here.** Check each linked source for its terms before redistributing.
+- **Reuse terms.** See [third-party shader notices](THIRD_PARTY_NOTICES.md) for the hash and tone-mapping implementations. Reuse terms for the other adapted snippets, including the functions attributed to Inigo Quilez below, remain unverified in this audit.
 
 ## Code adapted from published snippets
 
@@ -24,6 +24,8 @@ Whose work each shader in this repository stands on.
 | `waxRunoffRoundCone` (exact round cone) | [`materials/lib/14_wax.glsl`](materials/lib/14_wax.glsl) | same; credited to "iq" in the file |
 | `kelpEllipsoid` (ellipsoid bound), the 2D uneven capsule | [`materials/lib/12_kelp.glsl`](materials/lib/12_kelp.glsl) | Inigo Quilez, ["Ellipsoid SDF"](https://iquilezles.org/articles/ellipsoids/), ["2D distance functions"](https://iquilezles.org/articles/distfunctions2d/); credited to "iq" in the file |
 | CIE 1931 colour-matching fit | [`materials/lib/06_thinfilm.glsl`](materials/lib/06_thinfilm.glsl), [`10_opal.glsl`](materials/lib/10_opal.glsl) | Chris Wyman, Peter-Pike Sloan, Peter Shirley, "Simple Analytic Approximations to the CIE XYZ Color Matching Functions", JCGT 2(2), 2013; cited in the files |
+
+Related Hoskins hash variants also appear in every standalone terrain, leaf, fur and fibre shader. The terrain tone mapper uses Stephen Hill’s matrix-based fit. The fibre and leaf collections and fur 01–09 use Krzysztof Narkowicz’s five-coefficient curve. [Sources and notices](THIRD_PARTY_NOTICES.md)
 
 The optimisation pass changed how `voronoi2` and `voronoi3` search their cells (inner shell first, pruned outer shell). The construction they compute is still the one credited above.
 
@@ -144,3 +146,46 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 | [Grass blade](leaves/lib/10_grass_blade.glsl) | Grass family (Poaceae) | Folded keel, parallel veins and a split tip |
 
 Corrections are welcome: open an issue naming the file and the source.
+
+## Terrain studies
+
+### Field references for Series I and II
+
+The development notes identify seven studies whose landforms or vegetation patterns draw on the following field references. All render geometry is procedural.
+
+| Study | Feature informed by the source | Field reference |
+| --- | --- | --- |
+| [01 glacial trough](terrain/lib/01_glacial_trough.glsl) | Separate profiles for the main trough and hanging tributary | [NPS glacial-valley account](https://www.nps.gov/articles/ushapedvalleysfjordshangingvalleys.htm) |
+| [02 dune sea](terrain/lib/02_dune_sea.glsl) | Asymmetric dune cross-section | [NPS geological glossary](https://www.nps.gov/subjects/geology/gri-glossary-of-geologic-terms.htm) |
+| [08 tidal marsh](terrain/lib/08_tidal_marsh.glsl) | Vegetation zones set by flooding elevation | [NOAA salt-marsh and tidal-creek guide](https://repository.library.noaa.gov/view/noaa/42007/noaa_42007_DS1.pdf) |
+| [10 polygon tundra](terrain/lib/10_polygon_tundra.glsl) | Raised polygon rim around a ponded centre | [NSIDC low-centre polygon description](https://nsidc.org/learn/cryosphere-glossary/low-center-polygon) |
+| [13 scoria breach](terrain/lib/13_scoria_breach.glsl) | Cinder-cone slope and breached rim | [NPS cinder-cone description](https://www.nps.gov/articles/000/cinder-cones.htm) |
+| [14 reef pass](terrain/lib/14_reef_pass.glsl) | Atoll ring, lagoon and shelf | [reef types](https://oceanservice.noaa.gov/education/tutorial_corals/coral04_reefs.html) |
+| [18 sulfide vents](terrain/lib/18_sulfide_vents.glsl) | Mineral chimneys and particle-bearing discharge | [hydrothermal vent overview](https://oceanservice.noaa.gov/facts/vents.html) |
+
+The original development session also consulted the National Park Service’s [Yellowstone hydrothermal features](https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm) when checking the depositional setting for [17 sinter steps](terrain/lib/17_sinter_steps.glsl). Its glacial-trough research also cited the NPS [Yosemite geology overview](https://www.nps.gov/yose/learn/nature/geology.htm).
+
+For 11 (impact crater) and 20 (avalanche runout), the session attempted to retrieve a NASA Meteor Crater article and a USGS fact sheet. Those requests returned a general landing page and an empty response, respectively. A specific field source could not be established for those two studies or for 03–07, 09, 12, 15–16 and 19.
+
+### Photographic references for Series III
+
+The seasonal terrain studies used these photographs for visual comparison. Each link opens the original file record and its attribution details.
+
+| Study | Photographic reference | Credited creator or organization |
+| --- | --- | --- |
+| [21 chalk coombes](terrain/lib/21_chalk_coombes.glsl) | [Devil's Dyke, view towards Newtimber Hill](https://commons.wikimedia.org/wiki/File:Devil%27s_Dyke%2C_view_towards_Newtimber_Hill.jpg) | AndyScott |
+| [22 prairie potholes](terrain/lib/22_prairie_potholes.glsl) | [Prairie Pothole Landscape South Dakota - 53106527617](https://commons.wikimedia.org/wiki/File:Prairie_Pothole_Landscape_South_Dakota_-_53106527617.jpg) | USFWS Mountain-Prairie |
+| [23 redwood ravine](terrain/lib/23_redwood_ravine.glsl) | [US 199 Redwood Highway](https://commons.wikimedia.org/wiki/File:US_199_Redwood_Highway.jpg) | Acroterion |
+| [24 tepui cloud forest](terrain/lib/24_tepui_cloud_forest.glsl) | [Roraima3 (79)](https://commons.wikimedia.org/wiki/File:Roraima3_%2879%29.JPG) | Paolo Costa Baldi |
+| [25 lateritic savanna](terrain/lib/25_lateritic_savanna.glsl) | [Serengeti-Landscape-2012](https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG) | Bjørn Christian Tørrissen |
+| [26 autumn drumlins](terrain/lib/26_autumn_drumlins.glsl) | [Puerto Williams, Chili](https://commons.wikimedia.org/wiki/File:Puerto_Williams%2C_Chili.JPG) | M.P. Tillema |
+| [27 birch peat upland](terrain/lib/27_birch_peat_upland.glsl) | [Peatcuttingulsta](https://commons.wikimedia.org/wiki/File:Peatcuttingulsta.jpg) | Mike Pennington |
+| [28 corniced ridge](terrain/lib/28_corniced_ridge.glsl) | [Mount Windsor Cornice2](https://commons.wikimedia.org/wiki/File:Mount_Windsor_Cornice2.jpg) | Tim Gage |
+| [29 spruce ice lake](terrain/lib/29_spruce_ice_lake.glsl) | [Aebnistettenflue entlebuch 03](https://commons.wikimedia.org/wiki/File:Aebnistettenflue_entlebuch_03.JPG) | Simon Koopmann |
+| [30 pressure ice](terrain/lib/30_pressure_ice.glsl) | [Ridge MOSAiC](https://commons.wikimedia.org/wiki/File:Ridge_MOSAiC.jpg) | Evgenii Salganik |
+
+The series also used three photographs to compare tree stands and foliage.
+
+- Markus Säynevirta, [autumn foliage in Heinola](https://commons.wikimedia.org/wiki/File:Autumn_colours_in_Heinola%2C_Finland_%28October_2018%29.jpg).
+- Ximonic, Simo Räsänen, [boreal lake and snowy relief](https://commons.wikimedia.org/wiki/File:Skjomtinden_%26_Kongsbakktinden_from_Bogen%2C_2010_September.JPG).
+- kallerna, [mountain birch at Saana](https://commons.wikimedia.org/wiki/File:Betula_pubescens_subsp._tortuosa_Saana.jpg).
