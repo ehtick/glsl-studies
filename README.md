@@ -1,6 +1,6 @@
 # GLSL Studies
 
-107 procedural 3D studies for GLSL ES 3.00 and WebGL2.
+137 procedural 3D studies for GLSL ES 3.00 and WebGL2.
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -10,6 +10,8 @@
 | [Fibres](#fibre-rendering-and-relighting-studies) | 10 | Standalone fragment shaders |
 | [Leaves](#leaf-studies) | 10 | Standalone fragment shaders |
 | [Terrain](#procedural-terrain-studies) | 30 | Standalone fragment shaders |
+| [Volumes](#volume-studies) | 20 | Scene modules for single scattering, emission and second-order transport |
+| [Interfaces](#interface-studies) | 10 | Scene modules with camera and caustic passes |
 
 ## Running a study
 
@@ -301,6 +303,72 @@ Thirty standalone WebGL2 fragment shaders across three series. See the [terrain 
     <td><a href="terrain/lib/28_corniced_ridge.glsl"><img src="previews/terrain/28_corniced_ridge.jpg" alt="Winter corniced ridge" width="300"><br>Winter corniced ridge</a></td>
     <td><a href="terrain/lib/29_spruce_ice_lake.glsl"><img src="previews/terrain/29_spruce_ice_lake.jpg" alt="Winter spruce basin and frozen lake" width="300"><br>Winter spruce basin and frozen lake</a></td>
     <td><a href="terrain/lib/30_pressure_ice.glsl"><img src="previews/terrain/30_pressure_ice.jpg" alt="Winter sea-ice pressure ridge" width="300"><br>Winter sea-ice pressure ridge</a></td>
+  </tr>
+</table>
+
+## Volume studies
+
+[Running the collection, research and validation](volumes/README.md)
+
+<table>
+  <tr>
+    <td><a href="volumes/lib/01_backlit_cumulus.glsl"><img src="previews/volumes/01_backlit_cumulus.jpg" alt="Backlit cumulus render" width="300"><br>Backlit cumulus</a></td>
+    <td><a href="volumes/lib/02_self_shadowed_plume.glsl"><img src="previews/volumes/02_self_shadowed_plume.jpg" alt="Self shadowed plume render" width="300"><br>Self shadowed plume</a></td>
+    <td><a href="volumes/lib/03_moving_oculus.glsl"><img src="previews/volumes/03_moving_oculus.jpg" alt="Moving oculus render" width="300"><br>Moving oculus</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/04_valley_inversion.glsl"><img src="previews/volumes/04_valley_inversion.jpg" alt="Valley inversion render" width="300"><br>Valley inversion</a></td>
+    <td><a href="volumes/lib/05_vortex_ring.glsl"><img src="previews/volumes/05_vortex_ring.jpg" alt="Vortex ring render" width="300"><br>Vortex ring</a></td>
+    <td><a href="volumes/lib/06_slatted_window.glsl"><img src="previews/volumes/06_slatted_window.jpg" alt="Slatted window render" width="300"><br>Slatted window</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/07_sweeping_searchlight.glsl"><img src="previews/volumes/07_sweeping_searchlight.jpg" alt="Sweeping searchlight render" width="300"><br>Sweeping searchlight</a></td>
+    <td><a href="volumes/lib/08_dust_devil.glsl"><img src="previews/volumes/08_dust_devil.jpg" alt="Dust devil render" width="300"><br>Dust devil</a></td>
+    <td><a href="volumes/lib/09_underwater_shimmer.glsl"><img src="previews/volumes/09_underwater_shimmer.jpg" alt="Underwater shimmer render" width="300"><br>Underwater shimmer</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/10_eclipse_shadow.glsl"><img src="previews/volumes/10_eclipse_shadow.jpg" alt="Eclipse shadow render" width="300"><br>Eclipse shadow</a></td>
+    <td><a href="volumes/lib/11_crossed_aerosol_beams.glsl"><img src="previews/volumes/11_crossed_aerosol_beams.jpg" alt="Crossed aerosol beams render" width="300"><br>Crossed aerosol beams</a></td>
+    <td><a href="volumes/lib/12_chromatic_extinction_cells.glsl"><img src="previews/volumes/12_chromatic_extinction_cells.jpg" alt="Chromatic extinction cells render" width="300"><br>Chromatic extinction cells</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/13_auroral_curtain.glsl"><img src="previews/volumes/13_auroral_curtain.jpg" alt="Auroral curtain render" width="300"><br>Auroral curtain</a></td>
+    <td><a href="volumes/lib/14_soot_flame.glsl"><img src="previews/volumes/14_soot_flame.jpg" alt="Soot flame render" width="300"><br>Soot flame</a></td>
+    <td><a href="volumes/lib/15_twilight_limb.glsl"><img src="previews/volumes/15_twilight_limb.jpg" alt="Twilight limb render" width="300"><br>Twilight limb</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/16_laser_sheet_billows.glsl"><img src="previews/volumes/16_laser_sheet_billows.jpg" alt="Laser sheet billows render" width="300"><br>Laser sheet billows</a></td>
+    <td><a href="volumes/lib/17_embedded_lantern.glsl"><img src="previews/volumes/17_embedded_lantern.jpg" alt="Embedded lantern render" width="300"><br>Embedded lantern</a></td>
+    <td><a href="volumes/lib/18_mist_against_backdrop.glsl"><img src="previews/volumes/18_mist_against_backdrop.jpg" alt="Mist against backdrop render" width="300"><br>Mist against backdrop</a></td>
+  </tr>
+  <tr>
+    <td><a href="volumes/lib/19_shock_cells.glsl"><img src="previews/volumes/19_shock_cells.jpg" alt="Shock cells render" width="300"><br>Shock cells</a></td>
+    <td><a href="volumes/lib/20_second_scatter_cloud.glsl"><img src="previews/volumes/20_second_scatter_cloud.jpg" alt="Second scatter cloud render" width="300"><br>Second scatter cloud</a></td>
+  </tr>
+</table>
+
+## Interface studies
+
+[Running the collection, research and validation](interfaces/README.md)
+
+<table>
+  <tr>
+    <td><a href="interfaces/lib/01_half_filled_tumbler.glsl"><img src="previews/interfaces/01_half_filled_tumbler.jpg" alt="Half filled tumbler render" width="300"><br>Half filled tumbler</a></td>
+    <td><a href="interfaces/lib/02_oil_over_water.glsl"><img src="previews/interfaces/02_oil_over_water.jpg" alt="Oil over water render" width="300"><br>Oil over water</a></td>
+    <td><a href="interfaces/lib/03_entrained_bubbles.glsl"><img src="previews/interfaces/03_entrained_bubbles.jpg" alt="Entrained bubbles render" width="300"><br>Entrained bubbles</a></td>
+  </tr>
+  <tr>
+    <td><a href="interfaces/lib/04_fluted_crystal.glsl"><img src="previews/interfaces/04_fluted_crystal.jpg" alt="Fluted crystal render" width="300"><br>Fluted crystal</a></td>
+    <td><a href="interfaces/lib/05_submerged_lens.glsl"><img src="previews/interfaces/05_submerged_lens.jpg" alt="Submerged lens render" width="300"><br>Submerged lens</a></td>
+    <td><a href="interfaces/lib/06_inverted_air_bell.glsl"><img src="previews/interfaces/06_inverted_air_bell.jpg" alt="Inverted air bell render" width="300"><br>Inverted air bell</a></td>
+  </tr>
+  <tr>
+    <td><a href="interfaces/lib/07_dye_cuvette.glsl"><img src="previews/interfaces/07_dye_cuvette.jpg" alt="Dye cuvette render" width="300"><br>Dye cuvette</a></td>
+    <td><a href="interfaces/lib/08_ripple_dish.glsl"><img src="previews/interfaces/08_ripple_dish.jpg" alt="Ripple dish render" width="300"><br>Ripple dish</a></td>
+    <td><a href="interfaces/lib/09_pendant_drop.glsl"><img src="previews/interfaces/09_pendant_drop.jpg" alt="Pendant drop render" width="300"><br>Pendant drop</a></td>
+  </tr>
+  <tr>
+    <td><a href="interfaces/lib/10_dispersive_prism.glsl"><img src="previews/interfaces/10_dispersive_prism.jpg" alt="Dispersive prism render" width="300"><br>Dispersive prism</a></td>
   </tr>
 </table>
 
