@@ -204,6 +204,8 @@ Ginkgo supports a five-second wind loop. Set `uWindStrength` between 0 and 1 and
 
 The grass blade accepts the same wind-strength and time controls. Its three-gust cycle lasts 15 seconds. For a patch, pass each blade’s planted world position to `uWindAnchorWorld`, assign a stable unsigned `uWindID`, and use one shared `uWindWaveVector` (downwind unit vector divided by gust wavelength). Set `uWindDirection` in blade-local coordinates when rotating instances. The basal sheath stays fixed. [Grass shader](leaves/lib/10_grass_blade.glsl) · [Wind field and units](common/WIND.md)
 
+The fern uses the grass wind controls and 15-second cycle. The central stalk carries all leaflet attachments through the bend. Each leaflet adds a smaller flex that grows toward its free end. Leave `uWindStrength` at zero for the original still frond. [Fern shader](leaves/lib/07_fern_frond.glsl)
+
 <table>
   <tr>
     <td><a href="leaves/lib/01_ginkgo.glsl"><img src="previews/leaves/01_ginkgo.jpg" alt="Ginkgo render" width="300"><br>Ginkgo</a></td>
