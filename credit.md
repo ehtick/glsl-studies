@@ -2,6 +2,8 @@
 
 The entries identify what each external contributor supplied: shader code, a published method, computed data, a photograph, a specimen or a drawing. A named natural subject identifies what was depicted. The linked commit records the repository contribution. [Project history](https://github.com/gokayfem/glsl-studies/commits/main/) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
+The [MIT License](LICENSE) covers the project’s shader source, documentation, and project-rendered images, including gallery previews and review sheets. When redistributing a shader, include the project license and any [third-party notices](THIRD_PARTY_NOTICES.md) that apply to its code. Linked photographs, papers, and other external works retain their own terms.
+
 [Sculpt](#sculpt-studies) · [Materials](#material-studies) · [Fur](#fur-studies) · [Fibres](#fibre-studies) · [Leaves](#leaf-studies) · [Terrain](#terrain-studies) · [Volumes](#volume-studies) · [Interfaces](#interface-studies) · [Mechanical parts](#mechanical-parts) · [Construction](#construction-joinery-and-masonry) · [Textiles](#textiles) · [Wear](#wear-deposits-and-ageing) · [Liquids](#liquid-behavior-and-water-surfaces) · [Snow and ice](#snow-and-ice-formations) · [Plants](#plant-structures) · [Animal surfaces](#animal-surface-structures) · [Minerals and crystals](#minerals-and-crystals) · [Paper, pigment, and print](#paper-pigment-and-print) · [Optical components](#optical-components) · [Local deformation](#local-deformation) · [Supporting GLSL files](#supporting-glsl-files)
 
 ## Code adapted from published snippets
@@ -11,17 +13,15 @@ The entries identify what each external contributor supplied: shader code, a pub
 | `hash11`, `hash12`, `hash13`, `hash22`, `hash32`, `hash33` | [material common layer](materials/lib/00_common.glsl) and [sculpt common layer](sculpt/lib/00_common.glsl) | David Hoskins, "Hash without Sine", [Shadertoy 4djSRW](https://www.shadertoy.com/view/4djSRW): same constants and structure |
 | `voronoi2`, `voronoi3` (exact border distance) | [material common layer](materials/lib/00_common.glsl) and [sculpt common layer](sculpt/lib/00_common.glsl) | Inigo Quilez, ["Voronoi edges"](https://iquilezles.org/articles/voronoilines/) |
 | `citrusVoronoi` | [`materials/lib/05_citrus.glsl`](materials/lib/05_citrus.glsl) | Inigo Quilez, [Voronoi edges](https://iquilezles.org/articles/voronoilines/) |
-| `noised` (value noise with analytic gradient) | [material common layer](materials/lib/00_common.glsl) and [sculpt common layer](sculpt/lib/00_common.glsl) | Inigo Quilez, ["Value noise derivatives"](https://iquilezles.org/articles/morenoise/) |
 | `smin`, `smax` | [material common layer](materials/lib/00_common.glsl) and [sculpt common layer](sculpt/lib/00_common.glsl) | Inigo Quilez, ["Smooth minimum"](https://iquilezles.org/articles/smin/), quadratic form |
 | `ropeCoil_smin`, `polish_smin`, `mudCrack_smin`, `mudCrack_smax`, `trimFacet_smax` | [`materials/lib/17_coiling.glsl`](materials/lib/17_coiling.glsl), [`sculpt/lib/02_polish.glsl`](sculpt/lib/02_polish.glsl), [`04_mudcrack.glsl`](sculpt/lib/04_mudcrack.glsl), [`14_trimfacet.glsl`](sculpt/lib/14_trimfacet.glsl) | Inigo Quilez, [Smooth minimum](https://iquilezles.org/articles/smin/) |
 | `sdBox`, `sdCylinder` | [material common layer](materials/lib/00_common.glsl) and [sculpt common layer](sculpt/lib/00_common.glsl) | Inigo Quilez, ["Distance functions"](https://iquilezles.org/articles/distfunctions/) |
 | `waxRunoffRoundCone` (exact round cone) | [`materials/lib/14_wax.glsl`](materials/lib/14_wax.glsl) | Inigo Quilez, [round cone](https://iquilezles.org/articles/distfunctions/) |
-| `kelpEllipsoid` (ellipsoid bound), the 2D uneven capsule | [`materials/lib/12_kelp.glsl`](materials/lib/12_kelp.glsl) | Inigo Quilez, ["Ellipsoid SDF"](https://iquilezles.org/articles/ellipsoids/), ["2D distance functions"](https://iquilezles.org/articles/distfunctions2d/); credited to "iq" in the file |
-| CIE 1931 colour-matching fit | [`materials/lib/06_thinfilm.glsl`](materials/lib/06_thinfilm.glsl), [`10_opal.glsl`](materials/lib/10_opal.glsl) | Chris Wyman, Peter-Pike Sloan, Peter Shirley, "Simple Analytic Approximations to the CIE XYZ Color Matching Functions", [JCGT 2(2), 2013](https://jcgt.org/published/0002/02/01/) |
+| Ellipsoid distance bound | [kelp](materials/lib/12_kelp.glsl) and [fur studies](#fur-studies) 01–03 and 05–10 | Inigo Quilez, [ellipsoid bound](https://iquilezles.org/articles/ellipsoids/) and [MIT notice](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid) |
 
-Per-file entries identify additional uses of Hoskins’s hash family, Krzysztof Narkowicz’s five-coefficient filmic curve and Stephen Hill’s matrix-based display transform. [Sources and notices](THIRD_PARTY_NOTICES.md)
+Per-file entries identify additional uses of Quilez’s quadratic blends, Hoskins’s hash family, Krzysztof Narkowicz’s five-coefficient filmic curve and Stephen Hill’s matrix-based display transform. [Sources and notices](THIRD_PARTY_NOTICES.md)
 
-[The material and sculpt refresh](https://github.com/gokayfem/glsl-studies/commit/df8a1c6a63e86f4f7a6b215e9f787c6503d19104) and [the optimisation pass](https://github.com/gokayfem/glsl-studies/commit/b0dd0b474acf0d2da860b21696abb55196cf2259) followed the first publication. The optimisation pass changed how `voronoi2` and `voronoi3` search their cells (inner shell first, pruned outer shell). The construction they compute is still the one credited above. For other Quilez snippets beyond the box and capped cylinder, this repository records the attribution and leaves reuse terms unspecified.
+[The material and sculpt refresh](https://github.com/gokayfem/glsl-studies/commit/df8a1c6a63e86f4f7a6b215e9f787c6503d19104) and [the optimisation pass](https://github.com/gokayfem/glsl-studies/commit/b0dd0b474acf0d2da860b21696abb55196cf2259) followed the first publication. The optimisation pass changed how `voronoi2` and `voronoi3` search their cells (inner shell first, pruned outer shell). The construction they compute is still the one credited above. The [notices](THIRD_PARTY_NOTICES.md) document the upstream license for each family of adapted helpers.
 
 ### Distance formulas
 
@@ -31,6 +31,9 @@ Inigo Quilez documents the signed distance to a box and its use in rounded boxes
 
 | Method | Credit | File |
 |---|---|---|
+| Value noise with analytic gradients (`noised`) | The project interpolates lattice rows and differentiates each axis. Earlier versions followed Inigo Quilez’s [value noise derivatives](https://iquilezles.org/articles/morenoise/). | [material common layer](materials/lib/00_common.glsl) and [sculpt common layer](sculpt/lib/00_common.glsl) |
+| Tapered disc sweep (`taperedDiscDistance`) | The project minimizes distance to a moving disc with linearly varying radius. Earlier versions used Inigo Quilez’s [uneven capsule](https://iquilezles.org/articles/distfunctions2d/). | [shared helper](materials/lib/00_common.glsl), [citrus](materials/lib/05_citrus.glsl), [kelp](materials/lib/12_kelp.glsl), [rosette](materials/lib/16_rosette.glsl) |
+| CIE 1931 colour matching | Chris Wyman, Peter-Pike Sloan, and Peter Shirley published the [Gaussian fit in Equation 4 and Table 1](https://jcgt.org/published/0002/02/01/paper.pdf#page=4). Thin film integrates the fit across 16 wavelength bands to compute its own linear RGB weights. Opal evaluates the lobes directly with widths rounded to 0.1 nm. | [thin film](materials/lib/06_thinfilm.glsl), [opal](materials/lib/10_opal.glsl) |
 | `bias`, `gain` | Christophe Schlick, "Fast Alternatives to Perlin's Bias and Gain Functions", Graphics Gems IV, 1994 | [material common layer](materials/lib/00_common.glsl) and [sculpt common layer](sculpt/lib/00_common.glsl) |
 | Value noise and fractal sum (`vnoise`, `fbm`) | Interpolated lattice values and octave summation. Ken Perlin’s gradient noise is historical background | [material common layer](materials/lib/00_common.glsl) and [sculpt common layer](sculpt/lib/00_common.glsl) |
 | Cellular patterns | Georgy Voronoi, 1908; Steven Worley, "A Cellular Texture Basis Function", 1996 | several |
@@ -70,7 +73,7 @@ The shared layers supply the hash, distance functions and fibre routines. Each e
 - **Study** [05 citrus](materials/lib/05_citrus.glsl)
 - **Method or model it implements** Voronoi packing of juice sacs ([Function credits](#code-adapted-from-published-snippets))
 - **Look reference** A cut grapefruit
-- **Local helper or formula** [Inigo Quilez, Voronoi edges](https://iquilezles.org/articles/voronoilines/)
+- **Local helper or formula** [Inigo Quilez, Voronoi edges](https://iquilezles.org/articles/voronoilines/) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Project tapered disc sweep](#methods-shared-by-several-studies)
 - **First commit** [9371b5e](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8)
 
 #### Shader `materials-lib-06-thinfilm`
@@ -78,7 +81,7 @@ The shared layers supply the hash, distance functions and fibre routines. Each e
 - **Study** [06 thinfilm](materials/lib/06_thinfilm.glsl)
 - **Method or model it implements** Airy thin-film reflectance; Snell's law; Plateau's laws and the Young–Laplace relation for the bubble cluster; Wyman et al. colour fit
 - **Look reference** Soap bubbles
-- **Local helper or formula** [Wyman, Sloan and Shirley, CIE fit](https://jcgt.org/published/0002/02/01/)
+- **Local helper or formula** [Wyman, Sloan and Shirley, CIE fit](https://jcgt.org/published/0002/02/01/) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [9371b5e](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8)
 
 #### Shader `materials-lib-07-endgrain`
@@ -123,7 +126,7 @@ The shared layers supply the hash, distance functions and fibre routines. Each e
 - **Study** [12 kelp](materials/lib/12_kelp.glsl)
 - **Method or model it implements** [Function credits](#code-adapted-from-published-snippets)
 - **Look reference** Bladderwrack
-- **Local helper or formula** [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, ellipsoid bound](https://iquilezles.org/articles/ellipsoids/) and [uneven capsule](https://iquilezles.org/articles/distfunctions2d/)
+- **Local helper or formula** [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid) · [Project tapered disc sweep](#methods-shared-by-several-studies)
 - **First commit** [9371b5e](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8)
 
 #### Shader `materials-lib-13-coral`
@@ -138,7 +141,7 @@ The shared layers supply the hash, distance functions and fibre routines. Each e
 - **Study** [14 wax](materials/lib/14_wax.glsl)
 - **Method or model it implements** [Function credits](#code-adapted-from-published-snippets)
 - **Look reference** A dipped candle
-- **Local helper or formula** [Inigo Quilez, round cone](https://iquilezles.org/articles/distfunctions/)
+- **Local helper or formula** [Inigo Quilez, round cone](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [9371b5e](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8)
 
 #### Shader `materials-lib-15-leather`
@@ -153,7 +156,7 @@ The shared layers supply the hash, distance functions and fibre routines. Each e
 - **Study** [16 rosette](materials/lib/16_rosette.glsl)
 - **Method or model it implements** Golden-angle phyllotaxis (Helmut Vogel, 1979)
 - **Look reference** Echeveria
-- **Local helper or formula** [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [Inigo Quilez, distance formulation](#distance-formulas) · [Project tapered disc sweep](#methods-shared-by-several-studies)
 - **First commit** [9371b5e](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8)
 
 #### Shader `materials-lib-17-coiling`
@@ -407,7 +410,7 @@ All 10 standalone files under `fur/lib/` use David Hoskins' "Hash without Sine" 
 - **Study** [01 zebra flank](fur/lib/01_zebra_flank.glsl)
 - **Method or model it implements** Continuous ray-stepped volumetric shell; follicle-root back-tracing; Marschner/Chiang lobes
 - **Look reference** Plains zebra (*Equus quagga*) mid-flank (Cobb & Cobb 2019; Caro 2016)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [175290f](https://github.com/gokayfem/glsl-studies/commit/175290f810a56b92f70728904d7ef10d8d805cbc)
 
 #### Shader `fur-lib-02-rex-rabbit-flank`
@@ -415,7 +418,7 @@ All 10 standalone files under `fur/lib/` use David Hoskins' "Hash without Sine" 
 - **Study** [02 rex rabbit flank](fur/lib/02_rex_rabbit_flank.glsl)
 - **Method or model it implements** Upright plush volumetric pile; Worley/FBM micro-tuft sheen breakup
 - **Look reference** Rex rabbit (*Oryctolagus cuniculus*, *LIPH* coat; Diribarne et al. 2011, 2012)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [175290f](https://github.com/gokayfem/glsl-studies/commit/175290f810a56b92f70728904d7ef10d8d805cbc)
 
 #### Shader `fur-lib-03-merino-sheep-fleece`
@@ -423,7 +426,7 @@ All 10 standalone files under `fur/lib/` use David Hoskins' "Hash without Sine" 
 - **Study** [03 merino sheep fleece](fur/lib/03_merino_sheep_fleece.glsl)
 - **Method or model it implements** 3D Voronoi polygonal staple columns; helical crimp micro-relief
 - **Look reference** Merino sheep (*Ovis aries*) mid-side fleece (Goldsworthy & Lang 1954; Chapman & Jackson 1972)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [175290f](https://github.com/gokayfem/glsl-studies/commit/175290f810a56b92f70728904d7ef10d8d805cbc)
 
 #### Shader `fur-lib-04-red-fox-brush`
@@ -439,7 +442,7 @@ All 10 standalone files under `fur/lib/` use David Hoskins' "Hash without Sine" 
 - **Study** [05 lion mane](fur/lib/05_lion_mane.glsl)
 - **Method or model it implements** Open-perimeter 3D curved tapered locks with gravity droop
 - **Look reference** African lion (*Panthera leo*) mane (West & Packer 2002)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [175290f](https://github.com/gokayfem/glsl-studies/commit/175290f810a56b92f70728904d7ef10d8d805cbc)
 
 #### Shader `fur-lib-06-musk-ox-skirt`
@@ -447,7 +450,7 @@ All 10 standalone files under `fur/lib/` use David Hoskins' "Hash without Sine" 
 - **Study** [06 musk ox skirt](fur/lib/06_musk_ox_skirt.glsl)
 - **Method or model it implements** Bimodal qiviut under-dome + vertically hanging guard-hair curtain
 - **Look reference** Musk ox (*Ovibos moschatus*) flank skirt (Flood et al. 1989)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [175290f](https://github.com/gokayfem/glsl-studies/commit/175290f810a56b92f70728904d7ef10d8d805cbc)
 
 #### Shader `fur-lib-07-wild-boar-shoulder`
@@ -455,7 +458,7 @@ All 10 standalone files under `fur/lib/` use David Hoskins' "Hash without Sine" 
 - **Study** [07 wild boar shoulder](fur/lib/07_wild_boar_shoulder.glsl)
 - **Method or model it implements** Hybrid skin SDF + analytic curved tapered bristle capsules in follicular triads
 - **Look reference** Wild boar (*Sus scrofa*) shoulder coat · Mowafy and Cassens (pig skin) · [Lin et al. (Lanyu pig follicles)](https://doi.org/10.1038/s41598-026-67413-0) · John C. Hart, sphere tracing
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [175290f](https://github.com/gokayfem/glsl-studies/commit/175290f810a56b92f70728904d7ef10d8d805cbc)
 
 #### Shader `fur-lib-08-sea-otter-coat`
@@ -463,7 +466,7 @@ All 10 standalone files under `fur/lib/` use David Hoskins' "Hash without Sine" 
 - **Study** [08 sea otter coat](fur/lib/08_sea_otter_coat.glsl)
 - **Method or model it implements** Continuous ultra-dense pelage with independent wetted clumping and surface wetness
 - **Look reference** California sea otter (*Enhydra lutris*) pelage (Williams et al. 1992; Kenyon 1969)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [175290f](https://github.com/gokayfem/glsl-studies/commit/175290f810a56b92f70728904d7ef10d8d805cbc)
 
 #### Shader `fur-lib-09-polar-bear-coat`
@@ -471,7 +474,7 @@ All 10 standalone files under `fur/lib/` use David Hoskins' "Hash without Sine" 
 - **Study** [09 polar bear coat](fur/lib/09_polar_bear_coat.glsl)
 - **Method or model it implements** Layered volumetric coat + Yan et al. (2015) medullated scattering approximation
 - **Look reference** Polar bear (*Ursus maritimus*) coat (Koon 1998; Cui et al. 2018)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [175290f](https://github.com/gokayfem/glsl-studies/commit/175290f810a56b92f70728904d7ef10d8d805cbc)
 
 #### Shader `fur-lib-10-porcupine-quills-fur`
@@ -479,7 +482,7 @@ All 10 standalone files under `fur/lib/` use David Hoskins' "Hash without Sine" 
 - **Study** [10 porcupine quills & fur](fur/lib/10_porcupine_quills_fur.glsl)
 - **Method or model it implements** Exact depth-sorted analytic tapered quill shafts + volumetric wool/guard-hair bed
 - **Look reference** North American porcupine (*Erethizon dorsatum*; Woods 1973; Cho et al. 2012) · John C. Hart, sphere tracing
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Inigo Quilez, ellipsoid bound](THIRD_PARTY_NOTICES.md#round-cone-and-ellipsoid)
 - **First commit** [175290f](https://github.com/gokayfem/glsl-studies/commit/175290f810a56b92f70728904d7ef10d8d805cbc)
 
 ## Fibre studies
@@ -491,7 +494,7 @@ All 10 standalone files under `fibres/lib/` use David Hoskins' "Hash without Sin
 - **Study** [01 milkweed seed](fibres/lib/01_milkweed_seed.glsl)
 - **Method or model it implements** Tapered Bézier filaments in phyllotaxis; R/TT/TRT with boosted TT for the hollow lumen
 - **Look or physical reference** Milkweed (*Asclepias syriaca*) coma; Yan et al. 2015 (medullated fibre scattering); Cummins et al. 2018 (pappus flight)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [e421a96](https://github.com/gokayfem/glsl-studies/commit/e421a96597169f3ac1ab040c243eb2f1ae48dbec)
 
 #### Shader `fibres-lib-02-spider-web-dew`
@@ -563,7 +566,7 @@ All 10 standalone files under `fibres/lib/` use David Hoskins' "Hash without Sin
 - **Study** [10 hyphal mat](fibres/lib/10_hyphal_mat.glsl)
 - **Method or model it implements** Smooth-min capsule network in strata; brightfield Beer–Lambert transmission
 - **Look or physical reference** Fricker et al. 2017 (mycelial networks); Bartnicki-Garcia 2002 (hyphal tip); Inigo Quilez, ["Smooth minimum"](https://iquilezles.org/articles/smin/)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [e421a96](https://github.com/gokayfem/glsl-studies/commit/e421a96597169f3ac1ab040c243eb2f1ae48dbec)
 
 ## Leaf studies
@@ -575,7 +578,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [Ginkgo](leaves/lib/01_ginkgo.glsl)
 - **Botanical reference** *Ginkgo biloba*
 - **Structure represented** Split fan with repeatedly forked veins · [Tadrist et al. and Vogel on wind response](leaves/GINKGO_WIND.md) · [Dew profile reused from material 18](materials/lib/18_dew.glsl)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 #### Shader `leaves-lib-02-japanese-maple`
@@ -583,7 +586,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [Japanese maple](leaves/lib/02_japanese_maple.glsl)
 - **Botanical reference** *Acer palmatum*
 - **Structure represented** Seven serrated lobes radiating from a basal hub
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 #### Shader `leaves-lib-03-english-oak`
@@ -591,7 +594,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [English oak](leaves/lib/03_english_oak.glsl)
 - **Botanical reference** *Quercus robur*
 - **Structure represented** Rounded lobes supplied by lateral veins
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 #### Shader `leaves-lib-04-monstera`
@@ -599,7 +602,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [Monstera](leaves/lib/04_monstera.glsl)
 - **Botanical reference** *Monstera deliciosa*
 - **Structure represented** Enclosed windows and open marginal splits
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 #### Shader `leaves-lib-05-lotus`
@@ -607,7 +610,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [Lotus](leaves/lib/05_lotus.glsl)
 - **Botanical reference** *Nelumbo nucifera*
 - **Structure represented** Waxy shield with radial ribs and a central stalk
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 #### Shader `leaves-lib-06-southern-magnolia`
@@ -615,7 +618,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [Southern magnolia](leaves/lib/06_southern_magnolia.glsl)
 - **Botanical reference** *Magnolia grandiflora*
 - **Structure represented** Glossy upper blade and rusty matte underside
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 #### Shader `leaves-lib-07-fern-frond`
@@ -623,7 +626,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [Fern frond](leaves/lib/07_fern_frond.glsl)
 - **Botanical reference** *Polystichum* and *Dryopteris* frond forms
 - **Structure represented** Staggered pinnae along a tapering rachis
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 #### Shader `leaves-lib-08-olive`
@@ -631,7 +634,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [Olive](leaves/lib/08_olive.glsl)
 - **Botanical reference** *Olea europaea*
 - **Structure represented** Rolled margins and a pale underside
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 #### Shader `leaves-lib-09-pine-fascicle`
@@ -639,7 +642,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [Pine fascicle](leaves/lib/09_pine_fascicle.glsl)
 - **Botanical reference** Five-needle pines (*Pinus*)
 - **Structure represented** Five tapered needles emerging from one sheath
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 #### Shader `leaves-lib-10-grass-blade`
@@ -647,7 +650,7 @@ The ten previews are renders of the linked shaders, not photographs. The shaders
 - **Study** [Grass blade](leaves/lib/10_grass_blade.glsl)
 - **Botanical reference** Grass family (Poaceae)
 - **Structure represented** Folded keel, parallel veins and a split tip
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [0fd1e1b](https://github.com/gokayfem/glsl-studies/commit/0fd1e1b0770d2450cbcfc5bc81260cbafc53e5c1)
 
 The ginkgo wind study draws on wind-tunnel studies by Tadrist and colleagues and broad-leaf drag measurements by Steven Vogel. The GLSL deformation and timing were developed for this study. [Research references and implementation details](leaves/GINKGO_WIND.md)
@@ -1295,7 +1298,7 @@ These studies follow the first 150 subjects in the project’s GLSL study union 
 
 - **Study** [Universal joint](mechanical/lib/08_universal_joint.glsl)
 - **Feature and reference** Outside snap rings, bearing cups and perpendicular trunnions. [Spicer U-joint identification drawings](https://spicerparts.com/resources/measuring-u-joints)
-- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas)
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [1fbd084](https://github.com/gokayfem/glsl-studies/commit/1fbd084161a8014f08fa13da32fdef03c774af6b)
 
 #### Shader `mechanical-lib-09-telescoping-tube-with-collar`
@@ -1721,7 +1724,7 @@ These studies follow the first 150 subjects in the project’s GLSL study union 
 
 - **Study** [Shore break](liquids/lib/13_shore_break.glsl)
 - **Feature and reference** Overturning lip, air cavity and splash placement near impact. [Martin Erinin, Chang Liu, Xinan Liu, Wouter Mostert, Luc Deike and James Duncan, APS breaker profiles](https://gfm.aps.org/meetings/dfd-2023/6511c170199e4c13335f635a) · [M. A. Erinin et al., plunging-breaker sequence](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/plunging-breakers-part-2-droplet-generation/81DF5A0E35A738127B5F4FB7413F126C)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [c3a6f6c](https://github.com/gokayfem/glsl-studies/commit/c3a6f6c708fc2b2c2a74247e426fe0e7d000842b)
 
 #### Shader `liquids-lib-14-rain-rings-on-a-pond`
@@ -1879,7 +1882,7 @@ These studies follow the first 150 subjects in the project’s GLSL study union 
 
 - **Study** [Packed pomegranate arils](plants/lib/09_packed_pomegranate_arils.glsl)
 - **Feature and reference** Pale margins and chambers around the arils in cross-section. [UPOV cross-section photographs, attributes 25 and 29](https://www.upov.int/edocs/mdocs/upov/en/tc_edc_jan13/tg_pgran_proj_4.pdf)
-- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **First commit** [c3a6f6c](https://github.com/gokayfem/glsl-studies/commit/c3a6f6c708fc2b2c2a74247e426fe0e7d000842b)
 
 #### Shader `plants-lib-10-seed-pod-splitting-along-a-seam`
@@ -1944,7 +1947,7 @@ These studies follow the first 150 subjects in the project’s GLSL study union 
 
 - **Study** [Gecko toe-pad lamellae](animal/lib/03_gecko_toe_pad_lamellae.glsl)
 - **Feature and reference** Raised ivory lamellae follow three bent toes from ochre scutes to tapered claw tips. Subdigital pad boundaries, transverse plates and terminal digit anatomy. [Anthony P. Russell, Sonia M. Delannoy and Austin M. Garner, Integrative architecture and structural boundaries of the subdigital adhesive toe pads of Gekko gecko (Linnaeus, 1758) and guidelines for toe pad demarcation in other geckos](https://doi.org/10.1111/joa.70251) · The underside photograph informed the pale transverse pads, ochre scale patches and transition into lamellae. [Mark Moffett, Tokay Gecko Foot](https://animalsandearth.com/featured/tokay-gecko-foot-mark-moffett.html)
-- **Local helper or formula** visibility() uses the published clearance-to-travel ratio in its finite shadow march. [Iñigo Quilez, Free penumbra shadows for raymarching distance fields — softshadow()](https://vodacek.zvb.cz/archiv/102.html) · softUnion() uses the polynomial smooth minimum to join the toe roots to the palm. [Iñigo Quilez, Smooth minimum — polynomial smin()](https://archive.ph/9Z4dZ)
+- **Local helper or formula** visibility() uses the published clearance-to-travel ratio in its finite shadow march. [Iñigo Quilez, Free penumbra shadows for raymarching distance fields — softshadow()](https://vodacek.zvb.cz/archiv/102.html) · softUnion() uses the polynomial smooth minimum to join the toe roots to the palm. [Iñigo Quilez, smooth minimum](https://iquilezles.org/articles/smin/) · [MIT notice](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
 - **Repository history** [File history](https://github.com/gokayfem/glsl-studies/commits/main/animal/lib/03_gecko_toe_pad_lamellae.glsl)
 
 #### Shader `animal-lib-04-ridged-butterfly-wing-scales`
@@ -2348,7 +2351,7 @@ Shared functions, renderer stages, examples and numerical checks have their own 
 #### Shader `materials-lib-00-common`
 
 - **GLSL source** [materials/lib/00_common.glsl](materials/lib/00_common.glsl)
-- **Contribution and references** Hash by David Hoskins. Voronoi border distance, analytic noise derivatives, smooth minimum and distance primitives after Inigo Quilez. Bias and gain after Christophe Schlick. [Function credits](#code-adapted-from-published-snippets) · [Methods](#methods-shared-by-several-studies)
+- **Contribution and references** Hash by David Hoskins. Voronoi border distance, smooth minimum and distance primitives after Inigo Quilez. The project computes noise gradients by differentiating lattice interpolation. Bias and gain after Christophe Schlick. [Function credits](#code-adapted-from-published-snippets) · [Methods](#methods-shared-by-several-studies)
 - **First commit** [9371b5e](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8)
 
 #### Shader `materials-lib-00-fibre`
@@ -2372,7 +2375,7 @@ Shared functions, renderer stages, examples and numerical checks have their own 
 #### Shader `sculpt-lib-00-common`
 
 - **GLSL source** [sculpt/lib/00_common.glsl](sculpt/lib/00_common.glsl)
-- **Contribution and references** Hash by David Hoskins. Voronoi border distance, analytic noise derivatives, smooth minimum and distance primitives after Inigo Quilez. Bias and gain after Christophe Schlick. [Function credits](#code-adapted-from-published-snippets) · [Methods](#methods-shared-by-several-studies)
+- **Contribution and references** Hash by David Hoskins. Voronoi border distance, smooth minimum and distance primitives after Inigo Quilez. The project computes noise gradients by differentiating lattice interpolation. Bias and gain after Christophe Schlick. [Function credits](#code-adapted-from-published-snippets) · [Methods](#methods-shared-by-several-studies)
 - **First commit** [9371b5e](https://github.com/gokayfem/glsl-studies/commit/9371b5ef93e4b686ae6bb4f07c16c1de0ab9d7b8)
 
 #### Shader `sculpt-lib-00-fibre`

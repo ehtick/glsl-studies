@@ -211,14 +211,9 @@ struct SucculentRosetteLeaf {
     vec3 C; float Rb;  // bounding sphere
 };
 
-// Exact 2D uneven capsule along +y: radius r1 at y = 0, r2 at y = h (requires |r1 − r2| < h).
+// Swept disc along +y, with radius r1 at y = 0 and r2 at y = h.
 float succulentRosette_ucap(vec2 p, float r1, float r2, float h) {
-    p.x = abs(p.x);
-    float b = (r1 - r2) / h, a = sqrt(max(1. - b * b, 0.));
-    float k = dot(p, vec2(-b, a));
-    if (k < 0.) return length(p) - r1;
-    if (k > a * h) return length(p - vec2(0., h)) - r2;
-    return dot(p, vec2(a, b)) - r1;
+    return taperedDiscDistance(p, h, r1, r2);
 }
 
 // Elevation at which a leaf inserted h' above its contact level just touches the plane

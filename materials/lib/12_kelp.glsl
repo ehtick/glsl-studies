@@ -248,18 +248,15 @@ vec4 kelpArc(vec2 p, vec2 P0, float h0, float k, float L) {
     return vec4(length(d), s + dot(d, vec2(sin(h), cos(h))), dot(d, N), h);
 }
 
-// 2D uneven capsule (iq), exact: disc ra at pa, disc rb at pb, tangent hull.
+// Express the swept discs in axial coordinates along the cut.
 float kelpTaper(vec2 p, vec2 pa, vec2 pb, float ra, float rb) {
-    p -= pa; pb -= pa;
-    float h = max(dot(pb, pb), 1e-8);
-    vec2 q = vec2(dot(p, vec2(pb.y, -pb.x)), dot(p, pb)) / h;
-    q.x = abs(q.x);
-    float b = ra - rb;
-    vec2 c = vec2(sqrt(max(h - b * b, 1e-10)), b);
-    float k = c.x * q.y - c.y * q.x, m = dot(c, q), n = dot(q, q);
-    if (k < 0.) return sqrt(h * n) - ra;
-    if (k > c.x) return sqrt(h * (n + 1. - 2. * q.y)) - rb;
-    return m - ra;
+    vec2 segment = pb - pa;
+    float span = length(segment);
+    if (span == 0.) return length(p - pa) - max(ra, rb);
+    vec2 direction = segment / span;
+    vec2 offset = p - pa;
+    vec2 local = vec2(dot(offset, vec2(-direction.y, direction.x)), dot(offset, direction));
+    return taperedDiscDistance(local, span, ra, rb);
 }
 
 // Ellipsoid bound (iq): accurate near the surface, conservative elsewhere.

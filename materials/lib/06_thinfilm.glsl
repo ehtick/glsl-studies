@@ -167,26 +167,26 @@ const int SOAPFILM_HITS = 12;              // crossings kept per ray
 const float SOAPFILM_CAUSTIC_MAX = 40.;    // soft clamp of the caustic gain (≈ a 2-3° light source)
 const float SOAPFILM_FAR = 1e4;
 
-// CIE 1931 2° CMF (Wyman et al. 2013 fit) averaged over 20 nm bins centred at
-// 400 + 20k nm (tails folded into the end bins), → linear sRGB, columns
-// normalised to sum 1 (equal-energy white).
+// Integrals of Wyman, Sloan and Shirley (2013), Eq. 4 / Table 1, over
+// 360..410, fourteen 20 nm bands, and 690..830 nm. Apply the linear sRGB
+// matrix, then normalize each RGB column so an equal-energy spectrum is white.
 const vec3 SOAPFILM_CMF[16] = vec3[16](
-    vec3(0.00132, -0.00186, 0.01901),
-    vec3(0.01853, -0.02039, 0.15551),
-    vec3(0.03544, -0.04363, 0.37076),
-    vec3(-0.00027, -0.01816, 0.35372),
-    vec3(-0.04653, 0.03976, 0.17730),
-    vec3(-0.09800, 0.12515, 0.04801),
-    vec3(-0.13581, 0.24424, -0.00879),
-    vec3(-0.08298, 0.29474, -0.03159),
-    vec3(0.06853, 0.24865, -0.03356),
-    vec3(0.25305, 0.14616, -0.02584),
-    vec3(0.37343, 0.03560, -0.01467),
-    vec3(0.33653, -0.02203, -0.00614),
-    vec3(0.18977, -0.02158, -0.00226),
-    vec3(0.06870, -0.00701, -0.00092),
-    vec3(0.01588, -0.00035, -0.00038),
-    vec3(0.00239, 0.00071, -0.00016));
+    vec3(0.0013403, -0.0018440, 0.0188090),
+    vec3(0.0186219, -0.0203736, 0.1554382),
+    vec3(0.0357044, -0.0436914, 0.3714706),
+    vec3(-0.0002627, -0.0181259, 0.3542494),
+    vec3(-0.0464533, 0.0398033, 0.1769298),
+    vec3(-0.0982306, 0.1251771, 0.0477178),
+    vec3(-0.1364431, 0.2444673, -0.0089749),
+    vec3(-0.0835323, 0.2948116, -0.0316863),
+    vec3(0.0684274, 0.2485393, -0.0335970),
+    vec3(0.2535542, 0.1459655, -0.0258438),
+    vec3(0.3743944, 0.0353352, -0.0146618),
+    vec3(0.3370869, -0.0221481, -0.0061251),
+    vec3(0.1895257, -0.0214771, -0.0022593),
+    vec3(0.0682722, -0.0068734, -0.0009272),
+    vec3(0.0156683, -0.0002890, -0.0003820),
+    vec3(0.0023263, 0.0007232, -0.0001573));
 
 struct SoapFilmSpec {
     float ior, drainage, topRatio, drainPower, blackCap, blackNm, blackEdge;

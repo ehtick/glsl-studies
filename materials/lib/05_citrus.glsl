@@ -220,12 +220,7 @@ float citrusWallSeam(int i, float r, float seed, CitrusSpec s) {
 
 // Uneven capsule (narrow circle r1 at the origin, wide circle r2 at (0, h)), exact distance.
 float citrusTear(vec2 p, float r1, float r2, float h) {
-    p.x = abs(p.x);
-    float b = (r1 - r2) / h, a = sqrt(max(1. - b * b, 0.));
-    float k = dot(p, vec2(-b, a));
-    if (k < 0.) return length(p) - r1;
-    if (k > a * h) return length(p - vec2(0., h)) - r2;
-    return dot(p, vec2(a, b)) - r1;
+    return taperedDiscDistance(p, h, r1, r2);
 }
 
 // Jittered Voronoi, exact border distance. Returns (border distance, feature − x (2), cell hash).

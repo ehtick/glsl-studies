@@ -272,7 +272,8 @@ vec3 opalRefractView(vec3 n, vec3 view, float ior) {
 
 float opalLobe(float x, float mu, float s1, float s2) { float t = (x - mu) / (x < mu ? s1 : s2); return exp(-.5 * t * t); }
 
-// CIE 1931 2° colour matching functions, multi-lobe fit (Wyman, Sloan, Shirley 2013).
+// CIE 1931 2° multi-lobe fit from Wyman, Sloan and Shirley (2013), Eq. 4 and Table 1.
+// opalLobe takes widths in nm, so the reciprocal slopes are rounded to 0.1 nm.
 vec3 opalCMF(float l) {
     return vec3(1.056 * opalLobe(l, 599.8, 37.9, 31.) + .362 * opalLobe(l, 442., 16., 26.7) - .065 * opalLobe(l, 501.1, 20.4, 26.2),
                 .821 * opalLobe(l, 568.8, 46.9, 40.5) + .286 * opalLobe(l, 530.9, 16.3, 31.1),

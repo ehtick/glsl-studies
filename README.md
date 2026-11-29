@@ -1,6 +1,6 @@
 # GLSL Studies
 
-307 procedural graphics studies for GLSL ES 3.00 and WebGL2.
+307 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |

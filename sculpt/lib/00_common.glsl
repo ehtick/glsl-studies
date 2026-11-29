@@ -1,8 +1,7 @@
-// Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-materials-lib-00-common
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-sculpt-lib-00-common
 // Hash functions adapted from David Hoskins, Hash without Sine (MIT).
 // See THIRD_PARTY_NOTICES.md in the repository for source links and notices.
-// sculpt.glsl common layer — constants, hashes, noise, Voronoi, SDF basics.
+// Shared constants, hashes, noise, Voronoi, and signed distance functions.
 // Every lib/NN_*.glsl file depends on this one and on nothing else unless it
 // says so in its header.
 
@@ -127,23 +126,37 @@ float bias(float x, float b) { return x / ((1. / b - 2.) * (1. - x) + 1.); }    
 float gain(float x, float g) { return x < .5 ? .5 * bias(2. * x, g) : 1. - .5 * bias(2. - 2. * x, g); }
 
 // ------------------------------------------------------------------ noise with analytic gradient
-// Value noise, quintic fade. Returns (value 0..1, d/dx, d/dy).
-vec3 noised(vec2 p) {
-    vec2 i = floor(p), f = p - i;
-    vec2 u = f * f * f * (f * (f * 6. - 15.) + 10.), du = 30. * f * f * (f * (f - 2.) + 1.);
-    float a = hash12(i), b = hash12(i + vec2(1, 0)), c = hash12(i + vec2(0, 1)), d = hash12(i + vec2(1, 1));
-    float k1 = b - a, k2 = c - a, k4 = a - b - c + d;
-    return vec3(a + k1 * u.x + k2 * u.y + k4 * u.x * u.y, du * vec2(k1 + k4 * u.y, k2 + k4 * u.x));
+// Quintic value noise. Each sample returns the value followed by its spatial derivatives.
+vec3 noisePlaneSample(vec4 corners, vec2 weight, vec2 slope) {
+    // Corners run left-to-right in the lower row, then left-to-right in the upper row.
+    vec2 rows = mix(corners.xz, corners.yw, weight.x);
+    float value = mix(rows.x, rows.y, weight.y);
+    vec2 rowDifferences = corners.yw - corners.xz;
+    float dx = mix(rowDifferences.x, rowDifferences.y, weight.y) * slope.x;
+    return vec3(value, dx, (rows.y - rows.x) * slope.y);
 }
-// Returns (value 0..1, gradient).
+
+vec3 noised(vec2 p) {
+    vec2 base = floor(p);
+    vec2 t = p - base;
+    vec2 weight = t * t * t * (10. + t * (6. * t - 15.));
+    vec2 bell = t * (1. - t);
+    vec4 samples = vec4(hash12(base), hash12(base + vec2(1, 0)),
+                        hash12(base + vec2(0, 1)), hash12(base + vec2(1, 1)));
+    return noisePlaneSample(samples, weight, 30. * bell * bell);
+}
+
 vec4 noised(vec3 p) {
-    vec3 i = floor(p), f = p - i;
-    vec3 u = f * f * f * (f * (f * 6. - 15.) + 10.), du = 30. * f * f * (f * (f - 2.) + 1.);
-    float a = hash13(i), b = hash13(i + vec3(1, 0, 0)), c = hash13(i + vec3(0, 1, 0)), d = hash13(i + vec3(1, 1, 0));
-    float e = hash13(i + vec3(0, 0, 1)), g = hash13(i + vec3(1, 0, 1)), h = hash13(i + vec3(0, 1, 1)), k = hash13(i + vec3(1, 1, 1));
-    float k1 = b - a, k2 = c - a, k3 = e - a, k4 = a - b - c + d, k5 = a - c - e + h, k6 = a - b - e + g, k7 = -a + b + c - d + e - g - h + k;
-    return vec4(a + k1 * u.x + k2 * u.y + k3 * u.z + k4 * u.x * u.y + k5 * u.y * u.z + k6 * u.z * u.x + k7 * u.x * u.y * u.z,
-                du * vec3(k1 + k4 * u.y + k6 * u.z + k7 * u.y * u.z,
-                          k2 + k5 * u.z + k4 * u.x + k7 * u.z * u.x,
-                          k3 + k6 * u.x + k5 * u.y + k7 * u.x * u.y));
+    vec3 base = floor(p);
+    vec3 t = p - base;
+    vec3 weight = t * t * t * (10. + t * (6. * t - 15.));
+    vec3 bell = t * (1. - t);
+    vec3 slope = 30. * bell * bell;
+    vec4 bottom = vec4(hash13(base), hash13(base + vec3(1, 0, 0)),
+                       hash13(base + vec3(0, 1, 0)), hash13(base + vec3(1, 1, 0)));
+    vec4 top = vec4(hash13(base + vec3(0, 0, 1)), hash13(base + vec3(1, 0, 1)),
+                    hash13(base + vec3(0, 1, 1)), hash13(base + vec3(1, 1, 1)));
+    vec3 lower = noisePlaneSample(bottom, weight.xy, slope.xy);
+    vec3 upper = noisePlaneSample(top, weight.xy, slope.xy);
+    return vec4(mix(lower, upper, weight.z), (upper.x - lower.x) * slope.z);
 }

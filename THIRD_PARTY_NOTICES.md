@@ -58,11 +58,25 @@ SOFTWARE.
 
 ## Krzysztof Narkowicz — ACES Filmic Tone Mapping Curve
 
-The ten fibre studies, ten leaf studies, fur studies 01–09 and mechanical studies 01–10 use Narkowicz’s five-coefficient fit. The author offers the implementation under CC0 or MIT. [Author’s publication and terms](https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/)
+The ten fibre studies, ten leaf studies, fur studies 01–09 and mechanical studies 01–10 use Narkowicz’s five-coefficient fit. The author offers the implementation under CC0 or MIT. GLSL Studies uses this curve under the [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/). [Author’s publication and terms](https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/)
 
 ## Inigo Quilez — box and capped-cylinder distance functions
 
-The sculpt and material common layers use the box and capped-cylinder formulas credited to Quilez. Sculpt tools 21, 22 and 25 use this distance construction in their rounded corner, cutter and pocket sections. Microsoft’s DirectX sample preserves the following upstream notice alongside the matching functions. Other shaders using a matching mathematical distance construction appear in the [formula credits](credit.md#distance-formulas). [Source and notice](https://github.com/microsoft/DirectX-Graphics-Samples/blob/35f6060f2e1884c9807a965a265fa5c6b0326995/Samples/Desktop/D3D12Raytracing/src/D3D12RaytracingProceduralGeometry/SignedDistancePrimitives.hlsli)
+The material and sculpt common layers use Quilez’s box and capped-cylinder functions. Sculpt tools 21, 22 and 25 also use this distance construction. Microsoft’s sample preserves Quilez’s MIT notice alongside the primitives. Other studies using the same construction are listed in the [distance formula credits](credit.md#distance-formulas).
+
+### Quadratic distance blends
+
+The material and sculpt common layers mix signed distances using Quilez’s quadratic smooth minimum and maximum. The per-shader entries identify local versions of these blends. Microsoft’s sample publishes the polynomial forms with Quilez’s MIT notice. [DirectX source and notice](https://github.com/microsoft/DirectX-Graphics-Samples/blob/35f6060f2e1884c9807a965a265fa5c6b0326995/Samples/Desktop/D3D12Raytracing/src/D3D12RaytracingProceduralGeometry/SignedDistancePrimitives.hlsli) · [Per-shader credits](credit.md#code-adapted-from-published-snippets)
+
+### Voronoi edges
+
+The common layers’ `voronoi2` and `voronoi3` and the citrus study’s `citrusVoronoi` use Quilez’s nearest-cell and bisector search. Cycles identifies the original Voronoi shaders and records Quilez’s 2013 MIT grant for them. [Original Voronoi edges shader](https://www.shadertoy.com/view/ldl3W8) · [Cycles attribution and SPDX notice](https://github.com/blender/blender/blob/c7fc78b81ecb8beb332d064f572d8e2ed9219717/intern/cycles/kernel/svm/voronoi.h#L8-L23)
+
+### Round cone and ellipsoid
+
+The wax study uses Quilez’s round cone between two sphere centers. The kelp study and fur studies 01–03 and 05–10 use his ellipsoid distance bound. A published copy of his primitives demo includes both functions and the original MIT notice. [Original primitives shader](https://www.shadertoy.com/view/Xds3zN) · [Copy with the original notice](https://codepen.io/kynd/pen/dyxzyjV)
+
+The following MIT notice covers the Quilez helpers identified above.
 
 ```text
 MIT License
