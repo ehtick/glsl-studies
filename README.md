@@ -1,6 +1,6 @@
 # GLSL Studies
 
-327 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+337 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -26,10 +26,11 @@
 | [Local deformation](#local-deformation) | 3 | Standalone fragment shaders |
 | [Biological skin and soft tissue](#biological-skin-and-soft-tissue) | 10 | Standalone fragment shaders |
 | [Fired ceramics, glazes, and glass](#fired-ceramics-glazes-and-glass) | 10 | Standalone fragment shaders |
+| [Food and culinary microstructures](#food-and-culinary-microstructures) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin and ceramics collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics and food collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -427,5 +428,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Laminated safety glass spiderweb render](previews/ceramics/07_laminated_safety_glass_spiderweb.jpg)](ceramics/lib/07_laminated_safety_glass_spiderweb.glsl) | [![Dichroic kiln-fused glass render](previews/ceramics/08_dichroic_kiln_fused_glass.jpg)](ceramics/lib/08_dichroic_kiln_fused_glass.glsl) | [![Acid-etched frosted glass stencil render](previews/ceramics/09_acid_etched_frosted_glass_stencil.jpg)](ceramics/lib/09_acid_etched_frosted_glass_stencil.glsl) |
 | **[Ash glaze drip over raw clay](ceramics/lib/10_ash_glaze_drip_over_raw_clay.glsl)** |  |  |
 | [![Ash glaze drip over raw clay render](previews/ceramics/10_ash_glaze_drip_over_raw_clay.jpg)](ceramics/lib/10_ash_glaze_drip_over_raw_clay.glsl) |  |  |
+
+## Food and culinary microstructures
+
+| [Sourdough open crumb alveoli](food/lib/01_sourdough_open_crumb_alveoli.glsl) | [Laminated croissant pastry layers](food/lib/02_laminated_croissant_pastry_layers.glsl) | [Marbled beef muscle and fat](food/lib/03_marbled_beef_muscle_and_fat.glsl) |
+| :---: | :---: | :---: |
+| [![Sourdough open crumb alveoli render](previews/food/01_sourdough_open_crumb_alveoli.jpg)](food/lib/01_sourdough_open_crumb_alveoli.glsl) | [![Laminated croissant pastry layers render](previews/food/02_laminated_croissant_pastry_layers.jpg)](food/lib/02_laminated_croissant_pastry_layers.glsl) | [![Marbled beef muscle and fat render](previews/food/03_marbled_beef_muscle_and_fat.jpg)](food/lib/03_marbled_beef_muscle_and_fat.glsl) |
+| **[Tempered chocolate snap fracture](food/lib/04_tempered_chocolate_snap_fracture.glsl)** | **[Bubbling broiled cheese crust](food/lib/05_bubbling_broiled_cheese_crust.glsl)** | **[Espresso crema and latte art](food/lib/06_espresso_crema_and_latte_art.glsl)** |
+| [![Tempered chocolate snap fracture render](previews/food/04_tempered_chocolate_snap_fracture.jpg)](food/lib/04_tempered_chocolate_snap_fracture.glsl) | [![Bubbling broiled cheese crust render](previews/food/05_bubbling_broiled_cheese_crust.jpg)](food/lib/05_bubbling_broiled_cheese_crust.glsl) | [![Espresso crema and latte art render](previews/food/06_espresso_crema_and_latte_art.jpg)](food/lib/06_espresso_crema_and_latte_art.glsl) |
+| **[Caramelized creme brulee crack](food/lib/07_caramelized_creme_brulee_crack.glsl)** | **[Whipped meringue ribbon peaks](food/lib/08_whipped_meringue_ribbon_peaks.glsl)** | **[Crystallized rock candy stick](food/lib/09_crystallized_rock_candy_stick.glsl)** |
+| [![Caramelized creme brulee crack render](previews/food/07_caramelized_creme_brulee_crack.jpg)](food/lib/07_caramelized_creme_brulee_crack.glsl) | [![Whipped meringue ribbon peaks render](previews/food/08_whipped_meringue_ribbon_peaks.jpg)](food/lib/08_whipped_meringue_ribbon_peaks.glsl) | [![Crystallized rock candy stick render](previews/food/09_crystallized_rock_candy_stick.jpg)](food/lib/09_crystallized_rock_candy_stick.glsl) |
+| **[Deep fried blistered batter](food/lib/10_deep_fried_blistered_batter.glsl)** |  |  |
+| [![Deep fried blistered batter render](previews/food/10_deep_fried_blistered_batter.jpg)](food/lib/10_deep_fried_blistered_batter.glsl) |  |  |
 
 [Shader credits](credit.md)
