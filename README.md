@@ -1,6 +1,6 @@
 # GLSL Studies
 
-377 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+387 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -31,10 +31,11 @@
 | [Combustion, plasma, and thermal phenomena](#combustion-plasma-and-thermal-phenomena) | 10 | Standalone fragment shaders |
 | [Metallurgy and industrial finishes](#metallurgy-and-industrial-finishes) | 10 | Standalone fragment shaders |
 | [Foams, emulsions, and porous solids](#foams-emulsions-and-porous-solids) | 10 | Standalone fragment shaders |
+| [Electronics, microfabrication, and displays](#electronics-microfabrication-and-displays) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals and foams collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams and electronics collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -492,5 +493,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Polystyrene expanded bead foam render](previews/foams/07_polystyrene_expanded_bead_foam.jpg)](foams/lib/07_polystyrene_expanded_bead_foam.glsl) | [![Oil-in-water emulsion droplets render](previews/foams/08_oil_in_water_emulsion_droplets.jpg)](foams/lib/08_oil_in_water_emulsion_droplets.glsl) | [![Acoustic wedge micro-foam render](previews/foams/09_acoustic_wedge_micro_foam.jpg)](foams/lib/09_acoustic_wedge_micro_foam.glsl) |
 | **[Cappuccino microfoam drainage](foams/lib/10_cappuccino_microfoam_drainage.glsl)** |  |  |
 | [![Cappuccino microfoam drainage render](previews/foams/10_cappuccino_microfoam_drainage.jpg)](foams/lib/10_cappuccino_microfoam_drainage.glsl) |  |  |
+
+## Electronics, microfabrication, and displays
+
+| [RGB OLED PenTile subpixel matrix](electronics/lib/01_rgb_oled_pentile_subpixel_matrix.glsl) | [CRT aperture-grille phosphor stripes](electronics/lib/02_crt_aperture_grille_phosphor_stripes.glsl) | [PCB solder mask and copper traces](electronics/lib/03_pcb_solder_mask_and_copper_traces.glsl) |
+| :---: | :---: | :---: |
+| [![RGB OLED PenTile subpixel matrix render](previews/electronics/01_rgb_oled_pentile_subpixel_matrix.jpg)](electronics/lib/01_rgb_oled_pentile_subpixel_matrix.glsl) | [![CRT aperture-grille phosphor stripes render](previews/electronics/02_crt_aperture_grille_phosphor_stripes.jpg)](electronics/lib/02_crt_aperture_grille_phosphor_stripes.glsl) | [![PCB solder mask and copper traces render](previews/electronics/03_pcb_solder_mask_and_copper_traces.jpg)](electronics/lib/03_pcb_solder_mask_and_copper_traces.glsl) |
+| **[Silicon wafer die diffraction](electronics/lib/04_silicon_wafer_die_diffraction.glsl)** | **[E-ink microcapsule stipple](electronics/lib/05_e_ink_microcapsule_stipple.glsl)** | **[Nixie tube stacked cathode glow](electronics/lib/06_nixie_tube_stacked_cathode_glow.glsl)** |
+| [![Silicon wafer die diffraction render](previews/electronics/04_silicon_wafer_die_diffraction.jpg)](electronics/lib/04_silicon_wafer_die_diffraction.glsl) | [![E-ink microcapsule stipple render](previews/electronics/05_e_ink_microcapsule_stipple.jpg)](electronics/lib/05_e_ink_microcapsule_stipple.glsl) | [![Nixie tube stacked cathode glow render](previews/electronics/06_nixie_tube_stacked_cathode_glow.jpg)](electronics/lib/06_nixie_tube_stacked_cathode_glow.glsl) |
+| **[Monocrystalline solar cell grid](electronics/lib/07_monocrystalline_solar_cell_grid.glsl)** | **[Braided tinned-copper shielding](electronics/lib/08_braided_tinned_copper_shielding.glsl)** | **[VFD vacuum fluorescent segments](electronics/lib/09_vfd_vacuum_fluorescent_segments.glsl)** |
+| [![Monocrystalline solar cell grid render](previews/electronics/07_monocrystalline_solar_cell_grid.jpg)](electronics/lib/07_monocrystalline_solar_cell_grid.glsl) | [![Braided tinned-copper shielding render](previews/electronics/08_braided_tinned_copper_shielding.jpg)](electronics/lib/08_braided_tinned_copper_shielding.glsl) | [![VFD vacuum fluorescent segments render](previews/electronics/09_vfd_vacuum_fluorescent_segments.jpg)](electronics/lib/09_vfd_vacuum_fluorescent_segments.glsl) |
+| **[Fiber-optic faceplate bundle](electronics/lib/10_fiber_optic_faceplate_bundle.glsl)** |  |  |
+| [![Fiber-optic faceplate bundle render](previews/electronics/10_fiber_optic_faceplate_bundle.jpg)](electronics/lib/10_fiber_optic_faceplate_bundle.glsl) |  |  |
 
 [Shader credits](credit.md)
