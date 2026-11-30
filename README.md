@@ -1,6 +1,6 @@
 # GLSL Studies
 
-387 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+397 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -32,10 +32,11 @@
 | [Metallurgy and industrial finishes](#metallurgy-and-industrial-finishes) | 10 | Standalone fragment shaders |
 | [Foams, emulsions, and porous solids](#foams-emulsions-and-porous-solids) | 10 | Standalone fragment shaders |
 | [Electronics, microfabrication, and displays](#electronics-microfabrication-and-displays) | 10 | Standalone fragment shaders |
+| [Fungi, mosses, marine life, and biofilms](#fungi-mosses-marine-life-and-biofilms) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams and electronics collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics and fungi_marine collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -505,5 +506,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Monocrystalline solar cell grid render](previews/electronics/07_monocrystalline_solar_cell_grid.jpg)](electronics/lib/07_monocrystalline_solar_cell_grid.glsl) | [![Braided tinned-copper shielding render](previews/electronics/08_braided_tinned_copper_shielding.jpg)](electronics/lib/08_braided_tinned_copper_shielding.glsl) | [![VFD vacuum fluorescent segments render](previews/electronics/09_vfd_vacuum_fluorescent_segments.jpg)](electronics/lib/09_vfd_vacuum_fluorescent_segments.glsl) |
 | **[Fiber-optic faceplate bundle](electronics/lib/10_fiber_optic_faceplate_bundle.glsl)** |  |  |
 | [![Fiber-optic faceplate bundle render](previews/electronics/10_fiber_optic_faceplate_bundle.jpg)](electronics/lib/10_fiber_optic_faceplate_bundle.glsl) |  |  |
+
+## Fungi, mosses, marine life, and biofilms
+
+| [Morel mushroom honeycomb cap](fungi_marine/lib/01_morel_mushroom_honeycomb_cap.glsl) | [Turkey-tail bracket fungi](fungi_marine/lib/02_turkey_tail_bracket_fungi.glsl) | [Physarum slime mold vein network](fungi_marine/lib/03_physarum_slime_mold_vein_network.glsl) |
+| :---: | :---: | :---: |
+| [![Morel mushroom honeycomb cap render](previews/fungi_marine/01_morel_mushroom_honeycomb_cap.jpg)](fungi_marine/lib/01_morel_mushroom_honeycomb_cap.glsl) | [![Turkey-tail bracket fungi render](previews/fungi_marine/02_turkey_tail_bracket_fungi.jpg)](fungi_marine/lib/02_turkey_tail_bracket_fungi.glsl) | [![Physarum slime mold vein network render](previews/fungi_marine/03_physarum_slime_mold_vein_network.jpg)](fungi_marine/lib/03_physarum_slime_mold_vein_network.glsl) |
+| **[Sphagnum moss star carpet](fungi_marine/lib/04_sphagnum_moss_star_carpet.glsl)** | **[Acorn barnacle cluster](fungi_marine/lib/05_acorn_barnacle_cluster.glsl)** | **[Translucent moon jellyfish bell](fungi_marine/lib/06_translucent_moon_jellyfish_bell.glsl)** |
+| [![Sphagnum moss star carpet render](previews/fungi_marine/04_sphagnum_moss_star_carpet.jpg)](fungi_marine/lib/04_sphagnum_moss_star_carpet.glsl) | [![Acorn barnacle cluster render](previews/fungi_marine/05_acorn_barnacle_cluster.jpg)](fungi_marine/lib/05_acorn_barnacle_cluster.glsl) | [![Translucent moon jellyfish bell render](previews/fungi_marine/06_translucent_moon_jellyfish_bell.jpg)](fungi_marine/lib/06_translucent_moon_jellyfish_bell.glsl) |
+| **[Sea anemone tentacle crown](fungi_marine/lib/07_sea_anemone_tentacle_crown.glsl)** | **[Bath sponge oscula canals](fungi_marine/lib/08_bath_sponge_oscula_canals.glsl)** | **[Iridescent wet algal biofilm](fungi_marine/lib/09_iridescent_wet_algal_biofilm.glsl)** |
+| [![Sea anemone tentacle crown render](previews/fungi_marine/07_sea_anemone_tentacle_crown.jpg)](fungi_marine/lib/07_sea_anemone_tentacle_crown.glsl) | [![Bath sponge oscula canals render](previews/fungi_marine/08_bath_sponge_oscula_canals.jpg)](fungi_marine/lib/08_bath_sponge_oscula_canals.glsl) | [![Iridescent wet algal biofilm render](previews/fungi_marine/09_iridescent_wet_algal_biofilm.jpg)](fungi_marine/lib/09_iridescent_wet_algal_biofilm.glsl) |
+| **[Bioluminescent mycelial rhizomorphs](fungi_marine/lib/10_bioluminescent_mycelial_rhizomorphs.glsl)** |  |  |
+| [![Bioluminescent mycelial rhizomorphs render](previews/fungi_marine/10_bioluminescent_mycelial_rhizomorphs.jpg)](fungi_marine/lib/10_bioluminescent_mycelial_rhizomorphs.glsl) |  |  |
 
 [Shader credits](credit.md)
