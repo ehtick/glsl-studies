@@ -1,6 +1,6 @@
 # GLSL Studies
 
-337 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+347 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -27,10 +27,11 @@
 | [Biological skin and soft tissue](#biological-skin-and-soft-tissue) | 10 | Standalone fragment shaders |
 | [Fired ceramics, glazes, and glass](#fired-ceramics-glazes-and-glass) | 10 | Standalone fragment shaders |
 | [Food and culinary microstructures](#food-and-culinary-microstructures) | 10 | Standalone fragment shaders |
+| [Granular media, powders, and soils](#granular-media-powders-and-soils) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics and food collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food and granular collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -440,5 +441,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Caramelized creme brulee crack render](previews/food/07_caramelized_creme_brulee_crack.jpg)](food/lib/07_caramelized_creme_brulee_crack.glsl) | [![Whipped meringue ribbon peaks render](previews/food/08_whipped_meringue_ribbon_peaks.jpg)](food/lib/08_whipped_meringue_ribbon_peaks.glsl) | [![Crystallized rock candy stick render](previews/food/09_crystallized_rock_candy_stick.jpg)](food/lib/09_crystallized_rock_candy_stick.glsl) |
 | **[Deep fried blistered batter](food/lib/10_deep_fried_blistered_batter.glsl)** |  |  |
 | [![Deep fried blistered batter render](previews/food/10_deep_fried_blistered_batter.jpg)](food/lib/10_deep_fried_blistered_batter.glsl) |  |  |
+
+## Granular media, powders, and soils
+
+| [Dry sand avalanche and repose](granular/lib/01_dry_sand_avalanche_and_repose.glsl) | [Wet-to-dry sand capillary fringe](granular/lib/02_wet_to_dry_sand_capillary_fringe.glsl) | [Sorted shingle and pebble bed](granular/lib/03_sorted_shingle_and_pebble_bed.glsl) |
+| :---: | :---: | :---: |
+| [![Dry sand avalanche and repose render](previews/granular/01_dry_sand_avalanche_and_repose.jpg)](granular/lib/01_dry_sand_avalanche_and_repose.glsl) | [![Wet-to-dry sand capillary fringe render](previews/granular/02_wet_to_dry_sand_capillary_fringe.jpg)](granular/lib/02_wet_to_dry_sand_capillary_fringe.glsl) | [![Sorted shingle and pebble bed render](previews/granular/03_sorted_shingle_and_pebble_bed.jpg)](granular/lib/03_sorted_shingle_and_pebble_bed.glsl) |
+| **[Impact crater in flour powder](granular/lib/04_impact_crater_in_flour_powder.glsl)** | **[Soil horizon profile cutaway](granular/lib/05_soil_horizon_profile_cutaway.glsl)** | **[Glowing ash and charcoal bed](granular/lib/06_glowing_ash_and_charcoal_bed.glsl)** |
+| [![Impact crater in flour powder render](previews/granular/04_impact_crater_in_flour_powder.jpg)](granular/lib/04_impact_crater_in_flour_powder.glsl) | [![Soil horizon profile cutaway render](previews/granular/05_soil_horizon_profile_cutaway.jpg)](granular/lib/05_soil_horizon_profile_cutaway.glsl) | [![Glowing ash and charcoal bed render](previews/granular/06_glowing_ash_and_charcoal_bed.jpg)](granular/lib/06_glowing_ash_and_charcoal_bed.glsl) |
+| **[Coarse sea salt hopper flakes](granular/lib/07_coarse_sea_salt_hopper_flakes.glsl)** | **[Roasted coffee grounds heap](granular/lib/08_roasted_coffee_grounds_heap.glsl)** | **[Wind-sorted ripple crests](granular/lib/09_wind_sorted_ripple_crests.glsl)** |
+| [![Coarse sea salt hopper flakes render](previews/granular/07_coarse_sea_salt_hopper_flakes.jpg)](granular/lib/07_coarse_sea_salt_hopper_flakes.glsl) | [![Roasted coffee grounds heap render](previews/granular/08_roasted_coffee_grounds_heap.jpg)](granular/lib/08_roasted_coffee_grounds_heap.glsl) | [![Wind-sorted ripple crests render](previews/granular/09_wind_sorted_ripple_crests.jpg)](granular/lib/09_wind_sorted_ripple_crests.glsl) |
+| **[Crumbling dried clay clods](granular/lib/10_crumbling_dried_clay_clods.glsl)** |  |  |
+| [![Crumbling dried clay clods render](previews/granular/10_crumbling_dried_clay_clods.jpg)](granular/lib/10_crumbling_dried_clay_clods.glsl) |  |  |
 
 [Shader credits](credit.md)
