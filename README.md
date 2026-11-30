@@ -1,6 +1,6 @@
 # GLSL Studies
 
-424 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+434 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -35,10 +35,11 @@
 | [Fungi, mosses, marine life, and biofilms](#fungi-mosses-marine-life-and-biofilms) | 10 | Standalone fragment shaders |
 | [Urban paving and architectural finishes](#urban-paving-and-architectural-finishes) | 10 | Standalone fragment shaders |
 | [Consistent-palette game VFX](#consistent-palette-game-vfx) | 10 | Standalone fragment shaders |
+| [Stylized multi-color game VFX](#stylized-multi-color-game-vfx) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics, fungi_marine, urban and vfx_palette collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics, fungi_marine, urban, vfx_palette and vfx_stylized collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -550,5 +551,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Arcane buff aura vortex render](previews/vfx_palette/07_arcane_buff_aura_vortex.jpg)](vfx_palette/lib/07_arcane_buff_aura_vortex.glsl) | [![Arcane meteor impact dome render](previews/vfx_palette/08_arcane_meteor_impact_dome.jpg)](vfx_palette/lib/08_arcane_meteor_impact_dome.glsl) | [![Arcane chain lightning arc render](previews/vfx_palette/09_arcane_chain_lightning_arc.jpg)](vfx_palette/lib/09_arcane_chain_lightning_arc.glsl) |
 | **[Arcane portal rift vortex](vfx_palette/lib/10_arcane_portal_rift_vortex.glsl)** |  |  |
 | [![Arcane portal rift vortex render](previews/vfx_palette/10_arcane_portal_rift_vortex.jpg)](vfx_palette/lib/10_arcane_portal_rift_vortex.glsl) |  |  |
+
+## Stylized multi-color game VFX
+
+| [Crimson oni blade cleave](vfx_stylized/lib/01_crimson_oni_blade_cleave.glsl) | [Emerald venom acid splash](vfx_stylized/lib/02_emerald_venom_acid_splash.glsl) | [Solar gold holy smite pillar](vfx_stylized/lib/03_solar_gold_holy_smite_pillar.glsl) |
+| :---: | :---: | :---: |
+| [![Crimson oni blade cleave render](previews/vfx_stylized/01_crimson_oni_blade_cleave.jpg)](vfx_stylized/lib/01_crimson_oni_blade_cleave.glsl) | [![Emerald venom acid splash render](previews/vfx_stylized/02_emerald_venom_acid_splash.jpg)](vfx_stylized/lib/02_emerald_venom_acid_splash.glsl) | [![Solar gold holy smite pillar render](previews/vfx_stylized/03_solar_gold_holy_smite_pillar.jpg)](vfx_stylized/lib/03_solar_gold_holy_smite_pillar.glsl) |
+| **[Violet void blackhole pull](vfx_stylized/lib/04_violet_void_blackhole_pull.glsl)** | **[Frost teal ice nova spikes](vfx_stylized/lib/05_frost_teal_ice_nova_spikes.glsl)** | **[Amber earth seismic fissure](vfx_stylized/lib/06_amber_earth_seismic_fissure.glsl)** |
+| [![Violet void blackhole pull render](previews/vfx_stylized/04_violet_void_blackhole_pull.jpg)](vfx_stylized/lib/04_violet_void_blackhole_pull.glsl) | [![Frost teal ice nova spikes render](previews/vfx_stylized/05_frost_teal_ice_nova_spikes.jpg)](vfx_stylized/lib/05_frost_teal_ice_nova_spikes.glsl) | [![Amber earth seismic fissure render](previews/vfx_stylized/06_amber_earth_seismic_fissure.jpg)](vfx_stylized/lib/06_amber_earth_seismic_fissure.glsl) |
+| **[Sakura pink healing blossom](vfx_stylized/lib/07_sakura_pink_healing_blossom.glsl)** | **[Neon magenta plasma grenade](vfx_stylized/lib/08_neon_magenta_plasma_grenade.glsl)** | **[Jade wind tornado ribbons](vfx_stylized/lib/09_jade_wind_tornado_ribbons.glsl)** |
+| [![Sakura pink healing blossom render](previews/vfx_stylized/07_sakura_pink_healing_blossom.jpg)](vfx_stylized/lib/07_sakura_pink_healing_blossom.glsl) | [![Neon magenta plasma grenade render](previews/vfx_stylized/08_neon_magenta_plasma_grenade.jpg)](vfx_stylized/lib/08_neon_magenta_plasma_grenade.glsl) | [![Jade wind tornado ribbons render](previews/vfx_stylized/09_jade_wind_tornado_ribbons.jpg)](vfx_stylized/lib/09_jade_wind_tornado_ribbons.glsl) |
+| **[Indigo shadow smoke decoy](vfx_stylized/lib/10_indigo_shadow_smoke_decoy.glsl)** |  |  |
+| [![Indigo shadow smoke decoy render](previews/vfx_stylized/10_indigo_shadow_smoke_decoy.jpg)](vfx_stylized/lib/10_indigo_shadow_smoke_decoy.glsl) |  |  |
 
 [Shader credits](credit.md)
