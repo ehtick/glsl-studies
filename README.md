@@ -1,6 +1,6 @@
 # GLSL Studies
 
-357 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+367 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -29,10 +29,11 @@
 | [Food and culinary microstructures](#food-and-culinary-microstructures) | 10 | Standalone fragment shaders |
 | [Granular media, powders, and soils](#granular-media-powders-and-soils) | 10 | Standalone fragment shaders |
 | [Combustion, plasma, and thermal phenomena](#combustion-plasma-and-thermal-phenomena) | 10 | Standalone fragment shaders |
+| [Metallurgy and industrial finishes](#metallurgy-and-industrial-finishes) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular and thermal collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal and metals collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -466,5 +467,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Thermal schlieren mirage plume render](previews/thermal/07_thermal_schlieren_mirage_plume.jpg)](thermal/lib/07_thermal_schlieren_mirage_plume.glsl) | [![Incandescent coiled tungsten filament render](previews/thermal/08_incandescent_coiled_tungsten_filament.jpg)](thermal/lib/08_incandescent_coiled_tungsten_filament.glsl) | [![Welding arc and molten slag pool render](previews/thermal/09_welding_arc_and_molten_slag_pool.jpg)](thermal/lib/09_welding_arc_and_molten_slag_pool.glsl) |
 | **[Corona discharge on high-voltage tip](thermal/lib/10_corona_discharge_on_high_voltage_tip.glsl)** |  |  |
 | [![Corona discharge on high-voltage tip render](previews/thermal/10_corona_discharge_on_high_voltage_tip.jpg)](thermal/lib/10_corona_discharge_on_high_voltage_tip.glsl) |  |  |
+
+## Metallurgy and industrial finishes
+
+| [Radial-turned brushed aluminum](metals/lib/01_radial_turned_brushed_aluminum.glsl) | [Galvanized zinc spangle](metals/lib/02_galvanized_zinc_spangle.glsl) | [Metallic-flake clearcoat car paint](metals/lib/03_metallic_flake_clearcoat_car_paint.glsl) |
+| :---: | :---: | :---: |
+| [![Radial-turned brushed aluminum render](previews/metals/01_radial_turned_brushed_aluminum.jpg)](metals/lib/01_radial_turned_brushed_aluminum.glsl) | [![Galvanized zinc spangle render](previews/metals/02_galvanized_zinc_spangle.jpg)](metals/lib/02_galvanized_zinc_spangle.glsl) | [![Metallic-flake clearcoat car paint render](previews/metals/03_metallic_flake_clearcoat_car_paint.jpg)](metals/lib/03_metallic_flake_clearcoat_car_paint.glsl) |
+| **[Anodized titanium interference finish](metals/lib/04_anodized_titanium_interference_finish.glsl)** | **[Sand-cast iron stipple and parting line](metals/lib/05_sand_cast_iron_stipple_and_parting_line.glsl)** | **[Powder-coat orange peel texture](metals/lib/06_powder_coat_orange_peel_texture.glsl)** |
+| [![Anodized titanium interference finish render](previews/metals/04_anodized_titanium_interference_finish.jpg)](metals/lib/04_anodized_titanium_interference_finish.glsl) | [![Sand-cast iron stipple and parting line render](previews/metals/05_sand_cast_iron_stipple_and_parting_line.jpg)](metals/lib/05_sand_cast_iron_stipple_and_parting_line.glsl) | [![Powder-coat orange peel texture render](previews/metals/06_powder_coat_orange_peel_texture.jpg)](metals/lib/06_powder_coat_orange_peel_texture.glsl) |
+| **[Engine-turned perlage guilloché](metals/lib/07_engine_turned_perlon_guilloche.glsl)** | **[Electroplated chrome blistering](metals/lib/08_electroplated_chrome_blistering.glsl)** | **[Case-hardened color bluing](metals/lib/09_case_hardened_color_bluing.glsl)** |
+| [![Engine-turned perlage guilloché render](previews/metals/07_engine_turned_perlon_guilloche.jpg)](metals/lib/07_engine_turned_perlon_guilloche.glsl) | [![Electroplated chrome blistering render](previews/metals/08_electroplated_chrome_blistering.jpg)](metals/lib/08_electroplated_chrome_blistering.glsl) | [![Case-hardened color bluing render](previews/metals/09_case_hardened_color_bluing.jpg)](metals/lib/09_case_hardened_color_bluing.glsl) |
+| **[Lead-free solder fillet and flux](metals/lib/10_lead_free_solder_fillet_and_flux.glsl)** |  |  |
+| [![Lead-free solder fillet and flux render](previews/metals/10_lead_free_solder_fillet_and_flux.jpg)](metals/lib/10_lead_free_solder_fillet_and_flux.glsl) |  |  |
 
 [Shader credits](credit.md)
