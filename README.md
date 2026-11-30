@@ -1,6 +1,6 @@
 # GLSL Studies
 
-367 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+377 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -30,10 +30,11 @@
 | [Granular media, powders, and soils](#granular-media-powders-and-soils) | 10 | Standalone fragment shaders |
 | [Combustion, plasma, and thermal phenomena](#combustion-plasma-and-thermal-phenomena) | 10 | Standalone fragment shaders |
 | [Metallurgy and industrial finishes](#metallurgy-and-industrial-finishes) | 10 | Standalone fragment shaders |
+| [Foams, emulsions, and porous solids](#foams-emulsions-and-porous-solids) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal and metals collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals and foams collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -479,5 +480,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Engine-turned perlage guilloché render](previews/metals/07_engine_turned_perlon_guilloche.jpg)](metals/lib/07_engine_turned_perlon_guilloche.glsl) | [![Electroplated chrome blistering render](previews/metals/08_electroplated_chrome_blistering.jpg)](metals/lib/08_electroplated_chrome_blistering.glsl) | [![Case-hardened color bluing render](previews/metals/09_case_hardened_color_bluing.jpg)](metals/lib/09_case_hardened_color_bluing.glsl) |
 | **[Lead-free solder fillet and flux](metals/lib/10_lead_free_solder_fillet_and_flux.glsl)** |  |  |
 | [![Lead-free solder fillet and flux render](previews/metals/10_lead_free_solder_fillet_and_flux.jpg)](metals/lib/10_lead_free_solder_fillet_and_flux.glsl) |  |  |
+
+## Foams, emulsions, and porous solids
+
+| [Soap suds Plateau borders](foams/lib/01_soap_suds_plateau_borders.glsl) | [Breaking sea-foam lace web](foams/lib/02_breaking_sea_foam_lace_web.glsl) | [Open-cell polyurethane sponge](foams/lib/03_open_cell_polyurethane_sponge.glsl) |
+| :---: | :---: | :---: |
+| [![Soap suds Plateau borders render](previews/foams/01_soap_suds_plateau_borders.jpg)](foams/lib/01_soap_suds_plateau_borders.glsl) | [![Breaking sea-foam lace web render](previews/foams/02_breaking_sea_foam_lace_web.jpg)](foams/lib/02_breaking_sea_foam_lace_web.glsl) | [![Open-cell polyurethane sponge render](previews/foams/03_open_cell_polyurethane_sponge.jpg)](foams/lib/03_open_cell_polyurethane_sponge.glsl) |
+| **[Volcanic pumice vesicles](foams/lib/04_volcanic_pumice_vesicles.glsl)** | **[Natural cork lenticels and cells](foams/lib/05_natural_cork_lenticels_and_cells.glsl)** | **[Silica aerogel Rayleigh haze](foams/lib/06_silica_aerogel_rayleigh_haze.glsl)** |
+| [![Volcanic pumice vesicles render](previews/foams/04_volcanic_pumice_vesicles.jpg)](foams/lib/04_volcanic_pumice_vesicles.glsl) | [![Natural cork lenticels and cells render](previews/foams/05_natural_cork_lenticels_and_cells.jpg)](foams/lib/05_natural_cork_lenticels_and_cells.glsl) | [![Silica aerogel Rayleigh haze render](previews/foams/06_silica_aerogel_rayleigh_haze.jpg)](foams/lib/06_silica_aerogel_rayleigh_haze.glsl) |
+| **[Polystyrene expanded bead foam](foams/lib/07_polystyrene_expanded_bead_foam.glsl)** | **[Oil-in-water emulsion droplets](foams/lib/08_oil_in_water_emulsion_droplets.glsl)** | **[Acoustic wedge micro-foam](foams/lib/09_acoustic_wedge_micro_foam.glsl)** |
+| [![Polystyrene expanded bead foam render](previews/foams/07_polystyrene_expanded_bead_foam.jpg)](foams/lib/07_polystyrene_expanded_bead_foam.glsl) | [![Oil-in-water emulsion droplets render](previews/foams/08_oil_in_water_emulsion_droplets.jpg)](foams/lib/08_oil_in_water_emulsion_droplets.glsl) | [![Acoustic wedge micro-foam render](previews/foams/09_acoustic_wedge_micro_foam.jpg)](foams/lib/09_acoustic_wedge_micro_foam.glsl) |
+| **[Cappuccino microfoam drainage](foams/lib/10_cappuccino_microfoam_drainage.glsl)** |  |  |
+| [![Cappuccino microfoam drainage render](previews/foams/10_cappuccino_microfoam_drainage.jpg)](foams/lib/10_cappuccino_microfoam_drainage.glsl) |  |  |
 
 [Shader credits](credit.md)
