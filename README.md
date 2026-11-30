@@ -1,6 +1,6 @@
 # GLSL Studies
 
-307 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+317 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -24,10 +24,11 @@
 | [Paper, pigment, and print](#paper-pigment-and-print) | 11 | Standalone fragment shaders |
 | [Optical components](#optical-components) | 11 | Standalone fragment shaders |
 | [Local deformation](#local-deformation) | 3 | Standalone fragment shaders |
+| [Biological skin and soft tissue](#biological-skin-and-soft-tissue) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics and deformation collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation and skin collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -401,5 +402,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [Hose kink with a collapsing bore](deformation/lib/01_hose_kink_with_a_collapsing_bore.glsl) | [Folding bellows](deformation/lib/02_folding_bellows.glsl) | [Soft contact flattening](deformation/lib/03_soft_contact_flattening.glsl) |
 | :---: | :---: | :---: |
 | [![Hose kink with a collapsing bore render](previews/deformation/01_hose_kink_with_a_collapsing_bore.jpg)](deformation/lib/01_hose_kink_with_a_collapsing_bore.glsl) | [![Folding bellows render](previews/deformation/02_folding_bellows.jpg)](deformation/lib/02_folding_bellows.glsl) | [![Soft contact flattening render](previews/deformation/03_soft_contact_flattening.jpg)](deformation/lib/03_soft_contact_flattening.glsl) |
+
+## Biological skin and soft tissue
+
+| [Skin microrelief and pores](skin/lib/01_skin_microrelief_and_pores.glsl) | [Knuckle flexion creases](skin/lib/02_knuckle_flexion_creases.glsl) | [Fingernail plate and cuticle](skin/lib/03_fingernail_plate_and_cuticle.glsl) |
+| :---: | :---: | :---: |
+| [![Skin microrelief and pores render](previews/skin/01_skin_microrelief_and_pores.jpg)](skin/lib/01_skin_microrelief_and_pores.glsl) | [![Knuckle flexion creases render](previews/skin/02_knuckle_flexion_creases.jpg)](skin/lib/02_knuckle_flexion_creases.glsl) | [![Fingernail plate and cuticle render](previews/skin/03_fingernail_plate_and_cuticle.jpg)](skin/lib/03_fingernail_plate_and_cuticle.glsl) |
+| **[Goosebumps piloerection](skin/lib/04_goosebumps_piloerection.glsl)** | **[Subdermal veins under thin skin](skin/lib/05_subdermal_veins_under_thin_skin.glsl)** | **[Tooth enamel perikymata and dentin](skin/lib/06_tooth_enamel_perikymata_and_dentin.glsl)** |
+| [![Goosebumps piloerection render](previews/skin/04_goosebumps_piloerection.jpg)](skin/lib/04_goosebumps_piloerection.glsl) | [![Subdermal veins under thin skin render](previews/skin/05_subdermal_veins_under_thin_skin.jpg)](skin/lib/05_subdermal_veins_under_thin_skin.glsl) | [![Tooth enamel perikymata and dentin render](previews/skin/06_tooth_enamel_perikymata_and_dentin.jpg)](skin/lib/06_tooth_enamel_perikymata_and_dentin.glsl) |
+| **[Trabecular spongy bone cutaway](skin/lib/07_trabecular_spongy_bone_cutaway.glsl)** | **[Wet sweat beads on skin](skin/lib/08_wet_sweat_beads_on_skin.glsl)** | **[Healed scar and callus transition](skin/lib/09_healed_scar_and_callus_transition.glsl)** |
+| [![Trabecular spongy bone cutaway render](previews/skin/07_trabecular_spongy_bone_cutaway.jpg)](skin/lib/07_trabecular_spongy_bone_cutaway.glsl) | [![Wet sweat beads on skin render](previews/skin/08_wet_sweat_beads_on_skin.jpg)](skin/lib/08_wet_sweat_beads_on_skin.glsl) | [![Healed scar and callus transition render](previews/skin/09_healed_scar_and_callus_transition.jpg)](skin/lib/09_healed_scar_and_callus_transition.glsl) |
+| **[Lip vermilion border and fissures](skin/lib/10_lip_vermilion_border_and_fissures.glsl)** |  |  |
+| [![Lip vermilion border and fissures render](previews/skin/10_lip_vermilion_border_and_fissures.jpg)](skin/lib/10_lip_vermilion_border_and_fissures.glsl) |  |  |
 
 [Shader credits](credit.md)
