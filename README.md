@@ -1,6 +1,6 @@
 # GLSL Studies
 
-317 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+327 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -25,10 +25,11 @@
 | [Optical components](#optical-components) | 11 | Standalone fragment shaders |
 | [Local deformation](#local-deformation) | 3 | Standalone fragment shaders |
 | [Biological skin and soft tissue](#biological-skin-and-soft-tissue) | 10 | Standalone fragment shaders |
+| [Fired ceramics, glazes, and glass](#fired-ceramics-glazes-and-glass) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation and skin collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin and ceramics collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -414,5 +415,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Trabecular spongy bone cutaway render](previews/skin/07_trabecular_spongy_bone_cutaway.jpg)](skin/lib/07_trabecular_spongy_bone_cutaway.glsl) | [![Wet sweat beads on skin render](previews/skin/08_wet_sweat_beads_on_skin.jpg)](skin/lib/08_wet_sweat_beads_on_skin.glsl) | [![Healed scar and callus transition render](previews/skin/09_healed_scar_and_callus_transition.jpg)](skin/lib/09_healed_scar_and_callus_transition.glsl) |
 | **[Lip vermilion border and fissures](skin/lib/10_lip_vermilion_border_and_fissures.glsl)** |  |  |
 | [![Lip vermilion border and fissures render](previews/skin/10_lip_vermilion_border_and_fissures.jpg)](skin/lib/10_lip_vermilion_border_and_fissures.glsl) |  |  |
+
+## Fired ceramics, glazes, and glass
+
+| [Crazed celadon crackle glaze](ceramics/lib/01_crazed_celadon_crackle_glaze.glsl) | [Tenmoku oil-spot glaze](ceramics/lib/02_tenmoku_oil_spot_glaze.glsl) | [Kintsugi gold lacquer seam](ceramics/lib/03_kintsugi_gold_lacquer_seam.glsl) |
+| :---: | :---: | :---: |
+| [![Crazed celadon crackle glaze render](previews/ceramics/01_crazed_celadon_crackle_glaze.jpg)](ceramics/lib/01_crazed_celadon_crackle_glaze.glsl) | [![Tenmoku oil-spot glaze render](previews/ceramics/02_tenmoku_oil_spot_glaze.jpg)](ceramics/lib/02_tenmoku_oil_spot_glaze.glsl) | [![Kintsugi gold lacquer seam render](previews/ceramics/03_kintsugi_gold_lacquer_seam.jpg)](ceramics/lib/03_kintsugi_gold_lacquer_seam.glsl) |
+| **[Translucent bone china backlit](ceramics/lib/04_translucent_bone_china_backlit.glsl)** | **[Unglazed terracotta with grog](ceramics/lib/05_unglazed_terracotta_with_grog.glsl)** | **[Hand-blown glass seeds and striae](ceramics/lib/06_hand_blown_glass_seeds_and_striae.glsl)** |
+| [![Translucent bone china backlit render](previews/ceramics/04_translucent_bone_china_backlit.jpg)](ceramics/lib/04_translucent_bone_china_backlit.glsl) | [![Unglazed terracotta with grog render](previews/ceramics/05_unglazed_terracotta_with_grog.jpg)](ceramics/lib/05_unglazed_terracotta_with_grog.glsl) | [![Hand-blown glass seeds and striae render](previews/ceramics/06_hand_blown_glass_seeds_and_striae.jpg)](ceramics/lib/06_hand_blown_glass_seeds_and_striae.glsl) |
+| **[Laminated safety glass spiderweb](ceramics/lib/07_laminated_safety_glass_spiderweb.glsl)** | **[Dichroic kiln-fused glass](ceramics/lib/08_dichroic_kiln_fused_glass.glsl)** | **[Acid-etched frosted glass stencil](ceramics/lib/09_acid_etched_frosted_glass_stencil.glsl)** |
+| [![Laminated safety glass spiderweb render](previews/ceramics/07_laminated_safety_glass_spiderweb.jpg)](ceramics/lib/07_laminated_safety_glass_spiderweb.glsl) | [![Dichroic kiln-fused glass render](previews/ceramics/08_dichroic_kiln_fused_glass.jpg)](ceramics/lib/08_dichroic_kiln_fused_glass.glsl) | [![Acid-etched frosted glass stencil render](previews/ceramics/09_acid_etched_frosted_glass_stencil.jpg)](ceramics/lib/09_acid_etched_frosted_glass_stencil.glsl) |
+| **[Ash glaze drip over raw clay](ceramics/lib/10_ash_glaze_drip_over_raw_clay.glsl)** |  |  |
+| [![Ash glaze drip over raw clay render](previews/ceramics/10_ash_glaze_drip_over_raw_clay.jpg)](ceramics/lib/10_ash_glaze_drip_over_raw_clay.glsl) |  |  |
 
 [Shader credits](credit.md)
