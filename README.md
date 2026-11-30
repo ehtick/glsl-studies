@@ -1,6 +1,6 @@
 # GLSL Studies
 
-414 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+424 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -34,10 +34,11 @@
 | [Electronics, microfabrication, and displays](#electronics-microfabrication-and-displays) | 10 | Standalone fragment shaders |
 | [Fungi, mosses, marine life, and biofilms](#fungi-mosses-marine-life-and-biofilms) | 10 | Standalone fragment shaders |
 | [Urban paving and architectural finishes](#urban-paving-and-architectural-finishes) | 10 | Standalone fragment shaders |
+| [Consistent-palette game VFX](#consistent-palette-game-vfx) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics, fungi_marine and urban collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics, fungi_marine, urban and vfx_palette collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -537,5 +538,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Tactile paving truncated domes render](previews/urban/07_tactile_paving_truncated_domes.jpg)](urban/lib/07_tactile_paving_truncated_domes.glsl) | [![Cast-iron manhole tread pattern render](previews/urban/08_cast_iron_manhole_tread_pattern.jpg)](urban/lib/08_cast_iron_manhole_tread_pattern.glsl) | [![Weathered terracotta stucco wash render](previews/urban/09_weathered_terracotta_stucco_wash.jpg)](urban/lib/09_weathered_terracotta_stucco_wash.glsl) |
 | **[Expansion joint elastomeric sealant](urban/lib/10_expansion_joint_elastomeric_sealant.glsl)** |  |  |
 | [![Expansion joint elastomeric sealant render](previews/urban/10_expansion_joint_elastomeric_sealant.jpg)](urban/lib/10_expansion_joint_elastomeric_sealant.glsl) |  |  |
+
+## Consistent-palette game VFX
+
+| [Arcane slash arc](vfx_palette/lib/01_arcane_slash_arc.glsl) | [Arcane shield hex barrier](vfx_palette/lib/02_arcane_shield_hex_barrier.glsl) | [Arcane blink teleport burst](vfx_palette/lib/03_arcane_blink_teleport_burst.glsl) |
+| :---: | :---: | :---: |
+| [![Arcane slash arc render](previews/vfx_palette/01_arcane_slash_arc.jpg)](vfx_palette/lib/01_arcane_slash_arc.glsl) | [![Arcane shield hex barrier render](previews/vfx_palette/02_arcane_shield_hex_barrier.jpg)](vfx_palette/lib/02_arcane_shield_hex_barrier.glsl) | [![Arcane blink teleport burst render](previews/vfx_palette/03_arcane_blink_teleport_burst.jpg)](vfx_palette/lib/03_arcane_blink_teleport_burst.glsl) |
+| **[Arcane ground slam sigil](vfx_palette/lib/04_arcane_ground_slam_sigil.glsl)** | **[Arcane homing orb trail](vfx_palette/lib/05_arcane_homing_orb_trail.glsl)** | **[Arcane channeling beam](vfx_palette/lib/06_arcane_channeling_beam.glsl)** |
+| [![Arcane ground slam sigil render](previews/vfx_palette/04_arcane_ground_slam_sigil.jpg)](vfx_palette/lib/04_arcane_ground_slam_sigil.glsl) | [![Arcane homing orb trail render](previews/vfx_palette/05_arcane_homing_orb_trail.jpg)](vfx_palette/lib/05_arcane_homing_orb_trail.glsl) | [![Arcane channeling beam render](previews/vfx_palette/06_arcane_channeling_beam.jpg)](vfx_palette/lib/06_arcane_channeling_beam.glsl) |
+| **[Arcane buff aura vortex](vfx_palette/lib/07_arcane_buff_aura_vortex.glsl)** | **[Arcane meteor impact dome](vfx_palette/lib/08_arcane_meteor_impact_dome.glsl)** | **[Arcane chain lightning arc](vfx_palette/lib/09_arcane_chain_lightning_arc.glsl)** |
+| [![Arcane buff aura vortex render](previews/vfx_palette/07_arcane_buff_aura_vortex.jpg)](vfx_palette/lib/07_arcane_buff_aura_vortex.glsl) | [![Arcane meteor impact dome render](previews/vfx_palette/08_arcane_meteor_impact_dome.jpg)](vfx_palette/lib/08_arcane_meteor_impact_dome.glsl) | [![Arcane chain lightning arc render](previews/vfx_palette/09_arcane_chain_lightning_arc.jpg)](vfx_palette/lib/09_arcane_chain_lightning_arc.glsl) |
+| **[Arcane portal rift vortex](vfx_palette/lib/10_arcane_portal_rift_vortex.glsl)** |  |  |
+| [![Arcane portal rift vortex render](previews/vfx_palette/10_arcane_portal_rift_vortex.jpg)](vfx_palette/lib/10_arcane_portal_rift_vortex.glsl) |  |  |
 
 [Shader credits](credit.md)
