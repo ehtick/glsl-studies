@@ -1,6 +1,6 @@
 # GLSL Studies
 
-444 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+454 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -37,10 +37,11 @@
 | [Consistent-palette game VFX](#consistent-palette-game-vfx) | 10 | Standalone fragment shaders |
 | [Stylized multi-color game VFX](#stylized-multi-color-game-vfx) | 10 | Standalone fragment shaders |
 | [Realistic physically-based VFX](#realistic-physically-based-vfx) | 10 | Standalone fragment shaders |
+| [Choreographed animated game VFX](#choreographed-animated-game-vfx) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics, fungi_marine, urban, vfx_palette, vfx_stylized and vfx_realistic collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics, fungi_marine, urban, vfx_palette, vfx_stylized, vfx_realistic and vfx_animated collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -576,5 +577,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Artillery dirt geyser impact render](previews/vfx_realistic/07_artillery_dirt_geyser_impact.jpg)](vfx_realistic/lib/07_artillery_dirt_geyser_impact.glsl) | [![Underwater depth charge plume render](previews/vfx_realistic/08_underwater_depth_charge_plume.jpg)](vfx_realistic/lib/08_underwater_depth_charge_plume.glsl) | [![Jet afterburner Mach diamonds render](previews/vfx_realistic/09_jet_afterburner_mach_diamonds.jpg)](vfx_realistic/lib/09_jet_afterburner_mach_diamonds.glsl) |
 | **[Phosphorus airburst tendrils](vfx_realistic/lib/10_phosphorus_airburst_tendrils.glsl)** |  |  |
 | [![Phosphorus airburst tendrils render](previews/vfx_realistic/10_phosphorus_airburst_tendrils.jpg)](vfx_realistic/lib/10_phosphorus_airburst_tendrils.glsl) |  |  |
+
+## Choreographed animated game VFX
+
+| [Charge-and-release energy nova](vfx_animated/lib/01_charge_and_release_energy_nova.glsl) | [Orbiting elemental trinity rings](vfx_animated/lib/02_orbiting_elemental_trinity_rings.glsl) | [Propagating flame wave corridor](vfx_animated/lib/03_propagating_flame_wave_corridor.glsl) |
+| :---: | :---: | :---: |
+| [![Charge-and-release energy nova render](previews/vfx_animated/01_charge_and_release_energy_nova.jpg)](vfx_animated/lib/01_charge_and_release_energy_nova.glsl) | [![Orbiting elemental trinity rings render](previews/vfx_animated/02_orbiting_elemental_trinity_rings.jpg)](vfx_animated/lib/02_orbiting_elemental_trinity_rings.glsl) | [![Propagating flame wave corridor render](previews/vfx_animated/03_propagating_flame_wave_corridor.jpg)](vfx_animated/lib/03_propagating_flame_wave_corridor.glsl) |
+| **[Breathing nebula magic sphere](vfx_animated/lib/04_breathing_nebula_magic_sphere.glsl)** | **[Rapid combo slash flurry](vfx_animated/lib/05_rapid_combo_slash_flurry.glsl)** | **[Rising phoenix wing flare](vfx_animated/lib/06_rising_phoenix_wing_flare.glsl)** |
+| [![Breathing nebula magic sphere render](previews/vfx_animated/04_breathing_nebula_magic_sphere.jpg)](vfx_animated/lib/04_breathing_nebula_magic_sphere.glsl) | [![Rapid combo slash flurry render](previews/vfx_animated/05_rapid_combo_slash_flurry.jpg)](vfx_animated/lib/05_rapid_combo_slash_flurry.glsl) | [![Rising phoenix wing flare render](previews/vfx_animated/06_rising_phoenix_wing_flare.jpg)](vfx_animated/lib/06_rising_phoenix_wing_flare.glsl) |
+| **[Pulsing EMP electromagnetic grid](vfx_animated/lib/07_pulsing_emp_electromagnetic_grid.glsl)** | **[Spiraling water dragon vortex](vfx_animated/lib/08_spiraling_water_dragon_vortex.glsl)** | **[Morphing liquid mercury singularity](vfx_animated/lib/09_morphing_liquid_mercury_singularity.glsl)** |
+| [![Pulsing EMP electromagnetic grid render](previews/vfx_animated/07_pulsing_emp_electromagnetic_grid.jpg)](vfx_animated/lib/07_pulsing_emp_electromagnetic_grid.glsl) | [![Spiraling water dragon vortex render](previews/vfx_animated/08_spiraling_water_dragon_vortex.jpg)](vfx_animated/lib/08_spiraling_water_dragon_vortex.glsl) | [![Morphing liquid mercury singularity render](previews/vfx_animated/09_morphing_liquid_mercury_singularity.jpg)](vfx_animated/lib/09_morphing_liquid_mercury_singularity.glsl) |
+| **[Summoning circle ascension pillar](vfx_animated/lib/10_summoning_circle_ascension_pillar.glsl)** |  |  |
+| [![Summoning circle ascension pillar render](previews/vfx_animated/10_summoning_circle_ascension_pillar.jpg)](vfx_animated/lib/10_summoning_circle_ascension_pillar.glsl) |  |  |
 
 [Shader credits](credit.md)
