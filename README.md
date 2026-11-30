@@ -1,6 +1,6 @@
 # GLSL Studies
 
-407 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+414 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -23,7 +23,7 @@
 | [Minerals and crystals](#minerals-and-crystals) | 14 | Standalone fragment shaders |
 | [Paper, pigment, and print](#paper-pigment-and-print) | 11 | Standalone fragment shaders |
 | [Optical components](#optical-components) | 11 | Standalone fragment shaders |
-| [Local deformation](#local-deformation) | 3 | Standalone fragment shaders |
+| [Local deformation](#local-deformation) | 10 | Standalone fragment shaders |
 | [Biological skin and soft tissue](#biological-skin-and-soft-tissue) | 10 | Standalone fragment shaders |
 | [Fired ceramics, glazes, and glass](#fired-ceramics-glazes-and-glass) | 10 | Standalone fragment shaders |
 | [Food and culinary microstructures](#food-and-culinary-microstructures) | 10 | Standalone fragment shaders |
@@ -411,6 +411,12 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [Hose kink with a collapsing bore](deformation/lib/01_hose_kink_with_a_collapsing_bore.glsl) | [Folding bellows](deformation/lib/02_folding_bellows.glsl) | [Soft contact flattening](deformation/lib/03_soft_contact_flattening.glsl) |
 | :---: | :---: | :---: |
 | [![Hose kink with a collapsing bore render](previews/deformation/01_hose_kink_with_a_collapsing_bore.jpg)](deformation/lib/01_hose_kink_with_a_collapsing_bore.glsl) | [![Folding bellows render](previews/deformation/02_folding_bellows.jpg)](deformation/lib/02_folding_bellows.glsl) | [![Soft contact flattening render](previews/deformation/03_soft_contact_flattening.jpg)](deformation/lib/03_soft_contact_flattening.glsl) |
+| **[Euler buckling thin strip](deformation/lib/04_euler_buckling_thin_strip.glsl)** | **[Crumpled foil developable ridges](deformation/lib/05_crumpled_foil_developable_ridges.glsl)** | **[Tensile necking and Lüders bands](deformation/lib/06_tensile_necking_and_luders_bands.glsl)** |
+| [![Euler buckling thin strip render](previews/deformation/04_euler_buckling_thin_strip.jpg)](deformation/lib/04_euler_buckling_thin_strip.glsl) | [![Crumpled foil developable ridges render](previews/deformation/05_crumpled_foil_developable_ridges.jpg)](deformation/lib/05_crumpled_foil_developable_ridges.glsl) | [![Tensile necking and Lüders bands render](previews/deformation/06_tensile_necking_and_luders_bands.jpg)](deformation/lib/06_tensile_necking_and_luders_bands.glsl) |
+| **[Tearing membrane crack tip](deformation/lib/07_tearing_membrane_crack_tip.glsl)** | **[Torsion bar shear wrinkles](deformation/lib/08_torsion_bar_shear_wrinkles.glsl)** | **[Hertzian indentation rim pile-up](deformation/lib/09_hertzian_indentation_rim_pileup.glsl)** |
+| [![Tearing membrane crack tip render](previews/deformation/07_tearing_membrane_crack_tip.jpg)](deformation/lib/07_tearing_membrane_crack_tip.glsl) | [![Torsion bar shear wrinkles render](previews/deformation/08_torsion_bar_shear_wrinkles.jpg)](deformation/lib/08_torsion_bar_shear_wrinkles.glsl) | [![Hertzian indentation rim pile-up render](previews/deformation/09_hertzian_indentation_rim_pileup.jpg)](deformation/lib/09_hertzian_indentation_rim_pileup.glsl) |
+| **[Miura-ori origami tessellation](deformation/lib/10_miura_ori_origami_tessellation.glsl)** |  |  |
+| [![Miura-ori origami tessellation render](previews/deformation/10_miura_ori_origami_tessellation.jpg)](deformation/lib/10_miura_ori_origami_tessellation.glsl) |  |  |
 
 ## Biological skin and soft tissue
 
