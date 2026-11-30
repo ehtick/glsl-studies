@@ -83,7 +83,9 @@ const vec3 SUN = vec3(-0.62, 0.52, 0.58);
 float axis(vec2 p) { return 2.6 * sin(.135 * p.y) + 1.6 * sin(.068 * p.y + .55); }
 float channel(vec2 p) { return abs(p.x - axis(p)); }
 float thalweg(vec2 p) {
-  return 1.75 * tanh(p.y * .055) + 2.65 * band(4.2, 6.8, p.y) + 1.15 * band(-11.8, -9.0, p.y);
+  // Clamped: the sun-shadow march samples kilometres away, where tanh overflows on some backends.
+  return 1.75 * tanh(clamp(p.y * .055, -10., 10.)) + 2.65 * band(4.2, 6.8, p.y) +
+         1.15 * band(-11.8, -9.0, p.y);
 }
 
 float bedrock(vec2 p) {
