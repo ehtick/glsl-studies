@@ -78,3 +78,28 @@ Use this guide when writing or optimizing procedural GLSL ES 3.00 / WebGL2 rayma
    - **Diagnostics**: `nonFiniteDist`, `exhaustedNear`, `exhaustedHole`, `overshoot`, `nonFiniteShade` must match baseline exactly.
    - **Numeric parity**: Aim for bit-exact (`maxDiff = 0`, PSNR 99.99 dB) or sub-pixel rounding only (`pctGt3 <= 0.004%`, PSNR ≥ 65–70 dB).
    - **Visual sign-off**: Inspect side-by-side renders for any case with `maxDiff > 10` before keeping the optimization.
+
+---
+
+## 5. Standalone Volumetric, VFX & WebGL2 / SwiftShader Learnings
+
+Lessons gathered across 147+ standalone PBR material and real-time VFX studies (`deformation` 04–10, `skin`, `ceramics`, `food`, `granular`, `thermal`, `metals`, `foams`, `electronics`, `fungi_marine`, `urban`, `vfx_palette`, `vfx_stylized`, `vfx_realistic`, and `vfx_animated`) validated with `glslangValidator -S frag` and headless WebGL2 (SwiftShader).
+
+### G. Volumetric Raymarching Performance & Visual Crispness
+1. **Intersect analytical bounds first**: Compute the ray entry/exit interval `[tNear, tFar]` against a tight bounding sphere, box, or cone (`raySphere` / `rayBox`) and clamp `tFar = min(tFar, tSolidHit)` against any solid SDF hit so volumes never march empty space or bleed over foreground geometry.
+2. **Early transmittance exit**: Terminate Beer–Lambert volumetric loops as soon as `transmittance < 0.02`. Typical real-time budgets are 48–64 steps with smooth bounding-edge density fade so volume boundaries never show hard straight clip lines.
+3. **Avoid coarse screen-space dithering**: High-amplitude checkerboard/IGN dithering with large `dt` creates visible halftone stipple on flame edges, smoke rims, and macro close-ups. Prefer tight perspective-scaled zero-jitter midpoint marching (`dt = base + scale * t`) or subtle sub-step jitter (`< 0.35 * dt`).
+4. **Adaptive local stepping for thin features**: Tighten `dt` only inside thin energy ribbons, shock shells, or lightning arcs instead of raising global step counts.
+
+### H. Critical GLSL ES 3.00 / WebGL2 Pitfalls
+1. **`pow(negative, 2.0)` produces `NaN`**: In GLSL ES 3.00, `pow(x, y)` is undefined when `x < 0`—even for `y = 2.0`—producing pitch-black `NaN` rings on SwiftShader/WebGL2. Always write `float d = expr; d * d;` for squares, and `pow(max(x, 1e-6), y)` for arbitrary exponents.
+2. **Tetrahedral SDF normals (`eps^2` underflow)**: Use unit-sign weights `const vec2 k = vec2(1.0, -1.0);` in `normalize(k.xyy * map(p + k.xyy * e) + ...)`—never multiply by `e` a second time.
+3. **`minStep > hitThreshold` contour slicing**: Clamping `stepLen = clamp(d * scale, minStep, maxStep)` with `minStep` larger than the surface hit epsilon slices curved SDFs into discrete concentric depth rings. Keep `minStep < 0.5 * hitThreshold`, use a conservative step factor (`0.30–0.55`) on displaced/non-Lipschitz SDFs, and run a 4–5 step binary bisection between `tPrev` and `t` whenever `d < 0.0`.
+4. **Soft-shadow zebra banding**: Avoid the triangulated `ph` soft-shadow formula on scaled or non-unit SDFs (causes alternating zebra bands). Use `res = min(res, k * h / t)` over the hero-only SDF with normal bias `p + N * 0.014`, `tMin = 0.025`, and `t += max(h, 0.015)`.
+5. **Robust ground/bench classification**: Identify floor hits with a small epsilon margin (`bool isFloor = (p.y <= dHero + 0.001);`) instead of exact distance equality.
+6. **Particle & polar grid cell clipping**: Keep procedural sparks/stardust strictly inside cell margins or evaluate 2×2 / 3×3 neighbor cells so glowing particles never clip flat against grid boundaries.
+7. **Seamless loop animation**: Drive looping animated VFX from `float phase = fract(uTime / 3.0);` using integer harmonic multiples of `TAU * phase` (`sin(n * TAU * phase)`) so periodic captures loop seamlessly without jump cuts.
+8. **Exposure, dark-floor & grayscale calibration**:
+   - Keep dark VFX stages atmospheric (`lumMin >= 4`, `%black < 2%`, `%clip < 1%`) with subtle ambient/bounce floor fill and ACES filmic tonemapping.
+   - In `uLightMode == 1` (neutral grayscale), mute emissive bloom/plasma gain and enforce strict `R == G == B` so silhouette, SDF geometry, and volumetric self-shadowing remain legible.
+   - In `uCamMode == 1` (macro close-up), place the camera *outside* dense additive flame/fog volumes so macro panels stay sharp rather than washing out to solid white.
