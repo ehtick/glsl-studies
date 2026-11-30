@@ -1,6 +1,6 @@
 # GLSL Studies
 
-397 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+407 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -33,10 +33,11 @@
 | [Foams, emulsions, and porous solids](#foams-emulsions-and-porous-solids) | 10 | Standalone fragment shaders |
 | [Electronics, microfabrication, and displays](#electronics-microfabrication-and-displays) | 10 | Standalone fragment shaders |
 | [Fungi, mosses, marine life, and biofilms](#fungi-mosses-marine-life-and-biofilms) | 10 | Standalone fragment shaders |
+| [Urban paving and architectural finishes](#urban-paving-and-architectural-finishes) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics and fungi_marine collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics, fungi_marine and urban collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -518,5 +519,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Sea anemone tentacle crown render](previews/fungi_marine/07_sea_anemone_tentacle_crown.jpg)](fungi_marine/lib/07_sea_anemone_tentacle_crown.glsl) | [![Bath sponge oscula canals render](previews/fungi_marine/08_bath_sponge_oscula_canals.jpg)](fungi_marine/lib/08_bath_sponge_oscula_canals.glsl) | [![Iridescent wet algal biofilm render](previews/fungi_marine/09_iridescent_wet_algal_biofilm.jpg)](fungi_marine/lib/09_iridescent_wet_algal_biofilm.glsl) |
 | **[Bioluminescent mycelial rhizomorphs](fungi_marine/lib/10_bioluminescent_mycelial_rhizomorphs.glsl)** |  |  |
 | [![Bioluminescent mycelial rhizomorphs render](previews/fungi_marine/10_bioluminescent_mycelial_rhizomorphs.jpg)](fungi_marine/lib/10_bioluminescent_mycelial_rhizomorphs.glsl) |  |  |
+
+## Urban paving and architectural finishes
+
+| [Asphalt aggregate and tar crack](urban/lib/01_asphalt_aggregate_and_tar_crack.glsl) | [Board-formed architectural concrete](urban/lib/02_board_formed_architectural_concrete.glsl) | [Retroreflective road paint beads](urban/lib/03_retroreflective_road_paint_beads.glsl) |
+| :---: | :---: | :---: |
+| [![Asphalt aggregate and tar crack render](previews/urban/01_asphalt_aggregate_and_tar_crack.jpg)](urban/lib/01_asphalt_aggregate_and_tar_crack.glsl) | [![Board-formed architectural concrete render](previews/urban/02_board_formed_architectural_concrete.jpg)](urban/lib/02_board_formed_architectural_concrete.glsl) | [![Retroreflective road paint beads render](previews/urban/03_retroreflective_road_paint_beads.jpg)](urban/lib/03_retroreflective_road_paint_beads.glsl) |
+| **[Wet asphalt puddle and oil slick](urban/lib/04_wet_asphalt_puddle_and_oil_slick.glsl)** | **[Flaking lime plaster over lath](urban/lib/05_flaking_lime_plaster_over_lath.glsl)** | **[Exposed aggregate sidewalk slab](urban/lib/06_exposed_aggregate_sidewalk_slab.glsl)** |
+| [![Wet asphalt puddle and oil slick render](previews/urban/04_wet_asphalt_puddle_and_oil_slick.jpg)](urban/lib/04_wet_asphalt_puddle_and_oil_slick.glsl) | [![Flaking lime plaster over lath render](previews/urban/05_flaking_lime_plaster_over_lath.jpg)](urban/lib/05_flaking_lime_plaster_over_lath.glsl) | [![Exposed aggregate sidewalk slab render](previews/urban/06_exposed_aggregate_sidewalk_slab.jpg)](urban/lib/06_exposed_aggregate_sidewalk_slab.glsl) |
+| **[Tactile paving truncated domes](urban/lib/07_tactile_paving_truncated_domes.glsl)** | **[Cast-iron manhole tread pattern](urban/lib/08_cast_iron_manhole_tread_pattern.glsl)** | **[Weathered terracotta stucco wash](urban/lib/09_weathered_terracotta_stucco_wash.glsl)** |
+| [![Tactile paving truncated domes render](previews/urban/07_tactile_paving_truncated_domes.jpg)](urban/lib/07_tactile_paving_truncated_domes.glsl) | [![Cast-iron manhole tread pattern render](previews/urban/08_cast_iron_manhole_tread_pattern.jpg)](urban/lib/08_cast_iron_manhole_tread_pattern.glsl) | [![Weathered terracotta stucco wash render](previews/urban/09_weathered_terracotta_stucco_wash.jpg)](urban/lib/09_weathered_terracotta_stucco_wash.glsl) |
+| **[Expansion joint elastomeric sealant](urban/lib/10_expansion_joint_elastomeric_sealant.glsl)** |  |  |
+| [![Expansion joint elastomeric sealant render](previews/urban/10_expansion_joint_elastomeric_sealant.jpg)](urban/lib/10_expansion_joint_elastomeric_sealant.glsl) |  |  |
 
 [Shader credits](credit.md)
