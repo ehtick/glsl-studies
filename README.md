@@ -1,6 +1,6 @@
 # GLSL Studies
 
-347 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+357 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -28,10 +28,11 @@
 | [Fired ceramics, glazes, and glass](#fired-ceramics-glazes-and-glass) | 10 | Standalone fragment shaders |
 | [Food and culinary microstructures](#food-and-culinary-microstructures) | 10 | Standalone fragment shaders |
 | [Granular media, powders, and soils](#granular-media-powders-and-soils) | 10 | Standalone fragment shaders |
+| [Combustion, plasma, and thermal phenomena](#combustion-plasma-and-thermal-phenomena) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food and granular collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular and thermal collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -453,5 +454,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Coarse sea salt hopper flakes render](previews/granular/07_coarse_sea_salt_hopper_flakes.jpg)](granular/lib/07_coarse_sea_salt_hopper_flakes.glsl) | [![Roasted coffee grounds heap render](previews/granular/08_roasted_coffee_grounds_heap.jpg)](granular/lib/08_roasted_coffee_grounds_heap.glsl) | [![Wind-sorted ripple crests render](previews/granular/09_wind_sorted_ripple_crests.jpg)](granular/lib/09_wind_sorted_ripple_crests.glsl) |
 | **[Crumbling dried clay clods](granular/lib/10_crumbling_dried_clay_clods.glsl)** |  |  |
 | [![Crumbling dried clay clods render](previews/granular/10_crumbling_dried_clay_clods.jpg)](granular/lib/10_crumbling_dried_clay_clods.glsl) |  |  |
+
+## Combustion, plasma, and thermal phenomena
+
+| [Pahoehoe lava crust folding](thermal/lib/01_pahoehoe_lava_crust_folding.glsl) | [Steel heat-tempering oxide band](thermal/lib/02_steel_heat_tempering_oxide_band.glsl) | [Lichtenberg electrical breakdown](thermal/lib/03_lichtenberg_electrical_breakdown.glsl) |
+| :---: | :---: | :---: |
+| [![Pahoehoe lava crust folding render](previews/thermal/01_pahoehoe_lava_crust_folding.jpg)](thermal/lib/01_pahoehoe_lava_crust_folding.glsl) | [![Steel heat-tempering oxide band render](previews/thermal/02_steel_heat_tempering_oxide_band.jpg)](thermal/lib/02_steel_heat_tempering_oxide_band.glsl) | [![Lichtenberg electrical breakdown render](previews/thermal/03_lichtenberg_electrical_breakdown.jpg)](thermal/lib/03_lichtenberg_electrical_breakdown.glsl) |
+| **[Laminar to turbulent candle flame](thermal/lib/04_laminar_to_turbulent_candle_flame.glsl)** | **[Jacob's ladder plasma arc](thermal/lib/05_jacobs_ladder_plasma_arc.glsl)** | **[Cooling blackbody ember cracks](thermal/lib/06_cooling_blackbody_ember_cracks.glsl)** |
+| [![Laminar to turbulent candle flame render](previews/thermal/04_laminar_to_turbulent_candle_flame.jpg)](thermal/lib/04_laminar_to_turbulent_candle_flame.glsl) | [![Jacob's ladder plasma arc render](previews/thermal/05_jacobs_ladder_plasma_arc.jpg)](thermal/lib/05_jacobs_ladder_plasma_arc.glsl) | [![Cooling blackbody ember cracks render](previews/thermal/06_cooling_blackbody_ember_cracks.jpg)](thermal/lib/06_cooling_blackbody_ember_cracks.glsl) |
+| **[Thermal schlieren mirage plume](thermal/lib/07_thermal_schlieren_mirage_plume.glsl)** | **[Incandescent coiled tungsten filament](thermal/lib/08_incandescent_coiled_tungsten_filament.glsl)** | **[Welding arc and molten slag pool](thermal/lib/09_welding_arc_and_molten_slag_pool.glsl)** |
+| [![Thermal schlieren mirage plume render](previews/thermal/07_thermal_schlieren_mirage_plume.jpg)](thermal/lib/07_thermal_schlieren_mirage_plume.glsl) | [![Incandescent coiled tungsten filament render](previews/thermal/08_incandescent_coiled_tungsten_filament.jpg)](thermal/lib/08_incandescent_coiled_tungsten_filament.glsl) | [![Welding arc and molten slag pool render](previews/thermal/09_welding_arc_and_molten_slag_pool.jpg)](thermal/lib/09_welding_arc_and_molten_slag_pool.glsl) |
+| **[Corona discharge on high-voltage tip](thermal/lib/10_corona_discharge_on_high_voltage_tip.glsl)** |  |  |
+| [![Corona discharge on high-voltage tip render](previews/thermal/10_corona_discharge_on_high_voltage_tip.jpg)](thermal/lib/10_corona_discharge_on_high_voltage_tip.glsl) |  |  |
 
 [Shader credits](credit.md)
