@@ -4,7 +4,7 @@ The entries identify what each external contributor supplied: shader code, a pub
 
 The [MIT License](LICENSE) covers the project’s shader source, documentation, and project-rendered images, including gallery previews and review sheets. When redistributing a shader, include the project license and any [third-party notices](THIRD_PARTY_NOTICES.md) that apply to its code. Linked photographs, papers, and other external works retain their own terms.
 
-[Sculpt](#sculpt-studies) · [Materials](#material-studies) · [Fur](#fur-studies) · [Fibres](#fibre-studies) · [Leaves](#leaf-studies) · [Terrain](#terrain-studies) · [Volumes](#volume-studies) · [Interfaces](#interface-studies) · [Mechanical parts](#mechanical-parts) · [Construction](#construction-joinery-and-masonry) · [Textiles](#textiles) · [Wear](#wear-deposits-and-ageing) · [Liquids](#liquid-behavior-and-water-surfaces) · [Snow and ice](#snow-and-ice-formations) · [Plants](#plant-structures) · [Animal surfaces](#animal-surface-structures) · [Minerals and crystals](#minerals-and-crystals) · [Paper, pigment, and print](#paper-pigment-and-print) · [Optical components](#optical-components) · [Local deformation](#local-deformation) · [Supporting GLSL files](#supporting-glsl-files)
+[Sculpt](#sculpt-studies) · [Materials](#material-studies) · [Fur](#fur-studies) · [Fibres](#fibre-studies) · [Leaves](#leaf-studies) · [Terrain](#terrain-studies) · [Volumes](#volume-studies) · [Interfaces](#interface-studies) · [Mechanical parts](#mechanical-parts) · [Construction](#construction-joinery-and-masonry) · [Textiles](#textiles) · [Wear](#wear-deposits-and-ageing) · [Liquids](#liquid-behavior-and-water-surfaces) · [Snow and ice](#snow-and-ice-formations) · [Plants](#plant-structures) · [Animal surfaces](#animal-surface-structures) · [Minerals and crystals](#minerals-and-crystals) · [Paper, pigment, and print](#paper-pigment-and-print) · [Optical components](#optical-components) · [Local deformation](#local-deformation) · [Skin](#biological-skin-and-soft-tissue) · [Ceramics](#fired-ceramics-glazes-and-glass) · [Food](#food-and-culinary-microstructures) · [Granular](#granular-media-powders-and-soils) · [Thermal](#combustion-plasma-and-thermal-phenomena) · [Metals](#metallurgy-and-industrial-finishes) · [Foams](#foams-emulsions-and-porous-solids) · [Electronics](#electronics-microfabrication-and-displays) · [Fungi and marine](#fungi-mosses-marine-life-and-biofilms) · [Urban](#urban-paving-and-architectural-finishes) · [Consistent-palette VFX](#consistent-palette-game-vfx) · [Stylized VFX](#stylized-multi-color-game-vfx) · [Realistic VFX](#realistic-physically-based-vfx) · [Animated VFX](#choreographed-animated-game-vfx) · [Supporting GLSL files](#supporting-glsl-files)
 
 ## Code adapted from published snippets
 
@@ -41,6 +41,14 @@ Inigo Quilez documents the signed distance to a box and its use in rounded boxes
 | Single-fibre scattering lobes R, TT, TRT | Marschner, Jensen, Cammarano, Worley, Hanrahan, "Light Scattering from Human Hair Fibers", 2003 | [material fibre layer](materials/lib/00_fibre.glsl) and [sculpt fibre layer](sculpt/lib/00_fibre.glsl) |
 | Pigment absorption from a target colour | Chiang, Bitterli, Tappan, Burley, "A Practical and Controllable Hair and Fur Model for Production Path Tracing", 2016 | [material fibre layer](materials/lib/00_fibre.glsl) and [sculpt fibre layer](sculpt/lib/00_fibre.glsl) |
 | Curve interpolation | Edwin Catmull and Raphael Rom, 1974 | [material fibre layer](materials/lib/00_fibre.glsl) and [sculpt fibre layer](sculpt/lib/00_fibre.glsl), `materials/lib/08_ferrofluid.glsl` |
+| Tetrahedral SDF gradient (`calcNormal`) | Inigo Quilez, ["Normals for an SDF"](https://iquilezles.org/articles/normalsSDF/) | 128 standalone studies across the expansion collections (listed per file below) |
+| Interleaved Gradient Noise (IGN) | Jorge Jimenez, ["Next Generation Post Processing in Call of Duty: Advanced Warfare"](http://www.iryoku.com/next-generation-post-processing-in-call-of-duty-advanced-warfare), SIGGRAPH 2014 | 10 standalone studies across the expansion collections ([notices](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)) |
+| GGX microfacet specular (Trowbridge–Reitz / Smith) | T. S. Trowbridge and K. P. Reitz, 1975; Bruce Walter, Stephen R. Marschner, Hongsong Li and Kenneth E. Torrance, "Microfacet Models for Refraction through Rough Surfaces", EGSR 2007 | Standalone PBR studies across `deformation/`, `skin/`, `ceramics/`, `food/`, `granular/`, `thermal/`, `metals/`, `foams/`, `electronics/`, `fungi_marine/`, `urban/`, and `vfx_*` |
+| Oren–Nayar rough diffuse reflectance | Michael Oren and Shree K. Nayar, "Generalization of Lambert's Reflectance Model", SIGGRAPH 1994 | Matte mineral, soil, concrete, ceramic, and ballistic-debris studies (listed per file below) |
+| Schlick Fresnel approximation | Christophe Schlick, "An Inexpensive BRDF Model for Physically-based Rendering", Computer Graphics Forum, 1994 | Used across dielectric, metallic, liquid, and VFX studies |
+| Planck blackbody radiation chromaticity | Max Planck, 1901 (piecewise/analytic blackbody temperature ramp) | `thermal/` and `vfx_*` combustion, plasma, and incandescent studies |
+| Volumetric single-scattering and Beer–Lambert transmittance | Matt Pharr, Wenzel Jakob and Greg Humphreys, *Physically Based Rendering*; L. G. Henyey and J. L. Greenstein, 1941 | `volumes/`, `thermal/`, and `vfx_*` volumetric smoke, flame, plasma, and water-spray studies |
+| VFX visual look-development moodboards (non-bundled) | ByteDance Seedream v4.5 (`fal-ai/bytedance/seedream/v4.5/text-to-image` via `fal.ai`), used strictly as external visual moodboards during authoring; no generated images, textures, or weights are distributed in this repository | `vfx_palette/`, `vfx_stylized/`, `vfx_realistic/`, `vfx_animated/` |
 
 ## Material studies
 
@@ -2283,6 +2291,1218 @@ These studies follow the first 150 subjects in the project’s GLSL study union 
 - **Feature and reference** A steel ram presses an amber elastomer against a marked platen. The upper shoulder flattens, the body spreads and the contact radius increases. Changing rubber sphere contact radius under loading against glass. [Yoshihiro Morishita, Hiroshi Morita, Daisaku Kaneko, and Masao Doi, Contact Dynamics in the Adhesion Process between Spherical Polydimethylsiloxane Rubber and Glass Substrate](https://doi.org/10.1021/la8024155) · Repository rendering benchmark for material, lighting and camera-scale review. [gokayfem/glsl-studies, Jelly](https://github.com/gokayfem/glsl-studies/blob/main/previews/materials/04_jelly.jpg)
 - **Local helper or formula** [Inigo Quilez, distance formulation](#distance-formulas)
 - **Repository history** [File history](https://github.com/gokayfem/glsl-studies/commits/main/deformation/lib/03_soft_contact_flattening.glsl)
+
+#### Shader `deformation-lib-04-euler-buckling-thin-strip`
+
+- **Study** [Euler buckling thin strip](deformation/lib/04_euler_buckling_thin_strip.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Physical mechanical/material deformation reference (euler buckling thin strip)
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [cc20639](https://github.com/gokayfem/glsl-studies/commit/cc20639a2d746ec674c4a4c6596e9458198cb9a7)
+
+#### Shader `deformation-lib-05-crumpled-foil-developable-ridges`
+
+- **Study** [Crumpled foil developable ridges](deformation/lib/05_crumpled_foil_developable_ridges.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Physical mechanical/material deformation reference (crumpled foil developable ridges)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [cc20639](https://github.com/gokayfem/glsl-studies/commit/cc20639a2d746ec674c4a4c6596e9458198cb9a7)
+
+#### Shader `deformation-lib-06-tensile-necking-and-luders-bands`
+
+- **Study** [Tensile necking and luders bands](deformation/lib/06_tensile_necking_and_luders_bands.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Physical mechanical/material deformation reference (tensile necking and luders bands)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [cc20639](https://github.com/gokayfem/glsl-studies/commit/cc20639a2d746ec674c4a4c6596e9458198cb9a7)
+
+#### Shader `deformation-lib-07-tearing-membrane-crack-tip`
+
+- **Study** [Tearing membrane crack tip](deformation/lib/07_tearing_membrane_crack_tip.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Physical mechanical/material deformation reference (tearing membrane crack tip)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [cc20639](https://github.com/gokayfem/glsl-studies/commit/cc20639a2d746ec674c4a4c6596e9458198cb9a7)
+
+#### Shader `deformation-lib-08-torsion-bar-shear-wrinkles`
+
+- **Study** [Torsion bar shear wrinkles](deformation/lib/08_torsion_bar_shear_wrinkles.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Physical mechanical/material deformation reference (torsion bar shear wrinkles)
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [cc20639](https://github.com/gokayfem/glsl-studies/commit/cc20639a2d746ec674c4a4c6596e9458198cb9a7)
+
+#### Shader `deformation-lib-09-hertzian-indentation-rim-pileup`
+
+- **Study** [Hertzian indentation rim pileup](deformation/lib/09_hertzian_indentation_rim_pileup.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Physical mechanical/material deformation reference (hertzian indentation rim pileup)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [cc20639](https://github.com/gokayfem/glsl-studies/commit/cc20639a2d746ec674c4a4c6596e9458198cb9a7)
+
+#### Shader `deformation-lib-10-miura-ori-origami-tessellation`
+
+- **Study** [Miura ori origami tessellation](deformation/lib/10_miura_ori_origami_tessellation.glsl)
+- **Method or model it implements** Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Physical mechanical/material deformation reference (miura ori origami tessellation)
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [cc20639](https://github.com/gokayfem/glsl-studies/commit/cc20639a2d746ec674c4a4c6596e9458198cb9a7)
+
+### Biological skin and soft tissue
+
+#### Shader `skin-lib-01-skin-microrelief-and-pores`
+
+- **Study** [Skin microrelief and pores](skin/lib/01_skin_microrelief_and_pores.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+#### Shader `skin-lib-02-knuckle-flexion-creases`
+
+- **Study** [Knuckle flexion creases](skin/lib/02_knuckle_flexion_creases.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+#### Shader `skin-lib-03-fingernail-plate-and-cuticle`
+
+- **Study** [Fingernail plate and cuticle](skin/lib/03_fingernail_plate_and_cuticle.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+#### Shader `skin-lib-04-goosebumps-piloerection`
+
+- **Study** [Goosebumps piloerection](skin/lib/04_goosebumps_piloerection.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+#### Shader `skin-lib-05-subdermal-veins-under-thin-skin`
+
+- **Study** [Subdermal veins under thin skin](skin/lib/05_subdermal_veins_under_thin_skin.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+#### Shader `skin-lib-06-tooth-enamel-perikymata-and-dentin`
+
+- **Study** [Tooth enamel perikymata and dentin](skin/lib/06_tooth_enamel_perikymata_and_dentin.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+#### Shader `skin-lib-07-trabecular-spongy-bone-cutaway`
+
+- **Study** [Trabecular spongy bone cutaway](skin/lib/07_trabecular_spongy_bone_cutaway.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+#### Shader `skin-lib-08-wet-sweat-beads-on-skin`
+
+- **Study** [Wet sweat beads on skin](skin/lib/08_wet_sweat_beads_on_skin.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+#### Shader `skin-lib-09-healed-scar-and-callus-transition`
+
+- **Study** [Healed scar and callus transition](skin/lib/09_healed_scar_and_callus_transition.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+#### Shader `skin-lib-10-lip-vermilion-border-and-fissures`
+
+- **Study** [Lip vermilion border and fissures](skin/lib/10_lip_vermilion_border_and_fissures.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Anatomical and dermatological surface microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [5710261](https://github.com/gokayfem/glsl-studies/commit/57102610a8e47c3c46b08b916371e1ba7771713f)
+
+### Fired ceramics, glazes, and glass
+
+#### Shader `ceramics-lib-01-crazed-celadon-crackle-glaze`
+
+- **Study** [Crazed celadon crackle glaze](ceramics/lib/01_crazed_celadon_crackle_glaze.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+#### Shader `ceramics-lib-02-tenmoku-oil-spot-glaze`
+
+- **Study** [Tenmoku oil spot glaze](ceramics/lib/02_tenmoku_oil_spot_glaze.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+#### Shader `ceramics-lib-03-kintsugi-gold-lacquer-seam`
+
+- **Study** [Kintsugi gold lacquer seam](ceramics/lib/03_kintsugi_gold_lacquer_seam.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+#### Shader `ceramics-lib-04-translucent-bone-china-backlit`
+
+- **Study** [Translucent bone china backlit](ceramics/lib/04_translucent_bone_china_backlit.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+#### Shader `ceramics-lib-05-unglazed-terracotta-with-grog`
+
+- **Study** [Unglazed terracotta with grog](ceramics/lib/05_unglazed_terracotta_with_grog.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+#### Shader `ceramics-lib-06-hand-blown-glass-seeds-and-striae`
+
+- **Study** [Hand blown glass seeds and striae](ceramics/lib/06_hand_blown_glass_seeds_and_striae.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+#### Shader `ceramics-lib-07-laminated-safety-glass-spiderweb`
+
+- **Study** [Laminated safety glass spiderweb](ceramics/lib/07_laminated_safety_glass_spiderweb.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+#### Shader `ceramics-lib-08-dichroic-kiln-fused-glass`
+
+- **Study** [Dichroic kiln fused glass](ceramics/lib/08_dichroic_kiln_fused_glass.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+#### Shader `ceramics-lib-09-acid-etched-frosted-glass-stencil`
+
+- **Study** [Acid etched frosted glass stencil](ceramics/lib/09_acid_etched_frosted_glass_stencil.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+#### Shader `ceramics-lib-10-ash-glaze-drip-over-raw-clay`
+
+- **Study** [Ash glaze drip over raw clay](ceramics/lib/10_ash_glaze_drip_over_raw_clay.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Studio ceramic glaze, kiln-fired stoneware, and blown-glass specimen reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [4750467](https://github.com/gokayfem/glsl-studies/commit/4750467ec43d4d26103e5f3b0270273ef4f0bb6e)
+
+### Food and culinary microstructures
+
+#### Shader `food-lib-01-sourdough-open-crumb-alveoli`
+
+- **Study** [Sourdough open crumb alveoli](food/lib/01_sourdough_open_crumb_alveoli.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+#### Shader `food-lib-02-laminated-croissant-pastry-layers`
+
+- **Study** [Laminated croissant pastry layers](food/lib/02_laminated_croissant_pastry_layers.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+#### Shader `food-lib-03-marbled-beef-muscle-and-fat`
+
+- **Study** [Marbled beef muscle and fat](food/lib/03_marbled_beef_muscle_and_fat.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+#### Shader `food-lib-04-tempered-chocolate-snap-fracture`
+
+- **Study** [Tempered chocolate snap fracture](food/lib/04_tempered_chocolate_snap_fracture.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+#### Shader `food-lib-05-bubbling-broiled-cheese-crust`
+
+- **Study** [Bubbling broiled cheese crust](food/lib/05_bubbling_broiled_cheese_crust.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+#### Shader `food-lib-06-espresso-crema-and-latte-art`
+
+- **Study** [Espresso crema and latte art](food/lib/06_espresso_crema_and_latte_art.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+#### Shader `food-lib-07-caramelized-creme-brulee-crack`
+
+- **Study** [Caramelized creme brulee crack](food/lib/07_caramelized_creme_brulee_crack.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+#### Shader `food-lib-08-whipped-meringue-ribbon-peaks`
+
+- **Study** [Whipped meringue ribbon peaks](food/lib/08_whipped_meringue_ribbon_peaks.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+#### Shader `food-lib-09-crystallized-rock-candy-stick`
+
+- **Study** [Crystallized rock candy stick](food/lib/09_crystallized_rock_candy_stick.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+#### Shader `food-lib-10-deep-fried-blistered-batter`
+
+- **Study** [Deep fried blistered batter](food/lib/10_deep_fried_blistered_batter.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994)
+- **Look reference** Culinary macro-photography and food-science microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [34ee446](https://github.com/gokayfem/glsl-studies/commit/34ee446c271f87e4969b24f3c0919396a7c5cbc8)
+
+### Granular media, powders, and soils
+
+#### Shader `granular-lib-01-dry-sand-avalanche-and-repose`
+
+- **Study** [Dry sand avalanche and repose](granular/lib/01_dry_sand_avalanche_and_repose.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+#### Shader `granular-lib-02-wet-to-dry-sand-capillary-fringe`
+
+- **Study** [Wet to dry sand capillary fringe](granular/lib/02_wet_to_dry_sand_capillary_fringe.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+#### Shader `granular-lib-03-sorted-shingle-and-pebble-bed`
+
+- **Study** [Sorted shingle and pebble bed](granular/lib/03_sorted_shingle_and_pebble_bed.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+#### Shader `granular-lib-04-impact-crater-in-flour-powder`
+
+- **Study** [Impact crater in flour powder](granular/lib/04_impact_crater_in_flour_powder.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+#### Shader `granular-lib-05-soil-horizon-profile-cutaway`
+
+- **Study** [Soil horizon profile cutaway](granular/lib/05_soil_horizon_profile_cutaway.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+#### Shader `granular-lib-06-glowing-ash-and-charcoal-bed`
+
+- **Study** [Glowing ash and charcoal bed](granular/lib/06_glowing_ash_and_charcoal_bed.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+#### Shader `granular-lib-07-coarse-sea-salt-hopper-flakes`
+
+- **Study** [Coarse sea salt hopper flakes](granular/lib/07_coarse_sea_salt_hopper_flakes.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+#### Shader `granular-lib-08-roasted-coffee-grounds-heap`
+
+- **Study** [Roasted coffee grounds heap](granular/lib/08_roasted_coffee_grounds_heap.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+#### Shader `granular-lib-09-wind-sorted-ripple-crests`
+
+- **Study** [Wind sorted ripple crests](granular/lib/09_wind_sorted_ripple_crests.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+#### Shader `granular-lib-10-crumbling-dried-clay-clods`
+
+- **Study** [Crumbling dried clay clods](granular/lib/10_crumbling_dried_clay_clods.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Sedimentology, soil science, and granular-pack macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [1c02d7a](https://github.com/gokayfem/glsl-studies/commit/1c02d7aa025c7ab1bb35491244e9820b58c94a08)
+
+### Combustion, plasma, and thermal phenomena
+
+#### Shader `thermal-lib-01-pahoehoe-lava-crust-folding`
+
+- **Study** [Pahoehoe lava crust folding](thermal/lib/01_pahoehoe_lava_crust_folding.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+#### Shader `thermal-lib-02-steel-heat-tempering-oxide-band`
+
+- **Study** [Steel heat tempering oxide band](thermal/lib/02_steel_heat_tempering_oxide_band.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+#### Shader `thermal-lib-03-lichtenberg-electrical-breakdown`
+
+- **Study** [Lichtenberg electrical breakdown](thermal/lib/03_lichtenberg_electrical_breakdown.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+#### Shader `thermal-lib-04-laminar-to-turbulent-candle-flame`
+
+- **Study** [Laminar to turbulent candle flame](thermal/lib/04_laminar_to_turbulent_candle_flame.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+#### Shader `thermal-lib-05-jacobs-ladder-plasma-arc`
+
+- **Study** [Jacobs ladder plasma arc](thermal/lib/05_jacobs_ladder_plasma_arc.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+#### Shader `thermal-lib-06-cooling-blackbody-ember-cracks`
+
+- **Study** [Cooling blackbody ember cracks](thermal/lib/06_cooling_blackbody_ember_cracks.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Planck blackbody radiation color approximation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+#### Shader `thermal-lib-07-thermal-schlieren-mirage-plume`
+
+- **Study** [Thermal schlieren mirage plume](thermal/lib/07_thermal_schlieren_mirage_plume.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+#### Shader `thermal-lib-08-incandescent-coiled-tungsten-filament`
+
+- **Study** [Incandescent coiled tungsten filament](thermal/lib/08_incandescent_coiled_tungsten_filament.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+#### Shader `thermal-lib-09-welding-arc-and-molten-slag-pool`
+
+- **Study** [Welding arc and molten slag pool](thermal/lib/09_welding_arc_and_molten_slag_pool.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+#### Shader `thermal-lib-10-corona-discharge-on-high-voltage-tip`
+
+- **Study** [Corona discharge on high voltage tip](thermal/lib/10_corona_discharge_on_high_voltage_tip.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** High-speed combustion, plasma discharge, and blackbody pyrometry reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [095539c](https://github.com/gokayfem/glsl-studies/commit/095539cf5621a512f129e63ddaedc38be54c6d80)
+
+### Metallurgy and industrial finishes
+
+#### Shader `metals-lib-01-radial-turned-brushed-aluminum`
+
+- **Study** [Radial turned brushed aluminum](metals/lib/01_radial_turned_brushed_aluminum.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+#### Shader `metals-lib-02-galvanized-zinc-spangle`
+
+- **Study** [Galvanized zinc spangle](metals/lib/02_galvanized_zinc_spangle.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+#### Shader `metals-lib-03-metallic-flake-clearcoat-car-paint`
+
+- **Study** [Metallic flake clearcoat car paint](metals/lib/03_metallic_flake_clearcoat_car_paint.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+#### Shader `metals-lib-04-anodized-titanium-interference-finish`
+
+- **Study** [Anodized titanium interference finish](metals/lib/04_anodized_titanium_interference_finish.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+#### Shader `metals-lib-05-sand-cast-iron-stipple-and-parting-line`
+
+- **Study** [Sand cast iron stipple and parting line](metals/lib/05_sand_cast_iron_stipple_and_parting_line.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+#### Shader `metals-lib-06-powder-coat-orange-peel-texture`
+
+- **Study** [Powder coat orange peel texture](metals/lib/06_powder_coat_orange_peel_texture.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+#### Shader `metals-lib-07-engine-turned-perlon-guilloche`
+
+- **Study** [Engine turned perlon guilloche](metals/lib/07_engine_turned_perlon_guilloche.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+#### Shader `metals-lib-08-electroplated-chrome-blistering`
+
+- **Study** [Electroplated chrome blistering](metals/lib/08_electroplated_chrome_blistering.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+#### Shader `metals-lib-09-case-hardened-color-bluing`
+
+- **Study** [Case hardened color bluing](metals/lib/09_case_hardened_color_bluing.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+#### Shader `metals-lib-10-lead-free-solder-fillet-and-flux`
+
+- **Study** [Lead free solder fillet and flux](metals/lib/10_lead_free_solder_fillet_and_flux.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Metallurgical surface finish, anodizing, and industrial patina reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [4778681](https://github.com/gokayfem/glsl-studies/commit/477868100fc425da311773e5b1520486f420973f)
+
+### Foams, emulsions, and porous solids
+
+#### Shader `foams-lib-01-soap-suds-plateau-borders`
+
+- **Study** [Soap suds plateau borders](foams/lib/01_soap_suds_plateau_borders.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+#### Shader `foams-lib-02-breaking-sea-foam-lace-web`
+
+- **Study** [Breaking sea foam lace web](foams/lib/02_breaking_sea_foam_lace_web.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+#### Shader `foams-lib-03-open-cell-polyurethane-sponge`
+
+- **Study** [Open cell polyurethane sponge](foams/lib/03_open_cell_polyurethane_sponge.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+#### Shader `foams-lib-04-volcanic-pumice-vesicles`
+
+- **Study** [Volcanic pumice vesicles](foams/lib/04_volcanic_pumice_vesicles.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+#### Shader `foams-lib-05-natural-cork-lenticels-and-cells`
+
+- **Study** [Natural cork lenticels and cells](foams/lib/05_natural_cork_lenticels_and_cells.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994)
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+#### Shader `foams-lib-06-silica-aerogel-rayleigh-haze`
+
+- **Study** [Silica aerogel rayleigh haze](foams/lib/06_silica_aerogel_rayleigh_haze.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+#### Shader `foams-lib-07-polystyrene-expanded-bead-foam`
+
+- **Study** [Polystyrene expanded bead foam](foams/lib/07_polystyrene_expanded_bead_foam.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+#### Shader `foams-lib-08-oil-in-water-emulsion-droplets`
+
+- **Study** [Oil in water emulsion droplets](foams/lib/08_oil_in_water_emulsion_droplets.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+#### Shader `foams-lib-09-acoustic-wedge-micro-foam`
+
+- **Study** [Acoustic wedge micro foam](foams/lib/09_acoustic_wedge_micro_foam.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+#### Shader `foams-lib-10-cappuccino-microfoam-drainage`
+
+- **Study** [Cappuccino microfoam drainage](foams/lib/10_cappuccino_microfoam_drainage.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Cellular foam, trabecular solid, and emulsion microstructure reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [6707823](https://github.com/gokayfem/glsl-studies/commit/67078235925e24587d290e462bff5e474a95a03f)
+
+### Electronics, microfabrication, and displays
+
+#### Shader `electronics-lib-01-rgb-oled-pentile-subpixel-matrix`
+
+- **Study** [Rgb oled pentile subpixel matrix](electronics/lib/01_rgb_oled_pentile_subpixel_matrix.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+#### Shader `electronics-lib-02-crt-aperture-grille-phosphor-stripes`
+
+- **Study** [Crt aperture grille phosphor stripes](electronics/lib/02_crt_aperture_grille_phosphor_stripes.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+#### Shader `electronics-lib-03-pcb-solder-mask-and-copper-traces`
+
+- **Study** [Pcb solder mask and copper traces](electronics/lib/03_pcb_solder_mask_and_copper_traces.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+#### Shader `electronics-lib-04-silicon-wafer-die-diffraction`
+
+- **Study** [Silicon wafer die diffraction](electronics/lib/04_silicon_wafer_die_diffraction.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+#### Shader `electronics-lib-05-e-ink-microcapsule-stipple`
+
+- **Study** [E ink microcapsule stipple](electronics/lib/05_e_ink_microcapsule_stipple.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+#### Shader `electronics-lib-06-nixie-tube-stacked-cathode-glow`
+
+- **Study** [Nixie tube stacked cathode glow](electronics/lib/06_nixie_tube_stacked_cathode_glow.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+#### Shader `electronics-lib-07-monocrystalline-solar-cell-grid`
+
+- **Study** [Monocrystalline solar cell grid](electronics/lib/07_monocrystalline_solar_cell_grid.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994)
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+#### Shader `electronics-lib-08-braided-tinned-copper-shielding`
+
+- **Study** [Braided tinned copper shielding](electronics/lib/08_braided_tinned_copper_shielding.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+#### Shader `electronics-lib-09-vfd-vacuum-fluorescent-segments`
+
+- **Study** [Vfd vacuum fluorescent segments](electronics/lib/09_vfd_vacuum_fluorescent_segments.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+#### Shader `electronics-lib-10-fiber-optic-faceplate-bundle`
+
+- **Study** [Fiber optic faceplate bundle](electronics/lib/10_fiber_optic_faceplate_bundle.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Semiconductor wafer, PCB, and display subpixel macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [14ad58d](https://github.com/gokayfem/glsl-studies/commit/14ad58d3f6b17afb032a954a7170a9e018e6a625)
+
+### Fungi, mosses, marine life, and biofilms
+
+#### Shader `fungi_marine-lib-01-morel-mushroom-honeycomb-cap`
+
+- **Study** [Morel mushroom honeycomb cap](fungi_marine/lib/01_morel_mushroom_honeycomb_cap.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+#### Shader `fungi_marine-lib-02-turkey-tail-bracket-fungi`
+
+- **Study** [Turkey tail bracket fungi](fungi_marine/lib/02_turkey_tail_bracket_fungi.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994)
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+#### Shader `fungi_marine-lib-03-physarum-slime-mold-vein-network`
+
+- **Study** [Physarum slime mold vein network](fungi_marine/lib/03_physarum_slime_mold_vein_network.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+#### Shader `fungi_marine-lib-04-sphagnum-moss-star-carpet`
+
+- **Study** [Sphagnum moss star carpet](fungi_marine/lib/04_sphagnum_moss_star_carpet.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+#### Shader `fungi_marine-lib-05-acorn-barnacle-cluster`
+
+- **Study** [Acorn barnacle cluster](fungi_marine/lib/05_acorn_barnacle_cluster.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+#### Shader `fungi_marine-lib-06-translucent-moon-jellyfish-bell`
+
+- **Study** [Translucent moon jellyfish bell](fungi_marine/lib/06_translucent_moon_jellyfish_bell.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+#### Shader `fungi_marine-lib-07-sea-anemone-tentacle-crown`
+
+- **Study** [Sea anemone tentacle crown](fungi_marine/lib/07_sea_anemone_tentacle_crown.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+#### Shader `fungi_marine-lib-08-bath-sponge-oscula-canals`
+
+- **Study** [Bath sponge oscula canals](fungi_marine/lib/08_bath_sponge_oscula_canals.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+#### Shader `fungi_marine-lib-09-iridescent-wet-algal-biofilm`
+
+- **Study** [Iridescent wet algal biofilm](fungi_marine/lib/09_iridescent_wet_algal_biofilm.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+#### Shader `fungi_marine-lib-10-bioluminescent-mycelial-rhizomorphs`
+
+- **Study** [Bioluminescent mycelial rhizomorphs](fungi_marine/lib/10_bioluminescent_mycelial_rhizomorphs.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Mycological, bryophyte, and marine invertebrate macro reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [c24eae6](https://github.com/gokayfem/glsl-studies/commit/c24eae67963ddb3d2a8e3b7c3b15a53784fefdfa)
+
+### Urban paving and architectural finishes
+
+#### Shader `urban-lib-01-asphalt-aggregate-and-tar-crack`
+
+- **Study** [Asphalt aggregate and tar crack](urban/lib/01_asphalt_aggregate_and_tar_crack.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+#### Shader `urban-lib-02-board-formed-architectural-concrete`
+
+- **Study** [Board formed architectural concrete](urban/lib/02_board_formed_architectural_concrete.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+#### Shader `urban-lib-03-retroreflective-road-paint-beads`
+
+- **Study** [Retroreflective road paint beads](urban/lib/03_retroreflective_road_paint_beads.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+#### Shader `urban-lib-04-wet-asphalt-puddle-and-oil-slick`
+
+- **Study** [Wet asphalt puddle and oil slick](urban/lib/04_wet_asphalt_puddle_and_oil_slick.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+#### Shader `urban-lib-05-flaking-lime-plaster-over-lath`
+
+- **Study** [Flaking lime plaster over lath](urban/lib/05_flaking_lime_plaster_over_lath.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007)
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+#### Shader `urban-lib-06-exposed-aggregate-sidewalk-slab`
+
+- **Study** [Exposed aggregate sidewalk slab](urban/lib/06_exposed_aggregate_sidewalk_slab.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007)
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+#### Shader `urban-lib-07-tactile-paving-truncated-domes`
+
+- **Study** [Tactile paving truncated domes](urban/lib/07_tactile_paving_truncated_domes.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+#### Shader `urban-lib-08-cast-iron-manhole-tread-pattern`
+
+- **Study** [Cast iron manhole tread pattern](urban/lib/08_cast_iron_manhole_tread_pattern.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994)
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+#### Shader `urban-lib-09-weathered-terracotta-stucco-wash`
+
+- **Study** [Weathered terracotta stucco wash](urban/lib/09_weathered_terracotta_stucco_wash.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+#### Shader `urban-lib-10-expansion-joint-elastomeric-sealant`
+
+- **Study** [Expansion joint elastomeric sealant](urban/lib/10_expansion_joint_elastomeric_sealant.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007)
+- **Look reference** Architectural masonry, paving, and weathered concrete surface reference
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [bb42233](https://github.com/gokayfem/glsl-studies/commit/bb42233096272df2cd922197c8488f508dde9090)
+
+### Consistent-palette game VFX
+
+All 10 standalone shaders in this collection are 100% procedural GLSL ES 3.00 with zero external textures, meshes, or model weights. Non-bundled visual moodboard stills generated via ByteDance Seedream v4.5 (`fal.ai`) were used strictly as look-development references during authoring and are not distributed in this repository.
+
+#### Shader `vfx_palette-lib-01-arcane-slash-arc`
+
+- **Study** [Arcane slash arc](vfx_palette/lib/01_arcane_slash_arc.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+#### Shader `vfx_palette-lib-02-arcane-shield-hex-barrier`
+
+- **Study** [Arcane shield hex barrier](vfx_palette/lib/02_arcane_shield_hex_barrier.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+#### Shader `vfx_palette-lib-03-arcane-blink-teleport-burst`
+
+- **Study** [Arcane blink teleport burst](vfx_palette/lib/03_arcane_blink_teleport_burst.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+#### Shader `vfx_palette-lib-04-arcane-ground-slam-sigil`
+
+- **Study** [Arcane ground slam sigil](vfx_palette/lib/04_arcane_ground_slam_sigil.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+#### Shader `vfx_palette-lib-05-arcane-homing-orb-trail`
+
+- **Study** [Arcane homing orb trail](vfx_palette/lib/05_arcane_homing_orb_trail.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+#### Shader `vfx_palette-lib-06-arcane-channeling-beam`
+
+- **Study** [Arcane channeling beam](vfx_palette/lib/06_arcane_channeling_beam.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+#### Shader `vfx_palette-lib-07-arcane-buff-aura-vortex`
+
+- **Study** [Arcane buff aura vortex](vfx_palette/lib/07_arcane_buff_aura_vortex.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+#### Shader `vfx_palette-lib-08-arcane-meteor-impact-dome`
+
+- **Study** [Arcane meteor impact dome](vfx_palette/lib/08_arcane_meteor_impact_dome.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+#### Shader `vfx_palette-lib-09-arcane-chain-lightning-arc`
+
+- **Study** [Arcane chain lightning arc](vfx_palette/lib/09_arcane_chain_lightning_arc.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+#### Shader `vfx_palette-lib-10-arcane-portal-rift-vortex`
+
+- **Study** [Arcane portal rift vortex](vfx_palette/lib/10_arcane_portal_rift_vortex.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) arcane indigo/cobalt/cyan/gold visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [913ad1c](https://github.com/gokayfem/glsl-studies/commit/913ad1cca33ddd114e77fb6083ac20e2c9250603)
+
+### Stylized multi-color game VFX
+
+All 10 standalone shaders in this collection are 100% procedural GLSL ES 3.00 with zero external textures, meshes, or model weights. Non-bundled visual moodboard stills generated via ByteDance Seedream v4.5 (`fal.ai`) were used strictly as look-development references during authoring and are not distributed in this repository.
+
+#### Shader `vfx_stylized-lib-01-crimson-oni-blade-cleave`
+
+- **Study** [Crimson oni blade cleave](vfx_stylized/lib/01_crimson_oni_blade_cleave.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+#### Shader `vfx_stylized-lib-02-emerald-venom-acid-splash`
+
+- **Study** [Emerald venom acid splash](vfx_stylized/lib/02_emerald_venom_acid_splash.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+#### Shader `vfx_stylized-lib-03-solar-gold-holy-smite-pillar`
+
+- **Study** [Solar gold holy smite pillar](vfx_stylized/lib/03_solar_gold_holy_smite_pillar.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+#### Shader `vfx_stylized-lib-04-violet-void-blackhole-pull`
+
+- **Study** [Violet void blackhole pull](vfx_stylized/lib/04_violet_void_blackhole_pull.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+#### Shader `vfx_stylized-lib-05-frost-teal-ice-nova-spikes`
+
+- **Study** [Frost teal ice nova spikes](vfx_stylized/lib/05_frost_teal_ice_nova_spikes.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+#### Shader `vfx_stylized-lib-06-amber-earth-seismic-fissure`
+
+- **Study** [Amber earth seismic fissure](vfx_stylized/lib/06_amber_earth_seismic_fissure.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+#### Shader `vfx_stylized-lib-07-sakura-pink-healing-blossom`
+
+- **Study** [Sakura pink healing blossom](vfx_stylized/lib/07_sakura_pink_healing_blossom.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+#### Shader `vfx_stylized-lib-08-neon-magenta-plasma-grenade`
+
+- **Study** [Neon magenta plasma grenade](vfx_stylized/lib/08_neon_magenta_plasma_grenade.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+#### Shader `vfx_stylized-lib-09-jade-wind-tornado-ribbons`
+
+- **Study** [Jade wind tornado ribbons](vfx_stylized/lib/09_jade_wind_tornado_ribbons.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+#### Shader `vfx_stylized-lib-10-indigo-shadow-smoke-decoy`
+
+- **Study** [Indigo shadow smoke decoy](vfx_stylized/lib/10_indigo_shadow_smoke_decoy.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) cel-shaded ink-outlined multi-color visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [f5bfb61](https://github.com/gokayfem/glsl-studies/commit/f5bfb61914e9eb20db411891d9414ac0b6b24b83)
+
+### Realistic physically-based VFX
+
+All 10 standalone shaders in this collection are 100% procedural GLSL ES 3.00 with zero external textures, meshes, or model weights. Non-bundled visual moodboard stills generated via ByteDance Seedream v4.5 (`fal.ai`) were used strictly as look-development references during authoring and are not distributed in this repository.
+
+#### Shader `vfx_realistic-lib-01-fuel-air-fireball-explosion`
+
+- **Study** [Fuel air fireball explosion](vfx_realistic/lib/01_fuel_air_fireball_explosion.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+#### Shader `vfx_realistic-lib-02-muzzle-flash-supersonic-blast`
+
+- **Study** [Muzzle flash supersonic blast](vfx_realistic/lib/02_muzzle_flash_supersonic_blast.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+#### Shader `vfx_realistic-lib-03-c4-shockwave-condensation-dome`
+
+- **Study** [C4 shockwave condensation dome](vfx_realistic/lib/03_c4_shockwave_condensation_dome.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Henyey–Greenstein scattering phase function (1941); Planck blackbody radiation color approximation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+#### Shader `vfx_realistic-lib-04-napalm-ground-fire-wall`
+
+- **Study** [Napalm ground fire wall](vfx_realistic/lib/04_napalm_ground_fire_wall.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Henyey–Greenstein scattering phase function (1941); Planck blackbody radiation color approximation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+#### Shader `vfx_realistic-lib-05-smoke-grenade-volumetric-plume`
+
+- **Study** [Smoke grenade volumetric plume](vfx_realistic/lib/05_smoke_grenade_volumetric_plume.glsl)
+- **Method or model it implements** Voronoi/Worley cellular fields (Voronoi 1908; Worley 1996); GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Henyey–Greenstein scattering phase function (1941)
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+#### Shader `vfx_realistic-lib-06-thermite-molten-spark-shower`
+
+- **Study** [Thermite molten spark shower](vfx_realistic/lib/06_thermite_molten_spark_shower.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Henyey–Greenstein scattering phase function (1941); Planck blackbody radiation color approximation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+#### Shader `vfx_realistic-lib-07-artillery-dirt-geyser-impact`
+
+- **Study** [Artillery dirt geyser impact](vfx_realistic/lib/07_artillery_dirt_geyser_impact.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Oren–Nayar rough diffuse reflectance (1994); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Henyey–Greenstein scattering phase function (1941)
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+#### Shader `vfx_realistic-lib-08-underwater-depth-charge-plume`
+
+- **Study** [Underwater depth charge plume](vfx_realistic/lib/08_underwater_depth_charge_plume.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Henyey–Greenstein scattering phase function (1941)
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+#### Shader `vfx_realistic-lib-09-jet-afterburner-mach-diamonds`
+
+- **Study** [Jet afterburner mach diamonds](vfx_realistic/lib/09_jet_afterburner_mach_diamonds.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+#### Shader `vfx_realistic-lib-10-phosphorus-airburst-tendrils`
+
+- **Study** [Phosphorus airburst tendrils](vfx_realistic/lib/10_phosphorus_airburst_tendrils.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Henyey–Greenstein scattering phase function (1941)
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) photorealistic film/AAA VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [afde0bc](https://github.com/gokayfem/glsl-studies/commit/afde0bc34706372920956266f4f5a221d6676ed6)
+
+### Choreographed animated game VFX
+
+All 10 standalone shaders in this collection are 100% procedural GLSL ES 3.00 with zero external textures, meshes, or model weights. Non-bundled visual moodboard stills generated via ByteDance Seedream v4.5 (`fal.ai`) were used strictly as look-development references during authoring and are not distributed in this repository.
+
+#### Shader `vfx_animated-lib-01-charge-and-release-energy-nova`
+
+- **Study** [Charge and release energy nova](vfx_animated/lib/01_charge_and_release_energy_nova.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
+
+#### Shader `vfx_animated-lib-02-orbiting-elemental-trinity-rings`
+
+- **Study** [Orbiting elemental trinity rings](vfx_animated/lib/02_orbiting_elemental_trinity_rings.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
+
+#### Shader `vfx_animated-lib-03-propagating-flame-wave-corridor`
+
+- **Study** [Propagating flame wave corridor](vfx_animated/lib/03_propagating_flame_wave_corridor.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/) · [Jorge Jimenez, Interleaved Gradient Noise](THIRD_PARTY_NOTICES.md#jorge-jimenez--interleaved-gradient-noise)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
+
+#### Shader `vfx_animated-lib-04-breathing-nebula-magic-sphere`
+
+- **Study** [Breathing nebula magic sphere](vfx_animated/lib/04_breathing_nebula_magic_sphere.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
+
+#### Shader `vfx_animated-lib-05-rapid-combo-slash-flurry`
+
+- **Study** [Rapid combo slash flurry](vfx_animated/lib/05_rapid_combo_slash_flurry.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
+
+#### Shader `vfx_animated-lib-06-rising-phoenix-wing-flare`
+
+- **Study** [Rising phoenix wing flare](vfx_animated/lib/06_rising_phoenix_wing_flare.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation; Planck blackbody radiation color approximation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
+
+#### Shader `vfx_animated-lib-07-pulsing-emp-electromagnetic-grid`
+
+- **Study** [Pulsing emp electromagnetic grid](vfx_animated/lib/07_pulsing_emp_electromagnetic_grid.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
+
+#### Shader `vfx_animated-lib-08-spiraling-water-dragon-vortex`
+
+- **Study** [Spiraling water dragon vortex](vfx_animated/lib/08_spiraling_water_dragon_vortex.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, distance formulation](#distance-formulas) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
+
+#### Shader `vfx_animated-lib-09-morphing-liquid-mercury-singularity`
+
+- **Study** [Morphing liquid mercury singularity](vfx_animated/lib/09_morphing_liquid_mercury_singularity.glsl)
+- **Method or model it implements** GGX microfacet specular (Trowbridge–Reitz 1975; Walter et al. 2007); Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, quadratic distance blend](THIRD_PARTY_NOTICES.md#quadratic-distance-blends) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
+
+#### Shader `vfx_animated-lib-10-summoning-circle-ascension-pillar`
+
+- **Study** [Summoning circle ascension pillar](vfx_animated/lib/10_summoning_circle_ascension_pillar.glsl)
+- **Method or model it implements** Schlick Fresnel reflectance (1994); Beer–Lambert volumetric absorption/attenuation
+- **Look reference** Non-bundled ByteDance Seedream v4.5 (`fal.ai`) choreographed animated VFX visual moodboard reference (zero generated assets included in repository)
+- **Local helper or formula** [David Hoskins, hash](THIRD_PARTY_NOTICES.md#david-hoskins--hash-without-sine) · [Krzysztof Narkowicz, filmic curve](THIRD_PARTY_NOTICES.md#krzysztof-narkowicz--aces-filmic-tone-mapping-curve) · [Inigo Quilez, tetrahedral SDF normal](https://iquilezles.org/articles/normalsSDF/)
+- **First commit** [f3d2025](https://github.com/gokayfem/glsl-studies/commit/f3d202565bdafe1d2f55f0a7d5ccaaec5251a05a)
 
 ## Supporting GLSL files
 
