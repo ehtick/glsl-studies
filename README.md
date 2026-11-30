@@ -1,6 +1,6 @@
 # GLSL Studies
 
-434 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
+444 procedural graphics studies for GLSL ES 3.00 and WebGL2. The project’s GLSL source, documentation, and rendered previews are available under the [MIT License](LICENSE).
 
 | Collection | Studies | Integration |
 | --- | ---: | --- |
@@ -36,10 +36,11 @@
 | [Urban paving and architectural finishes](#urban-paving-and-architectural-finishes) | 10 | Standalone fragment shaders |
 | [Consistent-palette game VFX](#consistent-palette-game-vfx) | 10 | Standalone fragment shaders |
 | [Stylized multi-color game VFX](#stylized-multi-color-game-vfx) | 10 | Standalone fragment shaders |
+| [Realistic physically-based VFX](#realistic-physically-based-vfx) | 10 | Standalone fragment shaders |
 
 ## Running a study
 
-**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics, fungi_marine, urban, vfx_palette and vfx_stylized collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
+**Standalone shaders.** Draw a full-screen triangle with a WebGL2 vertex shader and use the selected file as the fragment shader. Set `uResolution` to the drawing buffer width and height in pixels. The mechanical, construction, textile, wear, liquid, ice, plant, animal, mineral, print, optics, deformation, skin, ceramics, food, granular, thermal, metals, foams, electronics, fungi_marine, urban, vfx_palette, vfx_stylized and vfx_realistic collections render a complete frame with this uniform alone. For studies with an optional `uTime`, supply elapsed seconds to animate the scene. In the new studies that declare `uOpen`, compare 0 and 1 to see the alternate state or view. See the shader header for study-specific controls. For a first render, choose a leaf or terrain with its default camera. Fibres need `uLightMask = 7` for all lights. Use the [fibre camera table](fibres/README.md#using-the-shaders), [fur controls](fur/FUR_REPORT.md), or [terrain guide](terrain/README.md) for collection-specific setup.
 
 **Function modules.** Start with `#version 300 es` and high-precision float and int declarations. Append the collection’s `00_common.glsl`, then `00_fibre.glsl` for strand functions, then the numbered module. For sculpt 13 and 18, insert `12_facetnoise.glsl` before the selected module. Supply the fragment output and `main()`. For example, after appending sculpt’s common layer and `01_terrace.glsl`, this fragment entry point displays the terrace height field.
 
@@ -563,5 +564,17 @@ In the iris study, vary `uDilation` from 0 to 1 to widen the pupil and compress 
 | [![Sakura pink healing blossom render](previews/vfx_stylized/07_sakura_pink_healing_blossom.jpg)](vfx_stylized/lib/07_sakura_pink_healing_blossom.glsl) | [![Neon magenta plasma grenade render](previews/vfx_stylized/08_neon_magenta_plasma_grenade.jpg)](vfx_stylized/lib/08_neon_magenta_plasma_grenade.glsl) | [![Jade wind tornado ribbons render](previews/vfx_stylized/09_jade_wind_tornado_ribbons.jpg)](vfx_stylized/lib/09_jade_wind_tornado_ribbons.glsl) |
 | **[Indigo shadow smoke decoy](vfx_stylized/lib/10_indigo_shadow_smoke_decoy.glsl)** |  |  |
 | [![Indigo shadow smoke decoy render](previews/vfx_stylized/10_indigo_shadow_smoke_decoy.jpg)](vfx_stylized/lib/10_indigo_shadow_smoke_decoy.glsl) |  |  |
+
+## Realistic physically-based VFX
+
+| [Fuel-air fireball explosion](vfx_realistic/lib/01_fuel_air_fireball_explosion.glsl) | [Muzzle flash supersonic blast](vfx_realistic/lib/02_muzzle_flash_supersonic_blast.glsl) | [C4 shockwave condensation dome](vfx_realistic/lib/03_c4_shockwave_condensation_dome.glsl) |
+| :---: | :---: | :---: |
+| [![Fuel-air fireball explosion render](previews/vfx_realistic/01_fuel_air_fireball_explosion.jpg)](vfx_realistic/lib/01_fuel_air_fireball_explosion.glsl) | [![Muzzle flash supersonic blast render](previews/vfx_realistic/02_muzzle_flash_supersonic_blast.jpg)](vfx_realistic/lib/02_muzzle_flash_supersonic_blast.glsl) | [![C4 shockwave condensation dome render](previews/vfx_realistic/03_c4_shockwave_condensation_dome.jpg)](vfx_realistic/lib/03_c4_shockwave_condensation_dome.glsl) |
+| **[Napalm ground fire wall](vfx_realistic/lib/04_napalm_ground_fire_wall.glsl)** | **[Smoke grenade volumetric plume](vfx_realistic/lib/05_smoke_grenade_volumetric_plume.glsl)** | **[Thermite molten spark shower](vfx_realistic/lib/06_thermite_molten_spark_shower.glsl)** |
+| [![Napalm ground fire wall render](previews/vfx_realistic/04_napalm_ground_fire_wall.jpg)](vfx_realistic/lib/04_napalm_ground_fire_wall.glsl) | [![Smoke grenade volumetric plume render](previews/vfx_realistic/05_smoke_grenade_volumetric_plume.jpg)](vfx_realistic/lib/05_smoke_grenade_volumetric_plume.glsl) | [![Thermite molten spark shower render](previews/vfx_realistic/06_thermite_molten_spark_shower.jpg)](vfx_realistic/lib/06_thermite_molten_spark_shower.glsl) |
+| **[Artillery dirt geyser impact](vfx_realistic/lib/07_artillery_dirt_geyser_impact.glsl)** | **[Underwater depth charge plume](vfx_realistic/lib/08_underwater_depth_charge_plume.glsl)** | **[Jet afterburner Mach diamonds](vfx_realistic/lib/09_jet_afterburner_mach_diamonds.glsl)** |
+| [![Artillery dirt geyser impact render](previews/vfx_realistic/07_artillery_dirt_geyser_impact.jpg)](vfx_realistic/lib/07_artillery_dirt_geyser_impact.glsl) | [![Underwater depth charge plume render](previews/vfx_realistic/08_underwater_depth_charge_plume.jpg)](vfx_realistic/lib/08_underwater_depth_charge_plume.glsl) | [![Jet afterburner Mach diamonds render](previews/vfx_realistic/09_jet_afterburner_mach_diamonds.jpg)](vfx_realistic/lib/09_jet_afterburner_mach_diamonds.glsl) |
+| **[Phosphorus airburst tendrils](vfx_realistic/lib/10_phosphorus_airburst_tendrils.glsl)** |  |  |
+| [![Phosphorus airburst tendrils render](previews/vfx_realistic/10_phosphorus_airburst_tendrils.jpg)](vfx_realistic/lib/10_phosphorus_airburst_tendrils.glsl) |  |  |
 
 [Shader credits](credit.md)
